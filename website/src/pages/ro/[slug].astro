@@ -17,6 +17,7 @@ const doc = documents[page.slug];
 const { page: translation, title, t, locale } = languageFor(Astro.url.pathname);
 const heading = title(page.name);
 const sections = translation?.sections ?? doc?.sections ?? [];
+const counts = (process.env.SITE_MODE || 'local') === 'local' || process.env.ADMIN_HOSTED === '1';
 // Describe the test interface separately from the documents awaiting review.
 const trial: Record<string, { heading: string; text: string }[]> = {
   confidentialitate: [
@@ -26,7 +27,9 @@ const trial: Record<string, { heading: string; text: string }[]> = {
   ],
   cookie: [
     { heading:'Preferințele din browser', text:'Panoul de preferințe folosește stocarea locală a browserului pentru a reține alegerea ta pe acest dispozitiv. Poți modifica alegerea mai jos sau din subsolul oricărei pagini.' },
-    { heading:'Statistici în versiunea de test', text:'Măsurarea vizitelor este dezactivată aici. De aceea, opțiunea pentru statistici nu este disponibilă în acest mediu.' },
+    { heading:'Statistici în versiunea de test', text: counts
+      ? 'Numărăm afișările fiecărei pagini doar cu acordul tău. Păstrăm totalurile zilnice timp de 30 de zile. Poți alege oricând „Doar necesare” pentru a opri măsurarea.'
+      : 'Măsurarea vizitelor este dezactivată aici. De aceea, opțiunea pentru statistici nu este disponibilă în acest mediu.' },
     { heading:'Cum resetezi alegerea', text:'Poți șterge datele acestui site din setările browserului. Dacă browserul blochează salvarea, panoul afișează un mesaj, iar statisticile rămân dezactivate.' }
   ],
   'date-legale': [

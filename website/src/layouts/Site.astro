@@ -89,14 +89,18 @@ const studioBlue = '.20 .14 .66 0 0   .03 .54 .43 0 0   .63 .49 -.12 0 0';
           </ul>
         </nav>
         {products.length > 0 && <div class="head-search">
-          <button type="button" id="search-button" aria-label={labels.search} title={labels.search} aria-expanded="false" aria-controls="header-search">
+          <button type="button" id="search-button" aria-label={labels.search} title={labels.search + ' (Ctrl / ⌘ K)'} aria-keyshortcuts="Control+k Meta+k" aria-expanded="false" aria-controls="header-search">
             <Icon name="search" size={24} class="open-icon" /><Icon name="close" size={24} class="close-icon" />
           </button>
-          <form id="header-search" class="on w-alb" role="search" aria-label={labels.search} action={href('/ro/roboti/#filters')} method="get" hidden>
-            <input type="search" name="q" aria-label={labels.search} placeholder={t("Nume sau funcție")} maxlength="160" autocomplete="off" required />
+          <form id="header-search" class="on w-carbune" role="search" aria-label={labels.search} action={href('/ro/roboti/#filters')} method="get" hidden>
+            <div class="search-field">
+              <Icon name="search" />
+              <input type="search" name="q" aria-label={labels.search} placeholder={t("Nume sau funcție")} maxlength="160" autocomplete="off" required />
+              <button type="button" id="clear-search" aria-label={labels.clearSearch}><Icon name="close" size={18} /></button>
+            </div>
             <button type="submit" class="btn">{t("Caută")}</button>
             {locale==='ro' && <div id="suggestions">
-              <p class="small" role="status">Modele din catalog</p>
+              <div class="suggestion-head"><p class="small" role="status">Modele din catalog</p><kbd aria-hidden="true">Ctrl K</kbd></div>
               {products.map(p => <a href={productPath(p.slug)} data-index={catalogIndex(p,locale)}>
                 <img src={imageUrl(p.image,320)} data-portal={p.category} loading="lazy" width="44" height="44" alt="" />
                 <span><b>{p.name}</b><small>{p.type}</small></span><Icon name="right" size={18} />
@@ -130,12 +134,18 @@ const studioBlue = '.20 .14 .66 0 0   .03 .54 .43 0 0   .63 .49 -.12 0 0';
         })}</ul></nav>
         <nav aria-label={labels.legal}><ul>
           {policies.map(item => <li><a href={item.href} hreflang={item.fallback ? 'ro' : undefined}>{item.label}</a></li>)}
-          <li><button type="button" data-cookie-open>{labels.cookieSettings}</button></li>
+          <li><button type="button" data-cookie-open><Icon name="sliders" size={17} />{labels.cookieSettings}</button></li>
         </ul></nav>
       </div>
       {demo && <p class="wrap legal-note">{labels.sample}</p>}
     </footer>
     <Cookie locale={locale} />
+    <button class="back-top w-grafit" type="button" hidden aria-label={labels.backToTop} title={labels.backToTop}>
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="22" pathLength="100" />
+      </svg>
+      <Icon name="down" size={22} />
+    </button>
     <script>
       import { normalizeSearch, searchTerms, matchesSearch } from '../data/search';
       const suggestions = document.querySelector<HTMLElement>('#suggestions');
@@ -159,11 +169,14 @@ const studioBlue = '.20 .14 .66 0 0   .03 .54 .43 0 0   .63 .49 -.12 0 0';
         };
         search.addEventListener('input',update);
         search.addEventListener('focus',update);
-        search.addEventListener('keydown', event => {
-          if (event.key === 'ArrowDown') {
-            event.preventDefault();
-            suggestions.querySelector<HTMLAnchorElement>('a:not([hidden])')?.focus();
-          }
+        search.form!.addEventListener('keydown', event => {
+          if (!['ArrowDown', 'ArrowUp'].includes(event.key) || event.altKey || event.isComposing) return;
+          const items: HTMLElement[] = [search, ...suggestions.querySelectorAll<HTMLAnchorElement>('a:not([hidden])')];
+          const current = items.indexOf(document.activeElement as HTMLElement);
+          if (current < 0) return;
+          event.preventDefault();
+          const step = event.key === 'ArrowDown' ? 1 : -1;
+          items[(current + step + items.length) % items.length].focus();
         });
         update();
       }
@@ -252,6 +265,13 @@ const studioBlue = '.20 .14 .66 0 0   .03 .54 .43 0 0   .63 .49 -.12 0 0';
         const button = searchBox.querySelector('#search-button');
         const form = searchBox.querySelector('form');
         const input = form.querySelector('input');
+        const shortcut = form.querySelector('kbd');
+        if (shortcut && /Macintosh|iPhone|iPad/.test(navigator.userAgent)) shortcut.textContent = '⌘ K';
+        form.querySelector('#clear-search').addEventListener('click', () => {
+          input.value = '';
+          input.focus();
+          input.dispatchEvent(new Event('input'));
+        });
         function showSearch(open) {
           button.setAttribute('aria-expanded', String(open));
           form.hidden = !open;
@@ -263,6 +283,13 @@ const studioBlue = '.20 .14 .66 0 0   .03 .54 .43 0 0   .63 .49 -.12 0 0';
           }
         }
         button.addEventListener('click', () => showSearch(form.hidden));
+        document.addEventListener('keydown', event => {
+          if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k' ||
+              event.altKey || event.shiftKey || event.repeat || event.defaultPrevented ||
+              event.target.isContentEditable || event.target.closest('input, textarea, select')) return;
+          event.preventDefault();
+          showSearch(true);
+        });
         searchBox.addEventListener('keydown', event => {
           if (event.key !== 'Escape' || form.hidden) return;
           event.preventDefault();
@@ -276,6 +303,23 @@ const studioBlue = '.20 .14 .66 0 0   .03 .54 .43 0 0   .63 .49 -.12 0 0';
         document.addEventListener('click', dismissSearch);
         document.addEventListener('focusin', dismissSearch);
       }
+      const backTop = document.querySelector('.back-top');
+      const ring = backTop.querySelector('circle');
+      let progressFrame;
+      function updateProgress() {
+        progressFrame = 0;
+        const height = document.documentElement.scrollHeight - innerHeight;
+        backTop.hidden = scrollY < Math.min(innerHeight * .8, 640) || height <= 0;
+        if (!backTop.hidden) ring.style.strokeDashoffset = String(100 - 100 * Math.min(1, scrollY / height));
+      }
+      function scheduleProgress() { progressFrame ||= requestAnimationFrame(updateProgress); }
+      addEventListener('scroll', scheduleProgress, {passive:true});
+      addEventListener('resize', scheduleProgress);
+      addEventListener('pageshow', scheduleProgress);
+      backTop.addEventListener('click', () => {
+        document.querySelector('#continut').focus({preventScroll:true});
+        window.scrollTo({top:0});
+      });
     </script>
   </body>
 </html>
@@ -309,21 +353,58 @@ const studioBlue = '.20 .14 .66 0 0   .03 .54 .43 0 0   .63 .49 -.12 0 0';
   #search-button[aria-expanded="false"] :global(.close-icon), #search-button[aria-expanded="true"] :global(.open-icon) { display: none; }
   #header-search {
     position: absolute; top: calc(100% + 12px); right: max(var(--edge), (100% - var(--width)) / 2);
-    width: min(420px, 100% - var(--edge) * 2); display: flex; flex-wrap:wrap; align-items: center; gap: 8px; padding: 6px;
-    border: 1px solid var(--line); border-radius: 32px; box-shadow: 0 8px 32px rgb(0 0 0 / 20%);
+    width: min(448px, 100% - 24px); display: flex; flex-wrap:wrap; align-items: center; gap: 8px; padding: 12px;
+    border: 1px solid #ffffff36; border-radius: var(--radius);
+    box-shadow: 0 16px 54px #05081855; animation: search-in 200ms ease-out;
   }
-  #header-search input { flex: 1; min-width: 0; height: 44px; padding: 0 10px 0 16px; border: 0; border-radius: 24px; font-size: 1rem; }
-  #header-search input::placeholder { color: var(--muted); }
-  #header-search :focus-visible { outline-width: 2px; outline-offset: 0; }
-  #header-search .btn { min-height: 44px; padding-inline: 18px; font-size: .9375rem; }
-  #suggestions { flex-basis:100%; min-width:0; max-height:min(420px,100dvh - 200px); overflow:auto; padding:8px 8px 4px; border-top:1px solid var(--rule); }
-  #suggestions p {padding:4px 10px 8px;}
-  #suggestions a {display:flex; align-items:center; gap:12px; padding:8px; border-radius:16px; font-size:1rem; line-height:1.35; min-height:44px;}
-  #suggestions a:hover {background:var(--gri);}
+  @keyframes search-in { from { opacity: 0; transform: translateY(-7px); } }
+  .search-field {
+    display:flex; flex:1; min-width:0; align-items:center; gap:8px; padding-left:14px;
+    border:1px solid var(--rule); border-radius:28px; background:var(--negru); color:var(--soft);
+  }
+  .search-field:focus-within { border-color:var(--albastru-luminos); }
+  .search-field input { min-width:0; flex:1; height:46px; border:0; background:none; font-size:1rem; color:white; }
+  .search-field input:focus { outline:none; }
+  .search-field input::placeholder { color:#b6bac5; }
+  .search-field input::-webkit-search-cancel-button { appearance:none; }
+  #clear-search { flex:none; width:44px; height:44px; display:grid; place-items:center; border-radius:50%; }
+  #clear-search:hover { background:var(--grafit); }
+  input:placeholder-shown + #clear-search { display:none; }
+  #header-search :focus-visible:not(input) { outline-width:2px; outline-offset:-2px; }
+  #header-search .btn { min-height:46px; padding-inline:18px; font-size:.9375rem; }
+  #suggestions { flex-basis:100%; min-width:0; max-height:min(458px,100dvh - 196px); overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+  .suggestion-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 10px; }
+  .suggestion-head p { font-size:.875rem; }
+  kbd { flex:none; font:500 .75rem var(--font); padding:2px 6px; border:1px solid #696b71; border-radius:6px; color:var(--soft); }
+  @media (pointer:coarse) { kbd { display:none; } }
+  #suggestions a { display:flex; align-items:center; gap:12px; padding:10px; border-radius:16px; font-size:1rem; line-height:1.35; min-height:44px; transition:background var(--fast); }
+  #suggestions a:is(:hover, :focus-visible) { background:#ffffff0e; }
+  #suggestions a :global(.right) { color:var(--turcoaz); transition:transform var(--fast); }
+  #suggestions a:is(:hover, :focus-visible) :global(.right) { transform:translateX(3px); }
   #suggestions img {background:var(--lumina); border-radius:var(--poarta); flex:none;}
   #suggestions a span {flex:1; min-width:0; overflow-wrap:anywhere;}
-  #suggestions small {display:block; color:var(--muted);}
-  #suggestions .search-guide {margin-top:4px; padding-left:12px; font-weight:600;}
+  #suggestions small {display:block; color:var(--soft); margin-top:3px;}
+  #suggestions .search-guide {margin-top:6px; padding-left:12px; font-weight:600; color:var(--turcoaz); background:var(--grafit);}
+  @media (max-width: 719px) {
+    #header-search { right:12px; padding:9px; top:calc(100% + 6px); }
+    .search-field { padding-left:10px; gap:5px; }
+    #header-search .btn { padding-inline:14px; }
+    #suggestions a { gap:9px; font-size:.9375rem; }
+  }
+  @media (max-width: 374px) { .search-field > :global(svg) { display:none; } }
+  .back-top {
+    position:fixed; z-index:20; bottom:max(22px,env(safe-area-inset-bottom)); right:clamp(12px,2vw,32px);
+    width:48px; height:48px; border-radius:50%; display:grid; place-items:center;
+    background:var(--carbune); color:white; box-shadow:0 5px 20px #0003; animation:search-in 220ms ease-out;
+  }
+  .back-top > svg:first-child { position:absolute; inset:0; fill:none; stroke:var(--turcoaz); transform:rotate(-90deg); }
+  .back-top circle { stroke-dasharray:100; stroke-linecap:round; stroke-width:2.5; }
+  .back-top :global(.icon) { rotate:180deg; transition:translate var(--fast); }
+  .back-top:hover :global(.icon) { translate:0 -3px; }
+  :global(.menu-open) .back-top, :global(body:has(#header-search:not([hidden]), [data-cookie]:not([hidden]), input:focus, textarea:focus)) .back-top { display:none; }
+  @media print { .back-top { display:none; } }
+  .foot [data-cookie-open] { gap:8px; }
+  .foot [data-cookie-open] :global(.icon) { color:var(--turcoaz); }
   @media (scripting: none) { .head-search { display: none; } }
 
   .pult { position: relative; background: var(--negru-adanc); }

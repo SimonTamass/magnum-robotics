@@ -82,6 +82,33 @@ await testApp(async ({launch,release})=>{
   const count=()=>page.locator('#results > div:visible').count();
   await open('/ro/?cookie=1');
   assert(await page.isVisible('[data-cookie]'));
+  const capturePanel = async name => {
+    await page.screenshot({path:folder+'/screens/'+name+'.png',animations:'disabled'});
+    const scan = await new AxeBuilder({page}).include('[data-cookie]').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+    assert.deepEqual(scan.violations.map(v=>[v.id,v.nodes[0].failureSummary]),[]);
+  };
+  await capturePanel('cookies-mobile');
+  await page.setViewportSize({width:1440,height:940});
+  await capturePanel('cookies-desktop');
+  if (await page.isVisible('[data-cookie-more]')) {
+    assert(!await page.isChecked('#ck-s-live'));
+    await page.click('[data-cookie-more]');
+    assert(await page.isVisible('#ck-s-live:focus'));
+    assert(await page.isDisabled('#ck-n-live') && await page.isChecked('#ck-n-live'));
+    await page.keyboard.press('Space');
+    assert(await page.isChecked('#ck-s-live'));
+    await capturePanel('cookies-options');
+    for (const width of [720,390,320]) {
+      await page.setViewportSize({width,height:width===320 ? 480 : 844});
+      assert(await page.locator('[data-cookie]').evaluate(el=>el.scrollWidth<=el.clientWidth && el.getBoundingClientRect().bottom<=innerHeight));
+      if (width===390) await capturePanel('cookies-options-mobile');
+    }
+    await page.click('[data-cookie-dismiss]');
+    assert(!await page.isVisible('[data-cookie]'));
+    await open('/ro/?cookie=1');
+    assert(!await page.isChecked('#ck-s-live'), 'Closing without saving must discard draft changes');
+  }
+  await page.setViewportSize({width:390,height:844});
   await page.click('#menu-button');
   assert(await page.isVisible('#navigation'));
   assert(!await page.isVisible('[data-cookie]'));
@@ -101,10 +128,47 @@ await testApp(async ({launch,release})=>{
   await page.keyboard.press('Escape');
   assert(!await page.isVisible('[data-cookie]'));
   await page.click('footer [data-cookie-open]');
-  await page.click('[data-cookie-more]');
+  if (await page.isVisible('[data-cookie-more]')) await page.click('[data-cookie-more]');
   await page.getByText('Doar necesare',{exact:true}).click();
   assert(!await page.isVisible('[data-cookie]'));
+  assert(await page.isVisible('footer [data-cookie-open]:focus'));
+  assert(await page.isVisible('[data-cookie-saved].visible'));
+  await page.waitForSelector('.back-top:visible');
+  await page.click('.back-top');
+  await page.waitForFunction(()=>window.scrollY===0);
+  assert(await page.isVisible('#continut:focus'));
+  await open('/ro/');
+  assert(!await page.isVisible('[data-cookie]'));
+  if (release.mode==='local') {
+    await page.click('footer [data-cookie-open]');
+    await page.click('[data-cookie-more]');
+    assert(!await page.isChecked('#ck-s-live'));
+    await page.check('#ck-s-live');
+    await Promise.all([
+      page.waitForResponse(r=>r.url()===origin+'/api/analytics' && r.request().method()==='POST' && r.ok()),
+      page.click('[data-cookie-more]')
+    ]);
+    await open('/ro/cookie/');
+    assert(!await page.isVisible('[data-cookie]'));
+    await page.click('article [data-cookie-open]');
+    await page.click('[data-cookie-more]');
+    assert(await page.isChecked('#ck-s-live'));
+    await page.uncheck('#ck-s-live');
+    await page.click('[data-cookie-more]');
+    await open('/ro/');
+    assert.equal(await page.evaluate(()=>localStorage.getItem('magnum-preferences-v2')), 'necessary');
+  }
   if (first) {
+    await page.keyboard.press('Control+k');
+    assert(await page.isVisible('#header-search input:focus'));
+    await page.fill('#header-search input',first.name);
+    await page.keyboard.press('ArrowDown');
+    assert(await page.isVisible('#suggestions [data-index]:focus'));
+    await page.keyboard.press('ArrowUp');
+    assert(await page.isVisible('#header-search input:focus'));
+    await page.click('#clear-search');
+    assert.equal(await page.inputValue('#header-search input'),'');
+    await page.keyboard.press('Escape');
     for (const width of [1440,390]) {
       await page.setViewportSize({width,height:900});
       await open('/ro/');
