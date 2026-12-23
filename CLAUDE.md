@@ -1,5 +1,9 @@
 # MAGNUM ROBOTICS · Fejlesztési és tervezési szabályok
 
+@AGENTS.md
+
+Claude és minden alügynöke a [közös jogosultsági szabályokat](AGENTS.md) kövesse. Az ügyfél szerepköre szövegjavaslatra korlátozódik. Az alábbi fejlesztési, tesztelési és tervezési feladatok a kijelölt karbantartó munkáját írják le.
+
 ## A V4-es weboldal fejlesztése
 
 A működő Astro-oldal a `website/` könyvtárban van. Innen futtasd a parancsokat. Az aktív grafit-kék látvány alapja a `design/v4/` minta és a letöltött Claude HTML. A gyökérben lévő `src/`, `elozetes/`, `START.html` és az alábbi tervezési feladat a korábbi drótvázhoz tartozik. A V4-ben a valódi API-t és a katalógus láthatósági szabályait őrizd meg. Az űrlap helyi próbája tesztadatokat ment, kizárólag kitalált adatokat használj.
@@ -56,4 +60,4 @@ A kategória és a termék kapcsolatát a `category`, a választható alkategór
 - Próbáld ki mindhárom termékoldali gombot és a fejléc ajánlatkérését. A `tip` értékei `oferta`, `demonstratie`, `proiect`, `contact`. A `produs` és `aplicatie` csak nyilvános azonosítót tartalmazhat. A név, cím, üzenet soha ne kerüljön a hivatkozásba.
 - Az űrlap próbaüzemű. Kizárólag kitalált tesztadatot használj. Próbáld ki a hiányos adatot, a szimulált hibát és az ismételt ellenőrzést. Nincs külső levélküldés vagy adattárolás.
 - A későbbi éles rendszerben a román nyelvű szerkesztési kéréseket külön javaslatként kell elkészíteni a MAGNUM fejlesztői tárolójában. A kiadási feltételeket az F21–F25 részletezi. Kizárólag az automatikus ellenőrzés, előnézet és MAGNUM-jóváhagyás után lehet kiadni. Design, kód, szerkezet, függőség vagy biztonság változásánál kijelölt fejlesztői revízió is kell.
-- Claude nem hagyhat jóvá és nem publikálhat. Ne írj a produkciós tárolóba, ne olvass megkereséseket vagy titkokat, ne módosíts DNS-t, szervert vagy jogosultságokat. A GitHub-jogosultságokat, kiadási szabályokat és biztonsági kapukat később technikailag is érvényesíteni kell. Ez a helyi csomag nem hozza létre azokat.
+- Claude és más ügynökök nem hagyhatják jóvá saját munkájukat és nem publikálhatnak önállóan éles környezetbe. A fiókok, a szerver és a kiadás határait az [üzemeltetői útmutató](website/docs/CLIENT-ACCESS.md) szerint ellenőrizd.

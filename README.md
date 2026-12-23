@@ -6,6 +6,8 @@ A [helyi adminfelületen](http://127.0.0.1:4321/admin/) hozhatod létre az első
 
 A [szerveres admin](https://magnum-robotics.peweb.ro/admin/) HTTPS-en, az üzemeltető számára a [MAGNUM-ADMIN.cmd](website/MAGNUM-ADMIN.cmd) indítása után SSH-n át is elérhető. A két példány fiókjai és verziói különállóak. A statisztikák, a CSV-export és a GA4 beállításai a kezelési útmutatóban szerepelnek.
 
+A GitHub `deploy` ágára érkező frissítések elindítják a [szerveres előnézet automatikus telepítését](website/ops/hosted/README.md#automatikus-telepítés-a-github-deploy-ágáról). Az [ügyféljogosultságok és a helyreállítás](website/docs/CLIENT-ACCESS.md) útmutatója mellett az [ügynökök közös szabályai](AGENTS.md) érvényesek.
+
 ## Korábbi tervezési átadás
 
 **Kezdés** — kicsomagolás után nyisd meg a [START.html](START.html) fájlt. A négy fülön összevetheted a teljes asztali és mobiloldalakat. A „Kattintható prototípus” gomb a kiválasztott oldalt nyitja. A román **Grilă** kapcsoló megmutatja a rácsot. A használathoz elég egy böngésző.

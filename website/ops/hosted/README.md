@@ -2,6 +2,46 @@
 
 Ez az üzemmód egyetlen webhelyet és egyetlen Node 24 folyamatot szolgál ki. A nyilvános Apache-könyvtárba a `gateway.php` kerül `magnum-gateway.php` néven és a `htaccess` tartalma kerül a webhely saját szabályai közé. Az ACME-ellenőrzést és a tárhely külön segédoldalait meg kell őrizni. A PHP 8.1+ és a Node ugyanazzal a webhelyfelhasználóval fusson. A PHP-nak cURL-re, Unix socket támogatásra, a saját privát mappa elérésére és az alkalmazás újraindításához folyamatindításra van szüksége.
 
+## Automatikus telepítés a GitHub deploy ágáról
+
+A [Deploy hosted preview](../../../.github/workflows/deploy.yml) a [GitHub-tároló](https://github.com/SimonTamass/magnum-robotics) `deploy` ágára érkező push és összeolvasztás után frissíti a [szerveres előnézetet](https://magnum-robotics.peweb.ro/ro/). A helyi tárolóban ezt a távoli ágat a `github/deploy` jelöli. A HexaLab `origin/deploy` és az [éles jóváhagyási folyamat](../../docs/OPERATIONS.md) külön marad.
+
+### Egyszeri beállítás
+
+1. A szerveren a `/private/magnum/current` hivatkozás mutasson egy működő `releases/<teljes Git SHA>` könyvtárra. Új tárhelynél előbb végezd el az alábbi kézi előkészítést. A `state` és a `guard` könyvtár tulajdonosa a webhely felhasználója legyen, 0700 jogosultsággal. Az admin és az előnézeti számláló adatbázisának már léteznie kell.
+2. Üzemeltetőként telepítsd az átnézett `receiver.mjs`, `verify-site.mjs`, `activate.mjs` és `snapshot.mjs` fájlokat a `guard/` alá. A működő, ellenőrzött kiadásból másold a `dist` könyvtárat a `guard/baseline/dist` helyre, az `admin`, `server`, `ops` és `node_modules` könyvtárakat a `guard/runtime/` alá. Valódi könyvtárakat használj. A külön Ed25519 telepítőkulcs nyilvános részét kizárólag az alábbi [kényszerített paranccsal és korlátozásokkal](https://man.openbsd.org/sshd#restrict) vedd fel az `authorized_keys` fájlba.
+
+   ```text
+   restrict,command="cd /private/magnum && LD_LIBRARY_PATH=./bin/compat exec ./bin/node guard/receiver.mjs" ssh-ed25519 <nyilvános-kulcs> magnum-hosted-preview-actions
+   ```
+
+   A kulccsal az SSH szabványos bemenetére küldött `check` sorra a `MAGNUM restricted deploy ready` választ kell kapnod. Üres bemenettel a `true` távoli parancs is hibával álljon le. Ha bármelyik próba eltér, vond vissza az új kulcsot. Az üzemeltető személyes kulcsa maradjon a saját gépén.
+3. Engedélyezd az Actions futtatását és védd a `deploy` ágat. Csak ellenőrzött módosítás kerülhessen rá, mert a kiadott kód a webhely felhasználójaként fut. A GitHub **Settings → Environments** alatt hozz létre egy [hosted-preview környezetet](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments). A **Deployment branches and tags** beállításnál csak a `deploy` ágat engedélyezd. Kézi jóváhagyás nélkül automatikus a telepítés. Privát tárolóban a környezet használatához GitHub Pro, Team vagy Enterprise csomag kell.
+4. A `hosted-preview` környezethez add hozzá az öt [Actions-titkot](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets). Az `ssh.env` helyi fájl marad, a GitHub nem olvassa.
+
+| Titok | Érték |
+| --- | --- |
+| `SSH_HOST` | Az SSH-kiszolgáló neve vagy IPv4-címe, protokoll és port nélkül |
+| `SSH_PORT` | A tárhely tényleges SSH-portja |
+| `SSH_USER` | Az előnézet SSH-felhasználója |
+| `SSH_PRIVATE_KEY` | Az automatizáláshoz létrehozott, interaktív jelszókérés nélkül használható privát kulcs teljes többsoros tartalma |
+| `SSH_KNOWN_HOSTS` | Az üzemeltető által hitelesített kiszolgálókulcs teljes `known_hosts` sora. Egyedi portnál a sor eleje `[gépnév]:port`. A helyi `SSH_KNOWN_HOSTS` változó fájlútvonalat ad meg, onnan a megfelelő sort másold ki. |
+
+### Első futtatás és hibakezelés
+
+A [futtatókód ellenőrzője](check-runtime.mjs) a Gitben előkészített szerver-, admin- és védelmi fájlokat, a kaput és a zárolt Nodemailer-csomagot ellenőrzi. Eltérésnél a build megáll. A `website` mappából a `node ops/hosted/check-runtime.mjs` kiírja a lenyomatot. A `runtime.sha256` értékét kizárólag az új összetevők külön telepítése és ellenőrzése után frissítsd. A szerveren telepített védelem a Gitben lévő lenyomattól függetlenül érvényesül.
+
+Az ellenőrzött módosításokat a gyökérben lévő workflow-val együtt olvaszd be a GitHub `deploy` ágába. Az [Actions futások](https://github.com/SimonTamass/magnum-robotics/actions/workflows/deploy.yml) között keresd a megfelelő commitot. A sikeres futás összegzésében a `deployed` értéke egyezzen a [healthz](https://magnum-robotics.peweb.ro/healthz) válaszának `revision` értékével.
+
+- A build a `website` mappából, Node 24-gyel fut. Az `npm ci`, `npm run check`, `npm test` és az adminos előnézeti build után egy külön feladat kapja meg az SSH-titkokat. A csomag a `REVISION`, `dist` és `src/data/catalog.json` tartalmára korlátozódik.
+- A futások egymást követik. A [telepítő](deploy.mjs) feltöltés előtt és váltás előtt is ellenőrzi az ág aktuális commitját. Ha időközben újabb frissítés érkezett, a régi futás összegzésében `skipped` jelenik meg.
+- A [fogadó](receiver.mjs) ellenőrzi a műveletet, a futás sorszámát és a fájlokat. A csomag legfeljebb 32 MiB, kicsomagolva 48 MiB, fájlonként 8 MiB és legfeljebb 2000 bejegyzés. Egy feltöltés öt percig, egyszer aktiválható. Ütközésnél ellenőrizd a futó folyamatokat. A `guard/receiver.lock` és a `.new` fájlok csak bizonyítottan megszakadt művelet után vizsgálhatók felül.
+- A [referencia-ellenőrzés](verify-site.mjs) elutasítja a rögzített oldalak eltűnését vagy nagyarányú csonkolását, a rögzített modellek és alkalmazások eltávolítását, az új átirányításokat és a jóvá nem hagyott JavaScript- és SVG-változásokat. A Node-program, az admin, a futtatócsomagok, az Apache és a PHP-kapu frissítése külön üzemeltetői feladat. Referenciacserénél állítsd le az automatikus kiadást, teszteld a pontos új verziót elkülönítve, őrizd meg a korábbi referenciát és a futtatókódot, majd az átnézett példányokat üzemeltetőként telepítsd. Az érkező csomag sosem válhat automatikusan referenciává.
+- Váltás előtt a [mentés](snapshot.mjs) ellenőrzi a két SQLite-adatbázis privát másolatát. A `guard/backups` a három legutóbbi igazolt mentéspárt őrzi. A két adatbázis mentése külön történik. A visszaállítás kézi, elkülönített ellenőrzéshez kötött. A tárhely teljes elvesztéséhez külön fiókban őrzött külső mentés kell.
+- Az [aktiváló](activate.mjs) egyetlen átnevezéssel váltja át a `current` hivatkozást. A futtató HTTPS-en ellenőrzi a verziót, a román főoldalt, az indexelési tiltást, az előnézeti API-t és az adminoldalt. Ha ez sikertelen, az SSH-kapcsolat megszakad vagy 90 másodperc alatt nincs visszaigazolás, az aktiváló visszavált a korábbi kiadásra. Sikertelen ellenőrzésnél a futtató a korábbi verziót is ellenőrzi, és hibát jelez.
+- Ha a visszaállítás sem igazolható, ellenőrizd a `current` célját, a `current/REVISION` fájlt és a `/healthz` választ. A javításig függeszd fel a további kiadásokat. Egy korábbi sikeres változathoz a hibás módosítás visszavonásával, új committal térhetsz vissza. Átmeneti hibánál az ág legutóbbi commitjának teljes futását indítsd újra.
+- Siker után az öt legfrissebb `releases/auto-<SHA>-<futás>-<próba>` könyvtár, illetve az aktuális és a közvetlenül előző kiadás megmarad. A kézzel telepített könyvtárakat a takarítás kihagyja. A `state` adatkönyvtár, az Apache-szabályok és a PHP-kapu külön maradnak. Az eltérő build az adminban új aktív tartalomverziót hozhat létre. A korábbi szerkesztések az [előzményekben](../../docs/ADMIN.md) érhetők el.
+
 ## Előkészítés
 
 1. A webgyökér mellett a `private/magnum` könyvtárban tartsd a `bin/node` futtatót, a `releases` és a `state` könyvtárakat. A saját könyvtárak jogosultsága 0700, a bizalmas fájloké 0600. A Node futtatót ellenőrzött forrásból telepítsd. A `host` fájlba csak a webhely neve kerüljön protokoll és útvonal nélkül. A `web-root.txt` első sora ennek a privát mappának az SSH-kiszolgáló által látott abszolút útvonala.

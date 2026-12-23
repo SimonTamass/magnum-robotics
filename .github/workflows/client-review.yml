@@ -1,0 +1,39 @@
+name: Review client proposal
+
+on:
+  pull_request:
+    branches: [deploy]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  proposal:
+    name: Client text scope
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      # Use only the target's policy. No package install, cache, artifact,
+      # deployment environment, PR checkout, or approval is needed here.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          sparse-checkout: website/ops
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check proposed Git objects against trusted base
+        env:
+          NUMBER: ${{ github.event.pull_request.number }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          [[ "$NUMBER" =~ ^[1-9][0-9]*$ && "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$(git rev-parse HEAD)" == "$BASE" ]]
+          git fetch --no-tags --no-recurse-submodules --filter=blob:none --depth=100 origin "refs/pull/$NUMBER/head"
+          [[ "$(git rev-parse FETCH_HEAD)" == "$HEAD_SHA" ]]
+          node website/ops/client-policy.mjs "$BASE" "$HEAD_SHA"

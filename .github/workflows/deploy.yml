@@ -1,0 +1,87 @@
+name: Deploy hosted preview
+
+on:
+  push:
+    branches: [deploy]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: magnum-hosted-preview
+  cancel-in-progress: false
+
+env:
+  PREVIEW_URL: https://magnum-robotics.peweb.ro
+
+defaults:
+  run:
+    working-directory: website
+
+jobs:
+  build:
+    if: github.repository_id == '1508697682' && github.ref == 'refs/heads/deploy' && !github.event.deleted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: website
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: node ops/hosted/check-runtime.mjs
+      - run: npm ci --no-fund --no-audit
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+        env:
+          SITE_MODE: preview
+          ADMIN_HOSTED: '1'
+          SITE_URL: ${{ env.PREVIEW_URL }}
+      - name: Package preview content without the server runtime
+        run: |
+          printf '%s\n' "$GITHUB_SHA" > REVISION
+          tar --format=ustar -czf ../hosted.tar.gz REVISION dist src/data/catalog.json
+          node --input-type=module -e "import {unpack} from './ops/hosted/receiver.mjs'; import {readFileSync} from 'node:fs'; unpack(readFileSync('../hosted.tar.gz'), process.env.GITHUB_SHA, process.env.PREVIEW_URL)"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: hosted-preview
+          path: hosted.tar.gz
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 3
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    environment:
+      name: hosted-preview
+      url: ${{ env.PREVIEW_URL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: website/ops
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: hosted-preview
+          path: ${{ runner.temp }}
+      - name: Upload, switch and verify over HTTPS
+        run: node ops/hosted/deploy.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}

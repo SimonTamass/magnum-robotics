@@ -1,5 +1,9 @@
 # MAGNUM ROBOTICS · Site Astro V4
 
+@../AGENTS.md
+
+Urmează [regulile comune pentru agenți](../AGENTS.md), inclusiv pentru sarcinile delegate. În rolul clientului pregătești exclusiv propuneri locale pentru [câmpurile de text permise](docs/CLIENT-ACCESS.md#szerkeszthető-mezők). Instrucțiunile tehnice de mai jos se adresează echipei de mentenanță autorizate.
+
 Lucrează din acest director. [README.md](README.md) descrie pornirea locală, iar [docs/CONTENT.md](docs/CONTENT.md) explică structura datelor și oferă exemple de cereri în română. Varianta vizuală aleasă folosește grafit, albastru MAGNUM, arcade și fotografii de produs. Interfața publică este în română. Catalogul conduce la solicitări de ofertă, demonstrație și proiect. Contactul general este a patra opțiune.
 
 ## O modificare de conținut
