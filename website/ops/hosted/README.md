@@ -16,3 +16,7 @@ A `current` szimbolikus hivatkozást egyetlen átnevezéssel váltsd át a kivá
 Hibánál a korábbi hivatkozást állítsd vissza. Első telepítésnél a korábbi statikus dokumentumok továbbra is a webgyökérben maradhatnak, a kapu visszavonásához az eredeti Apache-szabályokat állítsd vissza. A weboldal verzióelőzményei és a program kiadásai külön kezelhetők. A `state` nem része a kiadási könyvtárnak. Mentéséhez használj konzisztens SQLite-mentést vagy a folyamat leállítása után készíts védett másolatot a teljes mappáról.
 
 Az előnézeti adminhoz HTTPS vagy a [helyi SSH-indító](../../MAGNUM-ADMIN.cmd) szükséges. A célgépen a `127.0.0.1:4322` cím a szerver saját socketjéhez vezet. A nyilvános kapu nem fogad el a kliens által küldött protokoll- vagy IP-felülírást. Az admin első fiókját csak a kijelölt tulajdonos hozza létre. Az éles űrlap, a levélküldés és az indexelés külön jóváhagyott kiadáshoz tartoznak.
+
+## A kiadás ellenőrzése
+
+A szerveres build helyi másolatában, a `REVISION` fájl és a beállított HTTPS `SITE_URL` mellett futtasd a `node scripts/check-hosted.mjs` parancsot. A `--test-form` kapcsoló egyetlen fiktív beküldést is végez az ellenőrzött előnézeten. A `node scripts/performance.mjs --cold-home --deployed-preview` parancs tíz független mobilos mérést végez ugyanazon a HTTPS-címen.

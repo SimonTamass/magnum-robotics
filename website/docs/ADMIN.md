@@ -2,7 +2,7 @@
 
 ## Szerveres előnézet
 
-Az [SSH-indító](../MAGNUM-ADMIN.cmd) a projekt gyökerében lévő privát `ssh.env` beállításaival csatlakozik. Az ablakot hagyd nyitva, majd nyisd meg a [szerveres admint](http://127.0.0.1:4322/admin/). Az „SSH-kapcsolat” felirat jelzi, hogy a szerveren dolgozol. A kapcsolatot a Ctrl+C billentyűkkel állíthatod le. A webhely saját HTTPS-kapcsolatának bekapcsolása után közvetlenül a domain `/admin/` útvonalát is használhatod. Sima HTTP-n a szerver nem fogad el adminbelépést.
+A [szerveres adminfelületet](https://magnum-robotics.peweb.ro/admin/) HTTPS-en érheted el. Az üzemeltető az [SSH-indítóval](../MAGNUM-ADMIN.cmd) is csatlakozhat a projekt gyökerében lévő privát `ssh.env` beállításaival. Ilyenkor hagyd nyitva az ablakot, majd nyisd meg az [SSH-kapcsolaton futó oldalt](http://127.0.0.1:4322/admin/). Az „SSH-kapcsolat” felirat jelzi, hogy a szerveren dolgozol. A kapcsolatot a Ctrl+C billentyűkkel állíthatod le.
 
 Az első fiókhoz a telepítéskor külön átadott egyszeri beállítási kód is kell. Ez a kód csak üres felhasználói adatbázissal használható. A szerver a kód lenyomatát tárolja. A regisztráció után a bejelentkezéshez már a saját e-mail-címedet és jelszavadat használd. A helyi fejlesztői példány és a szerver fiókjai különállóak.
 

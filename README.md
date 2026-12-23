@@ -4,7 +4,7 @@
 
 A [helyi adminfelületen](http://127.0.0.1:4321/admin/) hozhatod létre az első rendszergazdai fiókot. A [kezelési útmutatóban](website/docs/ADMIN.md) találod a jogosultságokat és a verziók visszaállítását.
 
-A [szerveres admin](http://127.0.0.1:4322/admin/) a [MAGNUM-ADMIN.cmd](website/MAGNUM-ADMIN.cmd) indítása után SSH-n át érhető el. A két példány fiókjai és verziói különállóak. A statisztikák, a CSV-export és a GA4 beállításai a kezelési útmutatóban szerepelnek.
+A [szerveres admin](https://magnum-robotics.peweb.ro/admin/) HTTPS-en, az üzemeltető számára a [MAGNUM-ADMIN.cmd](website/MAGNUM-ADMIN.cmd) indítása után SSH-n át is elérhető. A két példány fiókjai és verziói különállóak. A statisztikák, a CSV-export és a GA4 beállításai a kezelési útmutatóban szerepelnek.
 
 ## Korábbi tervezési átadás
 

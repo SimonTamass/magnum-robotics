@@ -13,9 +13,14 @@ import { products, productPath } from '../src/data/site.ts';
 
 // Keep this smoke independent of the browser suite on port 4588.
 const port = 4589;
-const origin = 'http://127.0.0.1:' + port;
 const release = JSON.parse(await readFile(join(root, 'dist/.release.json'), 'utf8'));
 assert(['local', 'preview'].includes(release.mode), 'Run performance checks against local or preview builds only');
+const remote = process.argv.includes('--deployed-preview');
+const origin = remote ? release.origin : 'http://127.0.0.1:' + port;
+if (remote) {
+  assert(release.mode === 'preview' && new URL(origin).protocol === 'https:' &&
+    origin === process.env.SITE_URL, 'Set SITE_URL to the deployed HTTPS preview origin');
+}
 const paired = process.argv.includes('--home');
 const cold = process.argv.includes('--cold-home');
 assert(!(paired && cold), 'Choose one mobile test');
@@ -25,11 +30,13 @@ const temp = await mkdtemp(join(tmpdir(), 'magnum-lighthouse-'));
 const env = { SITE_MODE: release.mode, SITE_URL: origin, INQUIRY_DATA_DIR: join(temp, 'inquiries') };
 let api, server, browser;
 try {
-  api = await createInquiries({ root, env });
-  server = await makeServer({ root, env, inquiries: api });
-  server.listen(port, '127.0.0.1');
-  await once(server, 'listening');
-  const report = {mode:release.mode, pages:[]};
+  if (!remote) {
+    api = await createInquiries({ root, env });
+    server = await makeServer({ root, env, inquiries: api });
+    server.listen(port, '127.0.0.1');
+    await once(server, 'listening');
+  }
+  const report = {mode:release.mode, origin, pages:[]};
   const configured = Number(process.env.LIGHTHOUSE_MIN_SCORE || 0);
   const floor = cold ? Math.max(91, configured) : configured;
   assert(Number.isInteger(floor) && floor>=0 && floor<=100,'Expected LIGHTHOUSE_MIN_SCORE from 0 to 100');
@@ -98,7 +105,7 @@ try {
     console.log('Cold homepage',report.cold);
   }
   await mkdir(join(root, 'reports'), { recursive: true });
-  const file = cold ? 'performance-mobile-cold.json' : paired ? 'performance-mobile.json' : 'performance.json';
+  const file = (remote ? 'deployed-' : '') + (cold ? 'performance-mobile-cold.json' : paired ? 'performance-mobile.json' : 'performance.json');
   await writeFile(join(root, 'reports', file), JSON.stringify(report, null, 2) + '\n');
   for (const page of report.pages) assert(page.score>=floor,page.path+' below configured performance budget '+floor);
 } finally {

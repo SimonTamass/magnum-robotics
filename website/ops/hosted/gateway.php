@@ -22,13 +22,13 @@ if (!in_array($method, ['GET','HEAD','POST'], true)) stopRequest(405);
 if (!preg_match('~^/(?!/)[a-zA-Z0-9_./%-]*(?:\?[^\x00-\x20#]*)?$~D', $uri)
     || str_contains(explode('?', $uri, 2)[0], '..')) stopRequest(400);
 $admin = preg_match('~^/admin(?:/|\?|$)~', $uri);
-if (!$tls && $admin) {
+if (!$tls) {
     if ($method !== 'GET' && $method !== 'HEAD') stopRequest(403);
-    header('Location: https://'.$host.'/admin/',true,307);
+    header('Location: https://'.$host.$uri,true,308);
     exit;
 }
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-if (($method === 'POST' || $origin !== '') && $origin !== ($tls ? 'https://' : 'http://').$host) stopRequest(403);
+if (($method === 'POST' || $origin !== '') && $origin !== 'https://'.$host) stopRequest(403);
 if ($method === 'POST' && (!preg_match('~^/(?:api|admin/api)/~', $uri)
     || !empty($_SERVER['HTTP_CONTENT_ENCODING']))) stopRequest(400);
 $body = $method === 'POST' ? file_get_contents('php://input',false,null,0,24577) : '';
@@ -59,7 +59,7 @@ function wake(): bool {
     }
 }
 $headers = [
-    'Host: '.$host, 'X-Magnum-Transport: '.($tls ? 'https' : 'http'),
+    'Host: '.$host, 'X-Magnum-Transport: https',
     'X-Real-IP: '.$_SERVER['REMOTE_ADDR'], 'Expect:',
 ];
 if ($origin !== '') $headers[] = 'Origin: https://'.$host;

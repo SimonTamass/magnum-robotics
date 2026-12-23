@@ -1,0 +1,75 @@
+// Read-only by default. A deliberate --test-form records one anonymous test
+// count, and only if the remote challenge explicitly identifies preview mode.
+import assert from 'node:assert/strict';
+import {mkdir,readFile} from 'node:fs/promises';
+import {chromium} from 'playwright';
+import {chrome} from './test-app.mjs';
+
+const release=JSON.parse(await readFile('dist/.release.json','utf8'));
+const origin=process.env.SITE_URL;
+assert(release.mode==='preview' && release.local && origin===release.origin && origin.startsWith('https://'));
+const health=await (await fetch(origin+'/healthz')).json();
+assert(health.ok && health.revision===(await readFile('REVISION','utf8')).trim());
+const routes=Object.keys(release.hashes).filter(k=>k!=='/404.html').map(k=>k.replace(/index\.html$/,''));
+for (const path of routes) {
+  const response=await fetch(origin+path,{method:'HEAD'});
+  assert.equal(response.status,200,path);
+  assert.match(response.headers.get('x-robots-tag') || '',/noindex/);
+}
+console.log('Preview',health.revision,'reachable on HTTPS, pages:',routes.length);
+const browser=await chromium.launch({executablePath:chrome,headless:true});
+try {
+  await mkdir('reports/hosted',{recursive:true});
+  const page=await browser.newPage({viewport:{width:1440,height:940}});
+  const problems=[];
+  page.setDefaultTimeout(12000);
+  page.on('pageerror',err=>problems.push(err.message));
+  page.on('console',msg=>{if(msg.type()==='error') problems.push(msg.text());});
+  page.on('request',req=>{
+    const url=new URL(req.url());
+    if(url.protocol==='https:' && url.origin!==origin) problems.push('Unexpected request '+url.hostname);
+    if(req.url()===origin+'/api/analytics' && req.method()==='POST') problems.push('Measurement without consent');
+  });
+  const capture=async name=>{
+    await page.evaluate(()=>document.fonts.ready);
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    await page.screenshot({path:'reports/hosted/'+name+'.png',fullPage:true});
+  };
+  await page.goto(origin+'/admin/');
+  await page.waitForSelector('form[data-form="setup"],form[data-form="login"]');
+  if (await page.isVisible('form[data-form="setup"]')) assert(await page.isVisible('[name="setupToken"]'));
+  await capture('admin');
+  await page.setViewportSize({width:390,height:844});
+  await capture('admin-mobile');
+  await page.goto(origin+'/ro/');
+  await page.waitForSelector('[data-cookie]');
+  await page.screenshot({path:'reports/hosted/preferences.png'});
+  await page.locator('[data-cookie] [data-cookie-close]').nth(1).click();
+  await page.waitForSelector('.scene:not([data-arriving])');
+  await page.click('#search-button');
+  await page.fill('#header-search input','LuckiBot');
+  await page.waitForSelector('#suggestions [data-index]');
+  await page.keyboard.press('Escape');
+  await page.screenshot({path:'reports/hosted/home-mobile.png',animations:'disabled'});
+  const challenge=page.waitForResponse(r=>r.url()===origin+'/api/challenge');
+  await page.goto(origin+'/ro/contact/?tip=oferta&produs=luckibot');
+  assert.equal((await (await challenge).json()).mode,'preview');
+  await page.waitForSelector('#inquiry [type=submit]:enabled');
+  assert.equal(await page.inputValue('#inquiry-product'),'luckibot');
+  if (process.argv.includes('--test-form')) {
+    await page.fill('#inquiry-name','Test MAGNUM');
+    await page.fill('#inquiry-email','test@example.org');
+    await page.fill('#inquiry-message','Verificare formular de test');
+    const [a,b]=(await page.innerText('#inquiry-question')).match(/\d+/g).map(Number);
+    await page.fill('#inquiry-answer',String(a+b));
+    const sent=page.waitForResponse(r=>r.url()===origin+'/api/inquiries');
+    await page.click('#inquiry [type=submit]');
+    assert.deepEqual(await (await sent).json(),{ok:true,mode:'preview'});
+    await page.waitForSelector('#inquiry-result');
+    await capture('form-test');
+  }
+  assert.deepEqual(problems,[]);
+  console.log('Admin, responsive layout, consent refusal, search, offer and preview challenge passed.');
+} finally {
+  await browser.close();
+}
