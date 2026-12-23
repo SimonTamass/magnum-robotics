@@ -1,0 +1,147 @@
+---
+import { languageFor } from '../i18n';
+import { productPath, type Product } from '@data/site';
+import Pic from './Pic.astro';
+import Icon from './Icon.astro';
+import Privire from './Privire.astro';
+
+interface Props { items: Product[] }
+const { items } = Astro.props;
+const { href, copy } = languageFor(Astro.url.pathname);
+const lineup = items.slice(0, 4);
+---
+{lineup.length > 0 && <div class="scene" data-count={lineup.length}>
+  <div class="wall" aria-hidden="true">
+    <i class="gate"></i><i class="gate"></i>
+  </div>
+  {lineup.map((product, index) =>
+    <div class="unit" data-model={product.slug} style={`--index:${index}`}>
+      <div class="body">
+        <Pic name={product.image} alt="" sizes="(max-width:719px) 68vw, 37vw" eager />
+        <Privire image={product.image} />
+      </div>
+      <a class="pin" href={href(productPath(product.slug))}>
+        <Icon name="plus" size={19} /><span>{copy(product.name)}<Icon name="right" size={17} /></span>
+      </a>
+    </div>
+  )}
+  <div class="lights" aria-hidden="true"><i class="stins"></i><i class="stins"></i></div>
+  <script is:inline>
+    // Wait for the four independent photographs before lighting the alcoves.
+    if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      const scene = document.currentScript.parentElement;
+      scene.dataset.arriving = '';
+      const play = () => { delete scene.dataset.arriving; };
+      const timer = setTimeout(play, 2300);
+      const painted = new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      Promise.allSettled([painted, ...[...scene.querySelectorAll('img')].map(img => img.decode())])
+        .then(() => requestAnimationFrame(() => { clearTimeout(timer); play(); }));
+    }
+  </script>
+</div>}
+<style>
+  .scene {
+    position:absolute; width:55%; right:0; bottom:0; aspect-ratio:1.13;
+    isolation:isolate; z-index:-1; pointer-events:none; container-type:inline-size;
+  }
+  .wall { position:absolute; inset:0; }
+  .lights { position:absolute; inset:0; z-index:4; pointer-events:none; }
+  .wall::before {
+    content:""; position:absolute; inset:-30% -10% 23% -45%;
+    background:radial-gradient(ellipse at 68% 66%,#383a46 0%,#24252c 50%,transparent 73%);
+  }
+  .wall::after {
+    content:""; position:absolute; inset:77% 0 0 -95%;
+    background:linear-gradient(90deg, #17181a 5%, transparent 58%),
+      linear-gradient(180deg,#12131688,transparent 26%,#11121866),
+      radial-gradient(ellipse at 73% 10%,#454753,#232429 55%,#17181a 92%);
+    box-shadow:0 -1px 5px #090a0d44;
+    mask-image:linear-gradient(90deg, transparent, black 27%);
+    z-index:-1;
+  }
+  .gate {
+    position:absolute; bottom:23%; height:72%; left:5%; width:42%;
+    border-radius:55% 55% 0 0 / 37% 37% 0 0;
+    background:radial-gradient(ellipse at 50% 62%,#8caaff 5%,#526df4 65%,#253b9b);
+    box-shadow:inset 0 1.1cqw 0 #07091c66, inset 0 2cqw 3.2cqw #090b29b3,
+      0 -1px 1px #0e0e10,0 -.6cqw 0 1cqw #292a31,0 -.7cqw 1cqw 1cqw #202126;
+  }
+  .gate:nth-child(2) { left:50%; background:radial-gradient(ellipse at 50% 60%,#9fbfff,#5576f6 60%,#253995); }
+  .gate::after {
+    content:""; position:absolute; top:100%; left:-9%; width:118%; height:34%;
+    background:radial-gradient(ellipse at 50% 0,#708effbd,transparent 72%),
+      linear-gradient(90deg,transparent 5%,#526df454 20%,#748cff77 70%,transparent 95%);
+    filter:blur(1cqw); mask-image:linear-gradient(black,transparent);
+  }
+  .stins { position:absolute; inset:0 49% 0 -7%; background:linear-gradient(90deg,transparent,#191a1d 18% 92%,transparent); animation:light 620ms .12s ease-out backwards; }
+  .stins:last-child { inset:0 -7% 0 45%; animation-delay:.48s; }
+  @keyframes light { from {opacity:.94} 24% {opacity:.3} 42% {opacity:.68} to {opacity:0} }
+  .stins { opacity:0; }
+  .unit {
+    --x:calc(15% + var(--index) * 23%); --size:55%; --floor:17%; --base:12%; --shadow:40%;
+    --delay:calc(.2s + var(--index) * .14s); --trezire:calc(1s + var(--delay));
+    position:absolute; left:var(--x); bottom:var(--floor); width:var(--size); aspect-ratio:1;
+    translate:-50% var(--base); animation:arrive 950ms var(--delay) cubic-bezier(.22,.78,.28,1) backwards;
+  }
+  .unit[data-model="luckibot"] { --size:65%; --base:14%; --shadow:27%; --x:15%; --floor:16%; }
+  .unit[data-model="cleanibot-m1"] { --size:44%; --base:10%; --shadow:52%; --x:35.5%; --floor:9%; z-index:2; }
+  .unit[data-model="greetingbot-ad"] { --size:65%; --base:10.8%; --shadow:29%; --x:57%; --floor:16.5%; }
+  .unit[data-model="carrybot-ad150"] { --size:55%; --x:81%; --floor:13%; }
+  .scene[data-count="1"] .unit { --x:49%; --size:73%; --floor:13%; }
+  .scene[data-count="1"] .gate { left:23%; width:52%; border-radius:55% 55% 0 0 / 46% 46% 0 0; }
+  .scene[data-count="1"] .gate:nth-child(2) { display:none; }
+  .scene[data-count="2"] .unit { --x:calc(26% + var(--index) * 45%); --size:69%; --floor:14%; }
+  .scene[data-count="3"] .unit { --x:calc(19% + var(--index) * 30%); }
+  .unit::before {
+    content:""; position:absolute; left:50%; translate:-50% 46%; bottom:var(--base);
+    width:calc(var(--shadow) * 1.45); height:8%;
+    background:radial-gradient(ellipse,#060611dc 15%,#08091a66 43%,transparent 72%);
+  }
+  .body { width:100%; height:100%; position:relative; container-type:inline-size; transition:transform 420ms ease; transform-origin:50% 86%; }
+  .body :global(img) {
+    display:block; width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 .75cqw .65cqw #04051c66);
+    -webkit-box-reflect:below calc(-2 * var(--base)) linear-gradient(transparent 62%,#0004);
+  }
+  .body :global(.privire i) { background:#132741; border: .45cqw solid #60e8ff; box-shadow:0 0 .75cqw #36cbff; translate:calc(var(--dx) * .75cqw) calc(var(--dy) * .42cqw); }
+  .body :global(.privire i)::after { content:""; position:absolute; inset:23%; background:#65edff; border-radius:100%; }
+  .body :global(.privire)::before { content:""; position:absolute; inset:14.5% 47.2% 81.3% 44.3%; background:#1b1c20; border-radius:1cqw; }
+  [data-model="greetingbot-ad"] .body :global(.privire)::before { inset:8.9% 42% 86% 44.5%; background:#11203a; rotate:-4deg; }
+  .unit:has(.pin:is(:hover,:focus-visible)) .body { transform:scale(1.035); }
+  @keyframes arrive { from { opacity:.32; transform:translateY(-3%) scale(.89); } }
+  .pin {
+    pointer-events:auto; position:absolute; top:54%; left:56%; translate:-50% -50%;
+    width:44px; height:44px; display:grid; place-items:center; color:var(--ink);
+    border-radius:50%; background:#1516195c; box-shadow:0 2px 10px #0003; animation:appear .38s calc(1s + var(--delay)) backwards;
+  }
+  [data-model="cleanibot-m1"] .pin { left:61%; top:66%; }
+  [data-model="carrybot-ad150"] .pin { left:63%; top:42%; }
+  [data-model="greetingbot-ad"] .pin { left:61%; top:37%; }
+  .pin > :global(svg) { background:var(--semnal); width:32px; height:32px; padding:6px; border-radius:50%; stroke-width:2.5; }
+  .pin span { position:absolute; display:flex; gap:8px; align-items:center; width:max-content; background:var(--alb); padding:7px 14px; border-radius:25px; bottom:calc(100% + 6px); font-size:.9375rem; font-weight:650; opacity:0; transform:translateY(4px); transition:opacity var(--fast), transform var(--fast); pointer-events:none; }
+  .unit:has(.pin:is(:hover,:focus-visible)) { z-index:3; }
+  .pin:is(:hover,:focus-visible) span { opacity:1; transform:none; }
+  .pin:is(:hover,:focus-visible) > :global(svg) { background:var(--alb); color:var(--albastru); }
+  .unit:last-of-type .pin span { right:0; }
+  @keyframes appear { from { opacity:0; transform:scale(.75); } }
+  @media (prefers-reduced-motion:no-preference) {
+    .scene[data-arriving] :is(.unit,.stins,.pin), .scene[data-arriving] :global(.privire i) { animation-play-state:paused; }
+  }
+  .scene[data-arriving] :global(.privire) { visibility:hidden; }
+  @media (prefers-reduced-motion:reduce) {
+    .body :global(.privire) { display:none; }
+  }
+  @media(max-width:1119px) { .scene { bottom:4%; } }
+  @media(max-width:920px) { .scene { bottom:9%; } }
+  @media(max-width:719px) {
+    .scene { width:100%; bottom:0; }
+    .wall::before { inset:0 0 23%; background:linear-gradient(#17181a,#292a32); }
+    .wall::after { left:0; mask-image:none; background:linear-gradient(#30313d,#18191e); }
+    .gate { box-shadow:inset 0 1.4cqw 0 #07091c66,0 -.6cqw 0 1cqw #292a31; }
+    /* A két kapu fénye fedi fel a fotókat és a hozzájuk tartozó gombokat. */
+    .unit, .pin { animation:none; }
+    .body :global(img) { filter:none; -webkit-box-reflect:none; }
+    .gate::after { mask-image:none; filter:none; background:radial-gradient(ellipse at 50% 0,#708eff99,transparent 71%); }
+    .pin > :global(svg) { width:27px; height:27px; padding:5px; }
+    .unit:nth-child(2) .pin span { left:0; }
+  }
+</style>

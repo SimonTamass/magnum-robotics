@@ -1,0 +1,191 @@
+{
+  "date": "2026-12-23",
+  "language": "ro",
+  "provenance": "Reconstrucție din surse publice OrionStar. Fișierele originale ale pachetului Web nu au fost furnizate.",
+  "publicationApproved": false,
+  "mediaRights": "Utilizarea pe site a fiecărui fișier descărcat și a versiunilor adaptate trebuie confirmată de MAGNUM înainte de publicare.",
+  "models": {
+    "luckibot": {
+      "status": "Model menționat în mesaj",
+      "url": "https://en.orionstar.com/lucki.html",
+      "evidence": "Specificațiile și secțiunea FAQ pentru LuckiBot, modurile de lucru și navigația. Limita totală de 40 kg este utilizabilă doar cu suficiente tăvi.",
+      "note": "Confirmați versiunea standard, numărul de tăvi și codul configurației. Nu atribuiți 40 kg unui exemplar cu trei tăvi de câte 10 kg.",
+      "verify": "Solicitați ambele fețe ale broșurii MAGNUM și fișa pentru unitatea ofertată. Verificați dimensiunile, masa, autonomia, încărcarea și eventualele accesorii. Nu combinați datele cu cele ale versiunilor Pro ori Pro Autodoor.",
+      "video": "https://en.orionstar.com/images/legacy/luckibot-en/luckibot-introduction.mp4",
+      "images": [
+        {
+          "image": "orionstar-luckibot-fata",
+          "label": "Vedere frontală",
+          "original": "originale/orionstar-luckibot-fata.png",
+          "url": "https://en.orionstar.com/images/legacy/luckibot-en/rotation/33.png",
+          "width": 1500,
+          "height": 1500
+        },
+        {
+          "image": "orionstar-luckibot-tavi",
+          "label": "Tăvi",
+          "original": "originale/orionstar-luckibot-tavi.jpg",
+          "url": "https://en.orionstar.com/images/legacy/luckibot-en/ow001_20220718_bd76b9e898792f8116fdceb7fd2ba57c.jpg",
+          "width": 720,
+          "height": 480
+        },
+        {
+          "image": "orionstar-luckibot-restaurant",
+          "label": "În restaurant",
+          "original": "originale/orionstar-luckibot-restaurant.jpg",
+          "url": "https://en.orionstar.com/images/legacy/luckibot-en/ow001_20220715_c865109d92376fe8d7d418834c03b407.jpg",
+          "width": 480,
+          "height": 350
+        },
+        {
+          "image": "orionstar-luckibot-ecran",
+          "label": "Comenzi",
+          "original": "originale/orionstar-luckibot-ecran.jpg",
+          "url": "https://en.orionstar.com/images/legacy/luckibot-en/ow001_20220715_d660679ce304111fb900ab420c5912fb.jpg",
+          "width": 480,
+          "height": 350
+        }
+      ],
+      "comparison": [
+        {
+          "url": "https://doc.orionstar.com/en/more/orionstar-robot-specifications/",
+          "note": "Tabelul din 2023 pentru LuckiBot, nu Pro. 37 kg, 530 × 500 × 1 320 mm, 10–14 h și 3,5 h la încărcare."
+        },
+        {
+          "url": "https://www.lotsofbots.com/media/robots/assets/LuckiBot_Brochure-23.08.04_final.pdf",
+          "file": "referinte/LuckiBot-2023-EN.pdf",
+          "note": "Copie publică găzduită de Lots of Bots, 6 pagini, V2.0_2307_02. Pagina 2 indică 37 kg, 526 × 493 × 1 320 mm, 10–14 h și 3,5 h la încărcare. Referință istorică, diferită de materialul față/verso solicitat."
+        },
+        {
+          "url": "https://en.orionstar.com/lucki.html",
+          "note": "Pagina curentă indică 39 kg, 530 × 500 × 1 320 mm, 10 h în regim tipic de deplasare și 4,5 h la încărcare cu robotul oprit. Am omis aceste patru câmpuri până la confirmarea versiunii."
+        }
+      ]
+    },
+    "cleanibot-m1": {
+      "status": "Identificare probabilă pentru M1",
+      "url": "https://en.orionstar.com/cleanibot-m1.html",
+      "evidence": "Tabelul General Parameters / Cleaning Performance și secțiunile despre perii, stație, rezervoare și întreținerea uscată.",
+      "note": "Confirmați denumirea completă și tipul de stație inclusă. Cele 8 ore se referă la ștergerea prafului. Pentru spălare, producătorul indică 3,5 ore.",
+      "verify": "Verificați racordurile necesare, accesul la stație, pardoselile, lățimea traseului și randamentul măsurat la client. Valoarea maximă declarată nu este o estimare pentru clădire.",
+      "video": "https://www.orionstar.com/res/orics/down/ow001_20251210_2786becdebb755c3a3ee7c9caba5fc67.mp4",
+      "images": [
+        {
+          "image": "orionstar-cleanibot-m1-fata",
+          "label": "Vedere frontală",
+          "original": "originale/orionstar-cleanibot-m1-fata.png",
+          "url": "https://en.orionstar.com/images/legacy/en-US/cleanibot-m1/1.png",
+          "width": 960,
+          "height": 1000
+        },
+        {
+          "image": "orionstar-cleanibot-m1-lateral",
+          "label": "Profil",
+          "original": "originale/orionstar-cleanibot-m1-lateral.webp",
+          "url": "https://en.orionstar.com/images/legacy/en-US/cleanibot-m1/ow001_20251209_618de54a6329625b61e471576974676e.webp",
+          "width": 686,
+          "height": 1424
+        },
+        {
+          "image": "orionstar-cleanibot-m1-statie",
+          "label": "Stație",
+          "original": "originale/orionstar-cleanibot-m1-statie.webp",
+          "url": "https://en.orionstar.com/images/legacy/en-US/cleanibot-m1/ow001_20251209_a2cea57fe19fba5f801d94117f7f8eb9.webp",
+          "width": 2400,
+          "height": 1360
+        },
+        {
+          "image": "orionstar-cleanibot-m1-navigatie",
+          "label": "Navigație",
+          "original": "originale/orionstar-cleanibot-m1-navigatie.webp",
+          "url": "https://en.orionstar.com/images/legacy/en-US/cleanibot-m1/ow001_20251209_d08fa05dca307224b15a50dbfaade288.webp",
+          "width": 2400,
+          "height": 1360
+        }
+      ]
+    },
+    "greetingbot-ad": {
+      "status": "AD · opțiunea pentru vizitatori",
+      "url": "https://en.orionstar.com/greetingbot-ad.html",
+      "evidence": "Secțiunile Display, Mobility, Reliability și Integration. Pentru dimensiuni, masă, încărcare și viteză am folosit tabelul Technical Specifications al robotului, separat de stație.",
+      "note": "Confirmați dacă AD desemnează robotul de întâmpinare. Verificați separat conversația și interfața în limba română pentru versiunea oferită.",
+      "verify": "Pagina indică 60 cm în rezumat și 60–65 cm în tabel. Cereți confirmarea lățimii minime și a stației incluse. Pentru magazin sau expoziție, stabiliți categoria de aplicație înainte de conectarea la ghid.",
+      "video": "https://www.orionstar.com/res/orics/down/ow001_20260708_ab8407f78d3b90ddaf718545e4725e18.mp4",
+      "images": [
+        {
+          "image": "orionstar-greetingbot-ad-fata",
+          "label": "Vedere din față",
+          "original": "originale/orionstar-greetingbot-ad-fata.png",
+          "url": "https://en.orionstar.com/images/legacy/greetingbot-ad-en/ow001_20260710_fc7ac960a4de93f4526dd545979a9602.png",
+          "width": 1674,
+          "height": 2118
+        },
+        {
+          "image": "orionstar-greetingbot-ad-receptie",
+          "label": "Întâmpinare",
+          "original": "originale/orionstar-greetingbot-ad-receptie.webp",
+          "url": "https://en.orionstar.com/images/legacy/greetingbot-ad-en/ow001_20260709_56bec1b4bc1a98ae510ccc613ae64f9a.webp",
+          "width": 4096,
+          "height": 2286
+        },
+        {
+          "image": "orionstar-greetingbot-ad-magazin",
+          "label": "Promovare",
+          "original": "originale/orionstar-greetingbot-ad-magazin.webp",
+          "url": "https://en.orionstar.com/images/legacy/greetingbot-ad-en/ow001_20260710_56b812ff221ae95da369de1c814a667a.webp",
+          "width": 1860,
+          "height": 1200
+        },
+        {
+          "image": "orionstar-greetingbot-ad-ghidare",
+          "label": "Ghidare",
+          "original": "originale/orionstar-greetingbot-ad-ghidare.webp",
+          "url": "https://en.orionstar.com/images/legacy/greetingbot-ad-en/ow001_20260709_e9893b3b93c8031a997d2d8e680f01b5.webp",
+          "width": 1500,
+          "height": 966
+        }
+      ]
+    },
+    "carrybot-ad150": {
+      "status": "AD · opțiunea pentru logistică",
+      "url": "https://en.orionstar.com/carrybot.html",
+      "evidence": "Exclusiv coloana CarryBot AD150 din tabelul comparativ și prezentarea variantei AD150 cu tăvi. Scenele industriale sunt ilustrative.",
+      "note": "Verificați că furnizorul a indicat exact AD150. Întreaga sarcină de 150 kg se referă la robot. Limita pe tavă trebuie cerută separat.",
+      "verify": "Confirmați numărul de tăvi, distribuția sarcinii, condițiile antistatice și stația. Nu transferați mecanismul de ridicare al variantelor AL150 și AL300. Imaginile de fabrică ilustrează familia CarryBot.",
+      "images": [
+        {
+          "image": "orionstar-carrybot-ad150-fata",
+          "label": "Vedere frontală",
+          "original": "originale/orionstar-carrybot-ad150-fata.png",
+          "url": "https://en.orionstar.com/static/demo/img/carrybot/ad150-product.png?v=20261203",
+          "width": 1200,
+          "height": 1200
+        },
+        {
+          "image": "orionstar-carrybot-ad150-linie",
+          "label": "Linie de producție",
+          "original": "originale/orionstar-carrybot-ad150-linie.jpeg",
+          "url": "https://en.orionstar.com/static/demo/img/carrybot/scenario-lineside.jpeg",
+          "width": 1600,
+          "height": 893
+        },
+        {
+          "image": "orionstar-carrybot-ad150-traseu",
+          "label": "Traseu industrial",
+          "original": "originale/orionstar-carrybot-ad150-traseu.jpeg",
+          "url": "https://en.orionstar.com/static/demo/img/carrybot/scenario-cleanroom.jpeg",
+          "width": 1920,
+          "height": 1071
+        },
+        {
+          "image": "orionstar-carrybot-ad150-flota",
+          "label": "Flotă",
+          "original": "originale/orionstar-carrybot-ad150-flota.jpeg",
+          "url": "https://en.orionstar.com/static/demo/img/carrybot/overview-factory.jpeg",
+          "width": 1920,
+          "height": 1071
+        }
+      ]
+    }
+  }
+}

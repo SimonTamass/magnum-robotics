@@ -1,0 +1,223 @@
+{
+  "orionstar-luckibot-fata": {
+    "w": 1500,
+    "h": 1500,
+    "widths": [
+      320,
+      480,
+      800,
+      1200,
+      1500
+    ],
+    "alt": "LuckiBot văzut din față, cu trei tăvi și ecran deasupra lor.",
+    "concept": true,
+    "cutout": true,
+    "manufacturerImage": true
+  },
+  "orionstar-luckibot-tavi": {
+    "w": 720,
+    "h": 480,
+    "widths": [
+      320,
+      480,
+      720
+    ],
+    "alt": "Detaliu al tăvilor și al suportului lateral LuckiBot.",
+    "concept": true,
+    "manufacturerImage": true
+  },
+  "orionstar-luckibot-restaurant": {
+    "w": 480,
+    "h": 350,
+    "widths": [
+      320,
+      480
+    ],
+    "alt": "LuckiBot transportă preparate printre mesele unui restaurant.",
+    "concept": true,
+    "manufacturerImage": true
+  },
+  "orionstar-luckibot-ecran": {
+    "w": 480,
+    "h": 350,
+    "widths": [
+      320,
+      480
+    ],
+    "alt": "Selectarea unei destinații pe ecranul tactil LuckiBot.",
+    "concept": true,
+    "manufacturerImage": true
+  },
+  "orionstar-cleanibot-m1-fata": {
+    "w": 960,
+    "h": 1000,
+    "widths": [
+      320,
+      480,
+      800,
+      960
+    ],
+    "alt": "CleaniBot M1 văzut din față, cu carcasa albă și baza de curățare.",
+    "concept": true,
+    "manufacturerImage": true
+  },
+  "orionstar-cleanibot-m1-lateral": {
+    "w": 686,
+    "h": 1424,
+    "widths": [
+      320,
+      480,
+      686
+    ],
+    "alt": "CleaniBot M1 din lateral, cu partea superioară neagră.",
+    "concept": true,
+    "manufacturerImage": true
+  },
+  "orionstar-cleanibot-m1-statie": {
+    "w": 2400,
+    "h": 1360,
+    "widths": [
+      320,
+      480,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "alt": "CleaniBot M1 lângă stația de încărcare dintr-un hol.",
+    "concept": true,
+    "manufacturerImage": true
+  },
+  "orionstar-cleanibot-m1-navigatie": {
+    "w": 2400,
+    "h": 1360,
+    "widths": [
+      320,
+      480,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "alt": "Ilustrație a zonei de detecție din fața robotului CleaniBot M1.",
+    "concept": true,
+    "manufacturerImage": true
+  },
+  "orionstar-greetingbot-ad-fata": {
+    "w": 1674,
+    "h": 2118,
+    "widths": [
+      320,
+      480,
+      800,
+      1200,
+      1600,
+      1674
+    ],
+    "alt": "GreetingBot AD cu ecran tactil în partea de sus și afișaj vertical pe corp.",
+    "concept": true,
+    "manufacturerImage": true
+  },
+  "orionstar-greetingbot-ad-receptie": {
+    "w": 4096,
+    "h": 2286,
+    "widths": [
+      320,
+      480,
+      800,
+      1200,
+      1600,
+      4096
+    ],
+    "alt": "Doi vizitatori lângă GreetingBot AD într-un spațiu comercial.",
+    "concept": true,
+    "manufacturerImage": true
+  },
+  "orionstar-greetingbot-ad-magazin": {
+    "w": 1860,
+    "h": 1200,
+    "widths": [
+      320,
+      480,
+      800,
+      1200,
+      1600,
+      1860
+    ],
+    "alt": "GreetingBot AD între rafturi, într-o ilustrație a deplasării în magazin.",
+    "concept": true,
+    "manufacturerImage": true
+  },
+  "orionstar-greetingbot-ad-ghidare": {
+    "w": 1500,
+    "h": 966,
+    "widths": [
+      320,
+      480,
+      800,
+      1200,
+      1500
+    ],
+    "alt": "GreetingBot AD prezintă informații lângă un raft cu aparate de cafea.",
+    "concept": true,
+    "manufacturerImage": true
+  },
+  "orionstar-carrybot-ad150-fata": {
+    "w": 1200,
+    "h": 1200,
+    "widths": [
+      320,
+      480,
+      800,
+      1200
+    ],
+    "alt": "CarryBot AD150 cu patru tăvi și ecran de comandă.",
+    "concept": true,
+    "cutout": true,
+    "manufacturerImage": true
+  },
+  "orionstar-carrybot-ad150-linie": {
+    "w": 1600,
+    "h": 893,
+    "widths": [
+      320,
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "alt": "Robot cu tăvi încărcate cu recipiente albastre lângă utilaje.",
+    "concept": true,
+    "manufacturerImage": true
+  },
+  "orionstar-carrybot-ad150-traseu": {
+    "w": 1920,
+    "h": 1071,
+    "widths": [
+      320,
+      480,
+      800,
+      1200,
+      1600,
+      1920
+    ],
+    "alt": "Robot de transport cu tăvi pe un culoar din fabrică.",
+    "concept": true,
+    "manufacturerImage": true
+  },
+  "orionstar-carrybot-ad150-flota": {
+    "w": 1920,
+    "h": 1071,
+    "widths": [
+      320,
+      480,
+      800,
+      1200,
+      1600,
+      1920
+    ],
+    "alt": "Două platforme de transport cu tăvi într-o hală de producție.",
+    "concept": true,
+    "manufacturerImage": true
+  }
+}

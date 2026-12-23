@@ -22,7 +22,7 @@ export function metadata(url: URL, origin: URL, title: string, product?: Product
   const description = translated?.description || pages[path]?.description || product?.summary || category?.description ||
     domain?.summary || service?.summary || doc?.intro || legal?.scope || 'MAGNUM ROBOTICS';
   const display = (pages[path]?.title || title) + ' — MAGNUM ROBOTICS';
-  const image = new URL(imageUrl(product ? productImage(product).image : 'hero'), origin).href;
+  const image = new URL(imageUrl(product ? productImage(product).image : domain?.scene.wide ?? (path === '/ro/roboti/' ? 'lume-toate' : category?.image ?? 'hero')), origin).href;
   const brand = 'MAGNUM ROBOTICS';
   const ids = product && publicIdentifiers(product);
   const schema = product ? {

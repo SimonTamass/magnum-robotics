@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-import { services } from '@data/site';
+import { products, services } from '@data/site';
 interface Props { topic?: 'start' | 'services' | 'contact' }
 const { topic = 'start' } = Astro.props;
 const groups = {
@@ -19,7 +19,7 @@ const groups = {
   ],
   contact: [
     ['Ce tip de solicitare aleg?', 'Alege „Ofertă” dacă ai deja o configurație în minte, „Demonstrație” pentru o probă și „Proiect” pentru o activitate pe care vrei să o automatizezi. Pentru celelalte întrebări folosește „Contact general”.'],
-    ['Pot cere informații despre mai multe modele?', 'Da. Alege modelul principal și menționează celelalte opțiuni în mesaj. Din comparator poți deschide un proiect cu denumirile ambelor modele deja completate.'],
+    ...(products.length > 1 ? [['Pot cere informații despre mai multe modele?', 'Da. Alege modelul principal și menționează celelalte opțiuni în mesaj. Din comparator poți deschide un proiect cu denumirile ambelor modele deja completate.']] : []),
     ['Ce fac dacă domeniul meu nu este în listă?', 'Lasă aplicația necompletată. Descrie în mesaj spațiul, sarcina și frecvența. Pentru mai multe locații, precizează dacă au aceeași configurație.'],
     ['Cum descriu o problemă tehnică?', 'Notează numele modelului, operațiunea în curs, textul erorii și cât de des se repetă. Evită datele despre clienți, parolele și codurile de acces.']
   ]

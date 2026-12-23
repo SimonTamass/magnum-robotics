@@ -1,7 +1,7 @@
 ---
 import Fata from './Fata.astro';
 import Pic from './Pic.astro';
-import { isConcept, CONCEPT } from '../data/media';
+import { isConcept, imageLabel } from '../data/media';
 /** Aloldalak nyitója: egyszínű fal, jobb oldalt a nagy szempár. */
 interface Props { title: string; lead?: string; world?: string; face?: boolean; mood?: string; photo?: {image:string; alt:string}; }
 const { title, lead, world = 'grafit', face = true, mood, photo } = Astro.props;
@@ -11,7 +11,7 @@ const { title, lead, world = 'grafit', face = true, mood, photo } = Astro.props;
     <div class="in"><h1>{title}</h1>{lead && <p class="lead">{lead}</p>}<slot /></div>
     {photo && <div class="photo">
       <Pic name={photo.image} alt={photo.alt} sizes="(max-width:719px) 90vw, 42vw" eager />
-      {isConcept(photo.image) && <span class="concept">{CONCEPT}</span>}
+      {isConcept(photo.image) && <span class="concept">{imageLabel(photo.image)}</span>}
     </div>}
   </div>
   {face && !photo && <Fata track class="mare" mood={mood} />}
@@ -30,7 +30,7 @@ const { title, lead, world = 'grafit', face = true, mood, photo } = Astro.props;
   .illustrated .in {padding-block:30px 72px; min-height:380px;}
   .illustrated .in h1 {max-width:none; font-size:clamp(2.4rem,5.1vw,4.7rem);}
   .illustrated .in .lead {width:auto; max-width:32ch;}
-  .photo {position:relative; align-self:end; overflow:hidden; background:var(--grafit); aspect-ratio:1.18; border-radius:var(--poarta); border:clamp(6px,.65vw,12px) solid var(--galben); border-bottom:0;}
+  .photo {position:relative; align-self:end; overflow:hidden; background:var(--grafit); aspect-ratio:1.18; border-radius:var(--poarta); border:clamp(6px,.65vw,12px) solid var(--accent); border-bottom:0;}
   .photo :global(img) {width:100%;height:100%;object-fit:cover;}
   @media(min-width:720px) and (max-width:1119px) { .photo {aspect-ratio:.86;} }
   @media(max-width:719px) {

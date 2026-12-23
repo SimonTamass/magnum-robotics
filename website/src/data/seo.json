@@ -5,29 +5,38 @@
       "description": "Alege domeniul și sarcina echipei tale. Vezi modelele din catalog, criteriile de verificat și pașii pentru o probă la locație."
     },
     "/ro/compara/": {
-      "title": "Compară roboți și componente",
+      "title": "Compară roboții OrionStar",
       "description": "Pune două modele alături. Compară aplicațiile, specificațiile tehnice și condițiile de testare, apoi discută selecția cu echipa MAGNUM."
     },
     "/ro/": {
       "title": "Roboți pentru companii",
-      "description": "De la transportul comenzilor într-un hotel până la inspecția unui depozit, alege un robot pentru sarcinile repetitive din echipa ta."
+      "description": "Descoperă roboții OrionStar pentru servire, curățenie, întâmpinarea vizitatorilor și transport industrial. Compară modele și solicită o demonstrație."
     },
     "/ro/roboti/": {
-      "title": "Catalog de roboți și componente",
+      "title": "Catalog de roboți OrionStar",
       "description": "Caută roboți după tip, domeniu și funcționalitate. Consultă specificațiile fiecărui model și solicită o ofertă sau o demonstrație."
     },
     "/ro/aplicatii/": {
-      "description": "Alege domeniul tău de activitate și vezi ce sarcini pot prelua roboții."
+      "description": "Explorează trei exemple din hoteluri, clinici și logistică. Calculează timpul lunar al echipei și identifică modelele potrivite pentru o probă."
     },
     "/ro/servicii/": {
       "description": "Vrei să testezi un robot sau ai nevoie de ajutor cu unul pe care îl folosești deja? Alege serviciul potrivit pentru etapa în care te afli."
     },
     "/ro/despre-noi/": {
-      "description": "La MAGNUM ROBOTICS, pornim de la o sarcină concretă. Ce trebuie să transporte, să livreze sau să curețe robotul într-o zi de lucru?"
+      "description": "Află cum alegem activitatea de test, analizăm spațiul și evaluăm rezultatul împreună cu echipa care va folosi robotul."
     },
     "/ro/contact/": {
       "description": "Alege tipul solicitării. Poți selecta și un robot sau o aplicație din catalog."
     }
   },
-  "redirects": {}
+  "redirects": {
+    "/ro/roboti/robot-de-livrare/": "/ro/roboti/luckibot/",
+    "/ro/roboti/robot-de-curatenie/": "/ro/roboti/cleanibot-m1/",
+    "/ro/roboti/robot-de-ghidare/": "/ro/roboti/greetingbot-ad/",
+    "/ro/roboti/platforma-de-transport/": "/ro/roboti/carrybot-ad150/",
+    "/ro/roboti/robot-de-inspectie/": "/ro/roboti/",
+    "/ro/roboti/senzor-de-proximitate/": "/ro/roboti/",
+    "/ro/roboti/categorie/inspectie/": "/ro/roboti/",
+    "/ro/roboti/categorie/componente/": "/ro/roboti/"
+  }
 }

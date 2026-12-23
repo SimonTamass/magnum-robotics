@@ -1,19 +1,19 @@
 ---
 import { languageFor } from '../i18n';
 import type { Product } from '@data/site';
-import { CONCEPT, imageInfo, isConcept, marksOf } from '../data/media';
+import { CONCEPT, imageInfo, isolated, isConcept, marksOf } from '../data/media';
 import Pic from './Pic.astro';
 
 interface Props { product: Product; id?: string }
 const { product, id = 'galerie' } = Astro.props;
 const slides = [{ image: product.image, label: 'Ansamblu' }, ...product.gallery].map(({ image, label }) => {
-  const { alt, cutout, manufacturerImage } = imageInfo(image);
-  return { image, label, alt, cutout, manufacturerImage, concept: isConcept(image) };
+  const { alt, manufacturerImage } = imageInfo(image);
+  return { image, label, alt, cutout: isolated(image), manufacturerImage, concept: isConcept(image) };
 });
 const sizes = '(max-width: 719px) 92vw, (max-width: 1119px) 46vw, 620px';
 const { t, copy } = languageFor(Astro.url.pathname);
 ---
-<fieldset class="gallery">
+<fieldset class="gallery" data-portal={product.category}>
   <legend class="sr">{t("Galerie de imagini")}</legend>
   <div class:list={['slides', { single: slides.length === 1 }]} style={`--cols:${Math.min(5, slides.length)}`}>
     {slides.map(({ image, label, alt, cutout, concept, manufacturerImage }, i) => <div class="choice">
@@ -54,10 +54,10 @@ const { t, copy } = languageFor(Astro.url.pathname);
   .slide { position: absolute; inset: 0; animation: appear 620ms cubic-bezier(.2, .8, .2, 1); }
   .view > .concept { top: 100%; bottom: auto; right: 0; padding: 4px 10px; font-size: .75rem; }
   .studio { position: absolute; inset: 0; }
-  .usa { position: absolute; left: 25%; right: 25%; top: 2%; bottom: 14%; border-radius: var(--poarta); background: radial-gradient(ellipse at 60% 54%, #ffda4a, #ffbe05 65%, #ce8700); box-shadow: inset 15px 13px 0 #67380155, inset 0 18px 40px #894c0044; }
-  .usa::after { content: ""; position: absolute; left: -16%; right: -16%; top: 100%; height: 34%; background: radial-gradient(50% 100% at 50% 0, rgb(253 190 2 / 46%), rgb(253 190 2 / 12%) 50%, transparent 76%); }
-  .umbra { position: absolute; left: 26%; right: 26%; bottom: 2.5%; height: 6%; border-radius: 50%; background: rgb(15 4 11 / 55%); filter: blur(12px); }
-  .studio :global(.robot) { position: absolute; left: 50%; bottom: 0; height: 97%; width: auto; max-width: none; aspect-ratio: 1; translate: -50% 0; }
+  .usa { position: absolute; left: 25%; right: 25%; top: 2%; bottom: 14%; border-radius: var(--poarta); background: var(--lumina); box-shadow: inset 15px 13px 0 var(--umbra-arc), inset 0 18px 40px var(--umbra-arc); }
+  .usa::after { content: ""; position: absolute; left: -16%; right: -16%; top: 100%; height: 34%; background: var(--reflexie); }
+  .umbra { position: absolute; left: 26%; right: 26%; bottom: 2.5%; height: 6%; border-radius: 50%; background: rgb(9 12 35 / 55%); filter: blur(12px); }
+  .studio :global(.robot) { position: absolute; left: 50%; bottom: 0; height: 97%; width: auto; max-width: none; aspect-ratio: 1; object-fit:contain; translate: -50% 0; }
   /* Jelölések: pont, vonal, címke. Asztali nézetben látszanak; az adatok a specifikációs táblában mindig ott vannak. */
   .semne { position: absolute; left: 50%; bottom: 0; height: 97%; aspect-ratio: 1; translate: -50% 0; container-type: inline-size; }
   .semn { --l: calc(var(--len) * 1cqw); position: absolute; width: 0; height: 0; }
@@ -75,9 +75,9 @@ const { t, copy } = languageFor(Astro.url.pathname);
   .slides:not(.single) .view { margin-bottom: 12px; }
   .slides .view:has(.concept) { margin-bottom: 32px; }
   .thumb { flex: 0 0 calc((100% + var(--space-between)) / var(--cols) - var(--space-between) - .1px); max-width: 132px; min-width: 0; cursor: pointer; overflow-wrap: anywhere; }
-  .mini { display: block; aspect-ratio: 16 / 11; overflow: hidden; border-radius: 18px; background: var(--galben); transition: box-shadow var(--fast); }
+  .mini { display: block; aspect-ratio: 16 / 11; overflow: hidden; border-radius: 18px; background: var(--lumina); transition: box-shadow var(--fast); }
   .mini :global(.photo) { width: 100%; height: 100%; object-fit: cover; }
-  .mini :global(.robot) { height: 100%; width: auto; aspect-ratio: 1; margin-inline: auto; }
+  .mini :global(.robot) { height: 100%; width: auto; aspect-ratio: 1; object-fit:contain; margin-inline: auto; }
   .name { display: flex; align-items: center; justify-content: center; min-height: 40px; font-size: .875rem; line-height: 1.15; font-weight: 500; color: var(--soft); text-align: center; }
   .thumb:hover .mini { box-shadow: 0 0 0 2px var(--rule); }
   input:checked + .thumb .mini { box-shadow: 0 0 0 3px var(--floor), 0 0 0 6px var(--fg); }

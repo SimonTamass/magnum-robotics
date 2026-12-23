@@ -1,0 +1,95 @@
+{
+  "slug": "cleanibot-m1",
+  "name": "CleaniBot M1",
+  "category": "curatenie",
+  "type": "Robot de curățenie",
+  "applications": [
+    "hoteluri"
+  ],
+  "summary": "Spală pardoselile cu două perii cilindrice și recuperează apa murdară într-un rezervor separat. Pentru întreținere între spălări, poate șterge praful.",
+  "description": "În holurile unui hotel, echipa poate programa separat spălarea și ștergerea prafului. Durata unei ture depinde de modul ales. Cu o stație echipată și conectată pentru aceste operații, robotul poate reveni pentru alimentare cu apă, golire și reîncărcare.",
+  "features": [
+    "Spălarea pardoselilor",
+    "Ștergerea prafului",
+    "Programarea traseelor"
+  ],
+  "benefits": [
+    "Cele două rezervoare separă apa curată de cea recuperată.",
+    "Racleta colectează apa în urma periilor.",
+    "Rapoartele de lucru ajută echipa să verifice sarcinile programate."
+  ],
+  "optional": {
+    "brand": {
+      "visible": true,
+      "value": "OrionStar"
+    }
+  },
+  "manufacturerUrl": "https://en.orionstar.com/cleanibot-m1.html",
+  "image": "orionstar-cleanibot-m1-fata",
+  "gallery": [
+    {
+      "image": "orionstar-cleanibot-m1-lateral",
+      "label": "Profil"
+    },
+    {
+      "image": "orionstar-cleanibot-m1-statie",
+      "label": "Stație"
+    },
+    {
+      "image": "orionstar-cleanibot-m1-navigatie",
+      "label": "Navigație"
+    }
+  ],
+  "specs": [
+    {
+      "label": "Lățime de curățare",
+      "value": "500 mm la peria principală"
+    },
+    {
+      "label": "Lățime racletă",
+      "value": "680 mm"
+    },
+    {
+      "label": "Rezervoare",
+      "value": "35 l apă curată și 33 l apă uzată"
+    },
+    {
+      "label": "Autonomie la spălare",
+      "value": "3,5 h"
+    },
+    {
+      "label": "Autonomie la ștergerea prafului",
+      "value": "Până la 8 h"
+    },
+    {
+      "label": "Timp de încărcare",
+      "value": "2 h"
+    },
+    {
+      "label": "Lățime minimă de trecere",
+      "value": "780 mm"
+    },
+    {
+      "label": "Randament maxim declarat",
+      "value": "1 200 m²/h"
+    },
+    {
+      "label": "Viteză maximă de lucru",
+      "value": "1,2 m/s"
+    },
+    {
+      "label": "Dimensiuni",
+      "value": "775 × 681,5 × 1 012 mm"
+    },
+    {
+      "label": "Masă proprie",
+      "value": "121,7 kg"
+    },
+    {
+      "label": "Baterie",
+      "value": "28,8 V, 60 Ah"
+    }
+  ],
+  "published": false,
+  "featured": false
+}

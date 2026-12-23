@@ -5,7 +5,7 @@ import Pic from '../../../components/Pic.astro';
 import Questions from '../../../components/Questions.astro';
 import { applications, products, categoryOf, productPath, requestPath, referenceCatalog } from '@data/site';
 import { guides } from '../../../data/advice';
-import { CONCEPT, isConcept } from '../../../data/media';
+import { imageLabel, isConcept } from '../../../data/media';
 const choices = products.map(product => ({
   product, category: categoryOf(product),
   info: Object.hasOwn(guides, product.slug) ? guides[product.slug] : undefined
@@ -48,9 +48,9 @@ const choices = products.map(product => ({
                 <h2>{product.name}</h2>
                 <p>{product.summary}</p>
               </div>
-              <div class="arch">
+              <div class="arch" data-portal={product.category}>
                 <Pic name={product.image} alt="" sizes="240px" />
-                {isConcept(product.image) && <small>{CONCEPT}</small>}
+                {isConcept(product.image) && <small>{imageLabel(product.image)}</small>}
               </div>
             </div>
             <div class="guide-body">
@@ -64,7 +64,7 @@ const choices = products.map(product => ({
               </div>
               {products.length>1 && <a class="more" href={'/ro/compara/?a=' + product.slug}><Icon name="compare" size={18} />Compară cu alt model</a>}
               <a class="jump back" href="#tasks">Schimbă activitatea<Icon name="up" size={17}/></a>
-              {referenceCatalog && <p class="small">Model de referință. Configurația și disponibilitatea se confirmă la cerere.</p>}
+              {referenceCatalog && <p class="small">Configurația și disponibilitatea se confirmă la cerere.</p>}
             </div>
           </article>)}
           <div class="no-match" hidden><h2>Nu avem un model asociat acestui domeniu.</h2><p>Alege „Toate domeniile” sau descrie-ne activitatea.</p></div>
@@ -133,19 +133,20 @@ const choices = products.map(product => ({
 <style>
   .heading {padding:92px 0 52px;}
   h1 {font-size:clamp(2.35rem,5vw,4.125rem);}
-  h1 span, article h2 {color:var(--galben);}
+  h1 span {color:var(--chihlimbar);}
+  article h2 {color:var(--accent);}
   .lead {max-width:60ch; margin-top:18px;}
   .board {padding-block:52px; overflow-wrap:anywhere;}
   .five {padding-right:7%;}
   .five h2, .other h2 {font-size:clamp(1.25rem,1.8vw,1.6rem); display:flex; gap:12px; align-items:center; line-height:1.2;}
-  h2 span {display:grid; place-items:center; flex:none; width:34px; height:36px; border-radius:var(--poarta); background:var(--galben); font-size:1.05rem;}
+  h2 span {display:grid; place-items:center; flex:none; width:34px; height:36px; border-radius:var(--poarta); background:var(--albastru); color:var(--alb); font-size:1.05rem;}
   .choose {position:relative; margin:18px 0 30px;}
   select {width:100%; color:var(--ink); background:white; appearance:none; padding:14px 44px 14px 18px; border-radius:var(--radius-s); border:1px solid var(--line-strong); font-size:1rem;}
   .choose :global(svg) {position:absolute; right:16px; top:calc(50% - 10px); pointer-events:none;}
   .tasks {margin:14px 0 0;}
   .task {width:100%; display:grid; grid-template-columns:24px minmax(0,1fr) 20px; align-items:center; text-align:left; gap:14px; padding:15px 14px; font-size:1rem; line-height:1.35; font-weight:550; border-radius:var(--radius-s); }
   .task:hover {background:var(--gri);}
-  .task[aria-pressed=true] {background:var(--galben); font-weight:650;}
+  .task[aria-pressed=true] {background:var(--albastru); color:var(--alb); font-weight:650;}
   .task[aria-pressed=false] :global(svg:last-child) {opacity:.4;}
   article {border-radius:var(--radius); padding:clamp(22px,3vw,44px);}
   .preview {display:grid; grid-template-columns:1.4fr 1fr; gap:6%; align-items:center; border-bottom:1px solid var(--rule);}
@@ -153,8 +154,8 @@ const choices = products.map(product => ({
   article h2 {margin-block:10px 18px; font-size:clamp(1.8rem,3vw,3rem);}
   article p {font-size:1rem;}
   article .small {font-size:.875rem;}
-  .arch {position:relative; align-self:end; aspect-ratio:1/1.17; background:radial-gradient(ellipse at 60% 54%, #ffda4a, #ffbe05 65%, #ce8700); border-radius:var(--poarta); box-shadow:inset 8px 8px 0 #67380155;}
-  .arch :global(img) {position:absolute; bottom:4%; left:50%; translate:-50% 0; width:105%; max-width:none; filter:drop-shadow(0 6px 6px #0004);}
+  .arch {position:relative; align-self:end; aspect-ratio:1/1.17; background:var(--lumina); border-radius:var(--poarta); box-shadow:inset 8px 8px 0 var(--umbra-arc);}
+  .arch :global(img) {position:absolute; bottom:4%; left:50%; translate:-50% 0; width:105%; max-width:none; filter:var(--studio-light,) drop-shadow(0 6px 6px #0004);}
   .arch small {position:absolute; bottom:3px; right:4px; background:#121315de; font-size:.75rem; padding:2px 6px; border-radius:12px;}
   .guide-body {padding-top:24px;}
   .guide-body p {margin-top:10px;}

@@ -1,12 +1,21 @@
 /* MAGNUM ROBOTICS · design v4 · tokenek
-   Sötét bemutatóterem, sárga fénnyel. A fal és a padló grafit, a kapuk világítanak, a robotok fehérek. */
+   Grafit bemutatóterem, kék alapfény, türkiz jelzések és borostyán gombok. */
 :root {
-  /* Sárga: fény, elsődleges művelet, kiemelt szakasz */
-  --galben: #fdbe02;  --galben-viu: #ffd447;  --galben-adanc: #c98500;  --galben-50: #fff4d1;
+  /* A MAGNUM felirat kékje és világosabb árnyalatai a grafit felületekre. */
+  --albastru: #242a79;
+  --albastru-viu: #405edf;
+  --albastru-luminos: #89a9ff;
+  --albastru-50: #e4ebff;
+  --chihlimbar: #ffb657;
+  --turcoaz: #64e2cc;
+  --turcoaz-inchis: #087366;
+  --lumina: radial-gradient(ellipse at 60% 54%, #8cb4ff, #526ff5 65%, var(--albastru));
+  --reflexie: radial-gradient(50% 100% at 50% 0, #628aff99, #526ff530 48%, transparent 76%);
+  --umbra-arc: #0b155c66;
   /* Grafit: fal, padló, képernyő */
   --negru: #121315;   --negru-adanc: #0b0c0d; --carbune: #1c1d20;       --grafit: #28292c;   --grafit-2: #414346;
   /* Világos felületek és szöveg */
-  --alb: #ffffff;     --gri: #f4f4f2;         --gri-2: #e5e5e3;
+  --alb: #ffffff;     --gri: #f3f5fa;         --gri-2: #e3e7f1;
   --ink: #161719;     --muted: #56595e;       --line: #dedfdf;          --line-strong: #76787b;
   /* Visszajelzés */
   --succes: #1a6b50;  --succes-50: #e2f1eb;   --eroare: #b3261e;        --eroare-50: #fbecea;
@@ -31,18 +40,28 @@
 @media (max-width: 719px) { :root { --cols: 4; --gap: 16px; --edge: 20px; --space: 40px; --radius: 22px; } }
 @media (max-width: 370px) { :root { --edge: 14px; } }
 
+/* A kapu, a belső árnyék és a padlófény együtt követi a kategóriát. */
+[data-portal="curatenie"], [data-portal="inspectie"] {
+  --lumina: radial-gradient(ellipse at 60% 54%, #89ecdf, #24b7ae 65%, #075363);
+  --reflexie: radial-gradient(50% 100% at 50% 0, #41d5c899, #24b7ae30 48%, transparent 76%);
+  --umbra-arc: #013f4966;
+}
+
 /* Felületek. A w-… osztály csak a változókat állítja, az .on festi ki. */
 :root, .w-alb, .w-gri {
-  --bg: var(--alb); --floor: #e8e9eb; --tint: var(--gri); --fg: var(--ink); --soft: var(--muted); --rule: var(--line); --accent: var(--ink); --focus: var(--ink);
-  --btn: var(--galben); --btn-fg: var(--ink); --btn-hot: var(--ink); --btn-hot-fg: var(--alb);
+  --bg: var(--alb); --floor: #e8e9eb; --tint: var(--gri); --fg: var(--ink); --soft: var(--muted); --rule: var(--line); --accent: var(--albastru); --focus: var(--albastru-viu);
+  --btn: var(--albastru); --btn-fg: var(--alb); --btn-hot: var(--albastru-viu); --btn-hot-fg: var(--alb);
+  --semnal: var(--turcoaz-inchis);
 }
 .w-gri { --bg: var(--gri); }
+.w-grafit, .w-carbune, .w-albastru {
+  --btn: var(--chihlimbar); --btn-fg: var(--ink); --btn-hot: var(--alb); --btn-hot-fg: var(--albastru);
+  --semnal: var(--turcoaz);
+}
 .w-grafit, .w-carbune {
-  --bg: var(--negru); --floor: var(--carbune); --tint: var(--carbune); --fg: var(--alb); --soft: #d1d2d3; --rule: #434548; --accent: var(--galben); --focus: var(--galben);
-  --btn: var(--galben); --btn-fg: var(--ink); --btn-hot: var(--alb); --btn-hot-fg: var(--ink);
+  --bg: var(--negru); --floor: var(--carbune); --tint: var(--carbune); --fg: var(--alb); --soft: #d1d4de; --rule: #434548; --accent: var(--albastru-luminos); --focus: var(--albastru-luminos);
 }
 .w-carbune { --bg: var(--carbune); --floor: var(--grafit); }
-.w-galben {
-  --bg: var(--galben); --floor: #edac01; --tint: var(--galben-50); --fg: var(--ink); --soft: #332808; --rule: rgb(25 25 25 / 35%); --accent: var(--ink); --focus: var(--ink);
-  --btn: var(--ink); --btn-fg: var(--alb); --btn-hot: var(--alb); --btn-hot-fg: var(--ink);
+.w-albastru {
+  --bg: var(--albastru); --floor: #191f60; --tint: var(--albastru-50); --fg: var(--alb); --soft: var(--albastru-50); --rule: rgb(255 255 255 / 35%); --accent: var(--albastru-luminos); --focus: var(--alb);
 }

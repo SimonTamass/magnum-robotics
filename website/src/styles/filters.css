@@ -10,7 +10,7 @@
 .chips { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .chips button { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 16px 0 18px; border-radius: 22px; background: var(--ink); color: var(--alb); font-size: .9375rem; font-weight: 600; transition: background-color var(--fast), color var(--fast); }
 .chips button::after { content: ""; width: 12px; height: 12px; background: linear-gradient(45deg, transparent 42%, currentColor 42% 58%, transparent 58%), linear-gradient(-45deg, transparent 42%, currentColor 42% 58%, transparent 58%); }
-.chips button:hover { background: var(--galben); color: var(--ink); }
+.chips button:hover { background: var(--albastru); color: var(--alb); }
 .chips, .chips li, .chips button { max-width: 100%; }
 .chips button { overflow-wrap: anywhere; text-align: left; }
 .chips button::after { flex: none; }

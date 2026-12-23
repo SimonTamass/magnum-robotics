@@ -1,0 +1,96 @@
+{
+  "slug": "carrybot-ad150",
+  "name": "CarryBot AD150",
+  "category": "livrare",
+  "subcategory": "tavi",
+  "type": "Robot de transport industrial",
+  "applications": [
+    "logistica"
+  ],
+  "summary": "Transportă piese și componente între depozit și posturile de lucru. Tăvile antistatice pot fi montate pe două, trei sau patru niveluri.",
+  "description": "Într-o fabrică de electronice, echipa poate separa loturile de componente pe tăvi și programa livrări către linia de asamblare. La alegerea traseului se verifică spațiul de manevră, pragurile și poziția de încărcare.",
+  "features": [
+    "Transport pe tăvi",
+    "Livrări programate",
+    "Reîncărcare automată"
+  ],
+  "benefits": [
+    "Tăvile detașabile permit reconfigurarea spațiului pentru piese de înălțimi diferite.",
+    "Cursele programate pot fi corelate cu alimentarea posturilor de lucru.",
+    "Robotul poate reveni la stație pentru încărcare."
+  ],
+  "optional": {
+    "brand": {
+      "visible": true,
+      "value": "OrionStar"
+    }
+  },
+  "manufacturerUrl": "https://en.orionstar.com/carrybot.html",
+  "image": "orionstar-carrybot-ad150-fata",
+  "gallery": [
+    {
+      "image": "orionstar-carrybot-ad150-linie",
+      "label": "Linie de producție"
+    },
+    {
+      "image": "orionstar-carrybot-ad150-traseu",
+      "label": "Traseu industrial"
+    },
+    {
+      "image": "orionstar-carrybot-ad150-flota",
+      "label": "Flotă"
+    }
+  ],
+  "specs": [
+    {
+      "label": "Sarcină utilă maximă",
+      "value": "150 kg în total"
+    },
+    {
+      "label": "Tăvi",
+      "value": "4 tăvi antistatice detașabile, configurabile pe 2, 3 sau 4 niveluri"
+    },
+    {
+      "label": "Dimensiuni tavă",
+      "value": "580 × 500 mm"
+    },
+    {
+      "label": "Lățime minimă de trecere",
+      "value": "700 mm"
+    },
+    {
+      "label": "Viteză reglabilă",
+      "value": "0,3–1,2 m/s"
+    },
+    {
+      "label": "Autonomie",
+      "value": "10 h de funcționare continuă, conform producătorului"
+    },
+    {
+      "label": "Timp de încărcare",
+      "value": "5,5 h"
+    },
+    {
+      "label": "Baterie",
+      "value": "30 Ah"
+    },
+    {
+      "label": "Dimensiuni",
+      "value": "734 × 495 × 1 240 mm"
+    },
+    {
+      "label": "Masă proprie",
+      "value": "90 kg"
+    },
+    {
+      "label": "Ecran",
+      "value": "10,1 inchi, 1 280 × 720 px"
+    },
+    {
+      "label": "Navigație",
+      "value": "LiDAR, camere de adâncime și unitate inerțială"
+    }
+  ],
+  "published": false,
+  "featured": false
+}

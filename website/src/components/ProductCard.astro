@@ -13,7 +13,7 @@ const category = categoryOf(product);
 const { t, copy, href: localHref, quoteHref, locale } = languageFor(Astro.url.pathname);
 ---
 <article class="card">
-  <a href={localHref(href)} class="identity">
+  <a href={localHref(href)} class="identity" data-portal={product.category}>
     <Poarta image={image} alt={copy(alt)} light={light} step={'produs-' + product.slug} sizes="(max-width: 719px) 92vw, (max-width: 1119px) 46vw, 400px" />
     <span class="kind"><Icon name={category.icon ?? 'toate'} size={20} />{copy(category.name)}</span>
     <h3>{product.identifiers.brand && product.identifiers.brand + ' '}{copy(product.name)}</h3>
@@ -28,8 +28,8 @@ const { t, copy, href: localHref, quoteHref, locale } = languageFor(Astro.url.pa
 <style>
   .card { overflow-wrap: anywhere; position: relative; display: flex; flex-direction: column; height: 100%; }
   .compare { position:absolute; top:12px; left:12px; display:inline-flex; align-items:center; min-height:44px; padding:6px 14px; gap:7px; color:white; background:#121315ec; border:1px solid #ffffff44; font-size:.875rem; font-weight:600; border-radius:24px; }
-  .compare:hover {background:var(--galben);color:var(--ink);}
-  .compare:focus-visible {outline-color:var(--galben); box-shadow:0 0 0 5px var(--ink);}
+  .compare:hover {background:var(--albastru-luminos);color:var(--ink);}
+  .compare:focus-visible {outline-color:var(--albastru-luminos); box-shadow:0 0 0 5px var(--ink);}
   .identity { display: block; border-radius: var(--radius); }
   /* Rámutatva kitárul a kapu, és a robot előrelép. */
   .card:hover :global(.usa) { left: 17%; right: 17%; top: 8%; }

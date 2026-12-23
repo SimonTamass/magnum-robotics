@@ -59,7 +59,7 @@ const trail = crumbs.map(crumb => ({ ...crumb, label: crumb.href === '/ro/roboti
             {locale === 'ro' && products.length > 1 && <a class="more" href={'/ro/compara/?a=' + product.slug}><Icon name="compare" size={18} />Compară</a>}
           </div>
           {referenceCatalog && product.manufacturerUrl &&
-            <p class="reference">{t("Model de referință. Disponibilitatea la MAGNUM Robotics se verifică la cerere.")}</p>}
+            <p class="reference">{t("Configurația și disponibilitatea se confirmă la cerere.")}</p>}
           <a class="btn" href={quoteHref('oferta', product)}>{t("Solicită ofertă")}<Icon name="right" size={18} /></a>
           <a class="btn secondary" href={quoteHref('demonstratie', product)}>{t("Solicită demonstrație")}</a>
           <a class="more" href={quoteHref('proiect', product)}>{t("Discută un proiect")}<Icon name="right" size={18} /></a>
@@ -108,7 +108,7 @@ const trail = crumbs.map(crumb => ({ ...crumb, label: crumb.href === '/ro/roboti
             <p>{copy(video.transcript)}</p>
           </details>
         </div>}
-        {pdf && <div class="five pdf w-galben">
+        {pdf && <div class="five pdf w-albastru">
           <div class="cover" aria-hidden="true"><b>{heading}</b><Pic name={product.image} alt="" sizes="180px" class="mini" /></div>
           <a class="btn" href={pdf} download aria-label={t('Descarcă broșura PDF') + ' · ' + heading}>
             <Icon name="file" size={20} />{t('Descarcă broșura PDF')}
@@ -145,14 +145,14 @@ const trail = crumbs.map(crumb => ({ ...crumb, label: crumb.href === '/ro/roboti
   .intro { align-self: end; }
   .details { align-self: start; }
   .kind { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 18px 6px 14px; border-radius: 22px; background: var(--grafit); font-size: .9375rem; font-weight: 550; transition: background-color var(--fast), color var(--fast); }
-  .kind:hover { background: var(--galben); color: var(--ink); }
+  .kind:hover { background: var(--accent); color: var(--ink); }
   h1 { margin-top: 20px; font-size: clamp(2.125rem, 1.4rem + 2.6vw, 3.875rem); line-height: 1.04; }
-  h1 span { display: block; color: var(--galben); }
+  h1 span { display: block; color: var(--accent); }
   .lead { margin-top: 20px; }
   .description { margin-top: 16px; white-space: pre-line; }
   .features { list-style: none; padding: 0; display: grid; gap: 2px; margin-bottom: 30px; font-weight: 500; }
   .features li { display: flex; align-items: center; gap: 12px; min-height: 34px; }
-  .features :global(.icon) { color: var(--galben); stroke-width: 2.6; }
+  .features :global(.icon) { color: var(--semnal); stroke-width: 2.6; }
   .cta { display: grid; gap: 12px; }
   .quick {display:flex; flex-wrap:wrap; gap:8px 26px; font-size:1rem;}
   .cta .more { justify-self: start; }
@@ -185,9 +185,9 @@ const trail = crumbs.map(crumb => ({ ...crumb, label: crumb.href === '/ro/roboti
   video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius); background: var(--carbune); }
   summary { padding-block: 12px; font-size: 1rem; font-weight: 600; }
   details p { white-space: pre-line; }
-  .pdf { display: grid; place-items: center; gap: 30px; min-height: 260px; padding: 32px 22px 24px; border-radius: var(--radius); background: var(--galben); }
-  .cover { position: relative; overflow: hidden; width: min(56%, 204px); aspect-ratio: 1 / 1.414; padding: 20px; background: var(--negru); color: var(--alb); box-shadow: 0 24px 44px -14px rgb(60 40 0 / 60%); transform: rotate(-4deg); }
-  .cover::before { content: ""; position: absolute; inset: 36% 16% 0; background: var(--galben); border-radius: var(--poarta); }
+  .pdf { display: grid; place-items: center; gap: 30px; min-height: 260px; padding: 32px 22px 24px; border-radius: var(--radius); background: var(--bg); color: var(--fg); }
+  .cover { position: relative; overflow: hidden; width: min(56%, 204px); aspect-ratio: 1 / 1.414; padding: 20px; background: var(--negru); color: var(--alb); box-shadow: 0 24px 44px -14px rgb(9 12 35 / 60%); transform: rotate(-4deg); }
+  .cover::before { content: ""; position: absolute; inset: 36% 16% 0; background: var(--lumina); border-radius: var(--poarta); }
   .cover b { position: relative; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 1rem; font-weight: 650; line-height: 1.2; }
   .cover :global(.mini) { position: absolute; left: 8%; bottom: 2%; width: 84%; height: 62%; object-fit: contain; }
   @media (min-width: 1120px) {

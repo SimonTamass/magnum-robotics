@@ -40,9 +40,16 @@ await testApp(async ({launch}) => {
       assert(await page.isVisible('#suggestions [data-index]:focus'));
       await page.keyboard.press('Escape');
       assert(await page.isVisible('#search-button:focus'));
-      const pins = page.locator('.pin');
+      const pins = page.locator('.hero .pin');
+      assert.equal(await pins.count(), Math.min(4, products.length));
       for (let i=0;i<await pins.count();i++) {
         const pin = pins.nth(i);
+        const model = products[i];
+        assert.equal(await pin.getAttribute('href'), '/ro/roboti/'+model.slug+'/');
+        assert.equal(await pin.textContent(), model.name);
+        const hero = page.locator('.hero [data-model="'+model.slug+'"] img');
+        assert((await hero.getAttribute('src')).startsWith('/img/'+model.image+'-'));
+        await hero.evaluate(img => img.decode());
         await pin.click({trial:true});
       }
       await page.click('.find-fit');
@@ -82,6 +89,8 @@ await testApp(async ({launch}) => {
       await waitForm();
       const text = await page.inputValue('#inquiry-message');
       assert(text.includes(products[0].name) && text.includes(products.at(-1).name));
+      await page.click('#picked-clear');
+      assert.equal(await page.inputValue('#inquiry-message'),'');
       await open('/ro/compara/');
       await page.emulateMedia({media:'print'});
       assert(!await page.isVisible('#comparator .tools'));
@@ -97,6 +106,8 @@ await testApp(async ({launch}) => {
     const app = applications.find(a=>Object.hasOwn(scenarios,a.slug));
     if (app) {
       await open(applicationPath(app.slug));
+      await page.click('.calc-link');
+      assert(await page.isVisible('#calculator'));
       const inputs = page.locator('#workload input');
       for (const [i,n] of [5,3,7].entries()) await inputs.nth(i).fill(String(n));
       assert.equal(await page.innerText('#workload output'),'1 h 45 min pe lună');

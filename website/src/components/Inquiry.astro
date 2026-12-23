@@ -177,6 +177,7 @@ const words = {
     const params = new URLSearchParams(location.search);
     const help = form.dataset.help && JSON.parse(form.dataset.help);
     const message = $('#inquiry-message');
+    let comparisonText = '';
     function countMessage() {
       if (help) $('#inquiry-length').textContent = message.value.length + ' / ' + message.maxLength;
     }
@@ -285,6 +286,7 @@ const words = {
 
     function start(fresh = false) {
       form.reset();
+      comparisonText = '';
       id = crypto.randomUUID();
       if (!fresh) {
         preselect(product, params.get('produs'));
@@ -297,7 +299,8 @@ const words = {
             message.value = 'Solicit informații despre serviciul „' + service.name + '”.\n';
             if (params.get('tip') === 'contact') $('#inquiry-subject').value = service.name;
           } else if (product.value && other && product.value !== other.value) {
-            message.value = 'Aș dori să compar ' + product.selectedOptions[0].text + ' și ' + other.text + ' pentru activitatea echipei mele.\n';
+            comparisonText = 'Aș dori să compar ' + product.selectedOptions[0].text + ' și ' + other.text + ' pentru activitatea echipei mele.\n';
+            message.value = comparisonText;
           }
         }
       }
@@ -315,8 +318,16 @@ const words = {
     }
 
     types.forEach(radio => radio.addEventListener('change', () => showType(radio.value)));
-    product.addEventListener('change', showProduct);
-    $('#picked-clear').addEventListener('click', () => { product.value = ''; showProduct(); validate(product); syncFace(); product.focus(); });
+    function changeProduct() {
+      if (comparisonText && message.value === comparisonText) {
+        message.value = '';
+        countMessage();
+      }
+      comparisonText = '';
+      showProduct();
+    }
+    product.addEventListener('change', changeProduct);
+    $('#picked-clear').addEventListener('click', () => { product.value = ''; changeProduct(); validate(product); syncFace(); product.focus(); });
     refresh.addEventListener('click', () => challenge(true));
     checkedFields.forEach(field => field.addEventListener('input', () => {
       if (field.getAttribute('aria-invalid') === 'true') {

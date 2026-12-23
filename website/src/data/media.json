@@ -10,857 +10,280 @@
     "alt": "Ecranul negru al unui robot de livrare.",
     "concept": true
   },
-  "card-clinici": {
-    "w": 1024,
-    "h": 1536,
-    "widths": [
-      480,
-      800,
-      1024
-    ],
-    "alt": "Robot de ghidare la recepția unei clinici și un robot de livrare pe coridor.",
-    "concept": true
-  },
-  "card-hoteluri": {
-    "w": 1024,
-    "h": 1536,
-    "widths": [
-      480,
-      800,
-      1024
-    ],
-    "alt": "Robot cu tăvi în holul unui hotel și robot de ghidare lângă recepție.",
-    "concept": true
-  },
-  "card-logistica": {
-    "w": 1024,
-    "h": 1536,
-    "widths": [
-      480,
-      800,
-      1024
-    ],
-    "alt": "Platformă de transport și robot de inspecție între rafturile unui depozit.",
-    "concept": true
-  },
-  "detaliu-asistenta": {
-    "w": 1254,
-    "h": 1254,
-    "widths": [
-      320,
-      700,
-      1254
-    ],
-    "alt": "Ecranul tactil al robotului de ghidare, cu patru butoane.",
-    "concept": true
-  },
-  "detaliu-componente": {
-    "w": 1254,
-    "h": 1254,
-    "widths": [
-      320,
-      700,
-      1254
-    ],
-    "alt": "Cele două lentile ale senzorului optic și marginea suportului.",
-    "concept": true
-  },
-  "detaliu-curatenie": {
-    "w": 1254,
-    "h": 1254,
-    "widths": [
-      320,
-      700,
-      1254
-    ],
-    "alt": "Periile galbene ale robotului de curățenie pe pardoseala umedă.",
-    "concept": true
-  },
-  "detaliu-inspectie": {
-    "w": 1254,
-    "h": 1254,
-    "widths": [
-      320,
-      700,
-      1254
-    ],
-    "alt": "Obiectivul camerei de inspecție cu inel galben.",
-    "concept": true
-  },
-  "detaliu-livrare": {
-    "w": 1254,
-    "h": 1254,
-    "widths": [
-      320,
-      700,
-      1254
-    ],
-    "alt": "Ecranul și primele două tăvi cu două cești și un pachet.",
-    "concept": true
-  },
-  "detaliu-transport": {
-    "w": 1254,
-    "h": 1254,
-    "widths": [
-      320,
-      700,
-      1254
-    ],
-    "alt": "Colțul platformei de transport, banda de lumină și marginea cutiei galbene.",
-    "concept": true
-  },
   "hero": {
-    "w": 1536,
-    "h": 1024,
-    "widths": [
-      320,
-      480,
-      800,
-      1200,
-      1536
-    ],
-    "alt": "BellaBot cu tăvi, GreetingBot Mini și robotul de curățenie CC1 Pro în fața a două arcade galbene.",
-    "concept": true
-  },
-  "hero-mobil": {
-    "w": 1024,
-    "h": 1536,
-    "widths": [
-      320,
-      480,
-      800,
-      1024
-    ],
-    "alt": "BellaBot cu tăvi, GreetingBot Mini și robotul de curățenie CC1 Pro în fața a două arcade galbene.",
-    "concept": true
-  },
-  "lume-asistenta": {
-    "w": 1536,
-    "h": 1024,
-    "widths": [
-      900,
-      1200,
-      1536
-    ],
-    "alt": "Robot cu ecran tactil în fața unei arcade luminate.",
-    "concept": true
-  },
-  "lume-componente": {
-    "w": 1536,
-    "h": 1024,
-    "widths": [
-      900,
-      1200,
-      1536
-    ],
-    "alt": "Modul optic cu două lentile, montat pe un suport metalic.",
-    "concept": true
-  },
-  "lume-curatenie": {
-    "w": 1536,
-    "h": 1024,
-    "widths": [
-      900,
-      1200,
-      1536
-    ],
-    "alt": "Robot pentru spălarea pardoselilor cu două perii circulare.",
-    "concept": true
-  },
-  "lume-inspectie": {
-    "w": 1536,
-    "h": 1024,
-    "widths": [
-      900,
-      1200,
-      1536
-    ],
-    "alt": "Platformă de inspecție cu patru roți și cameră pe catarg.",
-    "concept": true
-  },
-  "lume-livrare": {
-    "w": 1536,
-    "h": 1024,
-    "widths": [
-      900,
-      1200,
-      1536
-    ],
-    "alt": "Un robot cu tăvi și o platformă autonomă cu trei cutii.",
-    "concept": true
-  },
-  "lume-toate": {
-    "w": 1536,
-    "h": 1024,
-    "widths": [
-      900,
-      1200,
-      1536
-    ],
-    "alt": "Cinci roboți pentru livrare, transport, ghidare, curățenie și inspecție în fața a trei arcade galbene.",
-    "concept": true
-  },
-  "robot-asistenta": {
-    "w": 1000,
-    "h": 1000,
-    "widths": [
-      320,
-      640,
-      1000
-    ],
-    "alt": "Robot cu ecran tactil vertical, montat pe o coloană cu bază rotundă.",
-    "concept": true,
-    "cutout": true
-  },
-  "robot-componente": {
-    "w": 1000,
-    "h": 1000,
-    "widths": [
-      320,
-      640,
-      1000
-    ],
-    "alt": "Senzor de proximitate cu suport metalic și două lentile.",
-    "concept": true,
-    "cutout": true
-  },
-  "robot-curatenie": {
-    "w": 1000,
-    "h": 1000,
-    "widths": [
-      320,
-      640,
-      1000
-    ],
-    "alt": "Robot de curățenie alb cu două perii galbene și mâner negru.",
-    "concept": true,
-    "cutout": true
-  },
-  "robot-inspectie": {
-    "w": 1000,
-    "h": 1000,
-    "widths": [
-      320,
-      640,
-      1000
-    ],
-    "alt": "Robot cu patru roți și cameră de inspecție pe un catarg vertical.",
-    "concept": true,
-    "cutout": true
-  },
-  "robot-livrare": {
-    "w": 1000,
-    "h": 1000,
-    "widths": [
-      320,
-      640,
-      1000
-    ],
-    "alt": "Robot alb cu tăvi deschise și un ecran negru în partea de sus.",
-    "concept": true,
-    "cutout": true
-  },
-  "robot-transport": {
-    "w": 1000,
-    "h": 1000,
-    "widths": [
-      320,
-      640,
-      1000
-    ],
-    "alt": "Platformă mobilă joasă, încărcată cu trei cutii.",
-    "concept": true,
-    "cutout": true
-  },
-  "scena-clinici": {
-    "w": 1536,
-    "h": 1024,
-    "widths": [
-      900,
-      1200,
-      1536
-    ],
-    "alt": "Robot de ghidare la recepția unei clinici și un robot de livrare pe coridor.",
-    "concept": true
-  },
-  "scena-hoteluri": {
-    "w": 1536,
-    "h": 1024,
-    "widths": [
-      900,
-      1200,
-      1536
-    ],
-    "alt": "Robot cu tăvi în holul unui hotel și robot de ghidare lângă recepție.",
-    "concept": true
-  },
-  "scena-logistica": {
-    "w": 1536,
-    "h": 1024,
-    "widths": [
-      900,
-      1200,
-      1536
-    ],
-    "alt": "Platformă de transport și robot de inspecție între rafturile unui depozit.",
-    "concept": true
-  },
-  "video": {
-    "w": 1536,
-    "h": 1024,
-    "widths": [
-      900,
-      1200,
-      1536
-    ],
-    "alt": "Robot de livrare în mișcare, cu două cești, un pachet și prosoape pe tăvi.",
-    "concept": true
-  },
-  "robot-bellabot": {
-    "w": 938,
-    "h": 938,
-    "widths": [
-      320,
-      480,
-      800,
-      938
-    ],
-    "alt": "BellaBot văzut din față, cu patru tăvi și un ecran cu urechi de pisică.",
-    "concept": true,
-    "cutout": true,
-    "manufacturerImage": true
-  },
-  "detaliu-bellabot": {
-    "w": 1278,
-    "h": 1440,
-    "widths": [
-      320,
-      480,
-      800,
-      1200,
-      1278
-    ],
-    "alt": "Ecranul înclinat și marginea luminată a tăvii superioare de pe BellaBot.",
-    "concept": true,
-    "manufacturerImage": true
-  },
-  "tavi-bellabot": {
-    "w": 1176,
-    "h": 1176,
-    "widths": [
-      320,
-      480,
-      800,
-      1176
-    ],
-    "alt": "Marginile iluminate ale tăvilor robotului BellaBot.",
-    "concept": true,
-    "manufacturerImage": true
-  },
-  "robot-t300": {
-    "w": 2314,
-    "h": 2314,
+    "w": 1860,
+    "h": 1200,
     "widths": [
       320,
       480,
       800,
       1200,
       1600,
-      2314
+      1860
     ],
-    "alt": "T300 Standard transportă o cutie pe platforma de la baza robotului.",
+    "alt": "GreetingBot AD întâmpină vizitatori într-un centru comercial.",
     "concept": true,
-    "cutout": true,
     "manufacturerImage": true
   },
-  "detaliu-t300": {
-    "w": 1152,
-    "h": 1260,
+  "hero-mobil": {
+    "w": 480,
+    "h": 350,
+    "widths": [
+      320,
+      480
+    ],
+    "alt": "LuckiBot cu tăvi într-un restaurant.",
+    "concept": true,
+    "manufacturerImage": true
+  },
+  "lume-toate": {
+    "w": 1920,
+    "h": 1071,
     "widths": [
       320,
       480,
       800,
-      1152
+      1200,
+      1600,
+      1920
     ],
-    "alt": "Un operator împinge platforma T300 încărcată printre rafturile unui depozit.",
+    "alt": "Roboți OrionStar CarryBot într-o hală de producție.",
     "concept": true,
     "manufacturerImage": true
   },
-  "t300-fata": {
-    "w": 489,
-    "h": 489,
+  "orionstar-greetingbot-ad-complet": {
+    "w": 1500,
+    "h": 1678,
     "widths": [
       320,
       480,
-      489
+      800,
+      1200,
+      1500
     ],
-    "alt": "T300 Standard văzut din față, fără încărcătură.",
+    "alt": "GreetingBot AD cu ecranul de întâmpinare și un exemplu de campanie pe afișajul vertical.",
+    "concept": true,
+    "manufacturerImage": true
+  },
+  "orionstar-luckibot-fata": {
+    "w": 1500,
+    "h": 1500,
+    "widths": [
+      320,
+      480,
+      800,
+      1200,
+      1500
+    ],
+    "alt": "LuckiBot văzut din față, cu trei tăvi și ecran deasupra lor.",
     "concept": true,
     "cutout": true,
     "manufacturerImage": true
   },
-  "robot-cc1-pro": {
-    "w": 514,
-    "h": 514,
+  "orionstar-luckibot-tavi": {
+    "w": 720,
+    "h": 480,
     "widths": [
       320,
       480,
-      514
+      720
     ],
-    "alt": "CC1 Pro văzut oblic, cu perie laterală și panou verde.",
+    "alt": "Detaliu al tăvilor și al suportului lateral LuckiBot.",
     "concept": true,
-    "cutout": true,
     "manufacturerImage": true
   },
-  "detaliu-cc1-pro": {
+  "orionstar-luckibot-restaurant": {
+    "w": 480,
+    "h": 350,
+    "widths": [
+      320,
+      480
+    ],
+    "alt": "LuckiBot transportă preparate printre mesele unui restaurant.",
+    "concept": true,
+    "manufacturerImage": true
+  },
+  "orionstar-luckibot-ecran": {
+    "w": 480,
+    "h": 350,
+    "widths": [
+      320,
+      480
+    ],
+    "alt": "Selectarea unei destinații pe ecranul tactil LuckiBot.",
+    "concept": true,
+    "manufacturerImage": true
+  },
+  "orionstar-cleanibot-m1-fata": {
+    "w": 960,
+    "h": 1000,
+    "widths": [
+      320,
+      480,
+      800,
+      960
+    ],
+    "alt": "CleaniBot M1 văzut din față, cu carcasa albă și baza de curățare.",
+    "concept": true,
+    "manufacturerImage": true
+  },
+  "orionstar-cleanibot-m1-lateral": {
+    "w": 686,
+    "h": 1424,
+    "widths": [
+      320,
+      480,
+      686
+    ],
+    "alt": "CleaniBot M1 din lateral, cu partea superioară neagră.",
+    "concept": true,
+    "manufacturerImage": true
+  },
+  "orionstar-cleanibot-m1-statie": {
+    "w": 2400,
+    "h": 1360,
+    "widths": [
+      320,
+      480,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "alt": "CleaniBot M1 lângă stația de încărcare dintr-un hol.",
+    "concept": true,
+    "manufacturerImage": true
+  },
+  "orionstar-cleanibot-m1-navigatie": {
+    "w": 2400,
+    "h": 1360,
+    "widths": [
+      320,
+      480,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "alt": "Ilustrație a zonei de detecție din fața robotului CleaniBot M1.",
+    "concept": true,
+    "manufacturerImage": true
+  },
+  "orionstar-greetingbot-ad-fata": {
+    "w": 1674,
+    "h": 2118,
+    "widths": [
+      320,
+      480,
+      800,
+      1200,
+      1600,
+      1674
+    ],
+    "alt": "GreetingBot AD cu ecran tactil în partea de sus și afișaj vertical pe corp.",
+    "concept": true,
+    "manufacturerImage": true
+  },
+  "orionstar-greetingbot-ad-receptie": {
+    "w": 4096,
+    "h": 2286,
+    "widths": [
+      320,
+      480,
+      800,
+      1200,
+      1600,
+      4096
+    ],
+    "alt": "Doi vizitatori lângă GreetingBot AD într-un spațiu comercial.",
+    "concept": true,
+    "manufacturerImage": true
+  },
+  "orionstar-greetingbot-ad-magazin": {
+    "w": 1860,
+    "h": 1200,
+    "widths": [
+      320,
+      480,
+      800,
+      1200,
+      1600,
+      1860
+    ],
+    "alt": "GreetingBot AD între rafturi, într-o ilustrație a deplasării în magazin.",
+    "concept": true,
+    "manufacturerImage": true
+  },
+  "orionstar-greetingbot-ad-ghidare": {
+    "w": 1500,
+    "h": 966,
+    "widths": [
+      320,
+      480,
+      800,
+      1200,
+      1500
+    ],
+    "alt": "GreetingBot AD prezintă informații lângă un raft cu aparate de cafea.",
+    "concept": true,
+    "manufacturerImage": true
+  },
+  "orionstar-carrybot-ad150-fata": {
     "w": 1200,
-    "h": 600,
+    "h": 1200,
     "widths": [
       320,
       480,
       800,
       1200
     ],
-    "alt": "Peria cilindrică de sub robotul CC1 Pro.",
-    "concept": true,
-    "manufacturerImage": true
-  },
-  "statie-cc1-pro": {
-    "w": 1176,
-    "h": 1176,
-    "widths": [
-      320,
-      480,
-      800,
-      1176
-    ],
-    "alt": "CC1 Pro conectat la stația opțională de întreținere.",
-    "concept": true,
-    "manufacturerImage": true
-  },
-  "robot-greetingbot-mini": {
-    "w": 995,
-    "h": 995,
-    "widths": [
-      320,
-      480,
-      800,
-      995
-    ],
-    "alt": "GreetingBot Mini cu ecranul orientat spre vizitator.",
+    "alt": "CarryBot AD150 cu patru tăvi și ecran de comandă.",
     "concept": true,
     "cutout": true,
     "manufacturerImage": true
   },
-  "detaliu-greetingbot-mini": {
-    "w": 1440,
-    "h": 960,
+  "orionstar-carrybot-ad150-linie": {
+    "w": 1600,
+    "h": 893,
     "widths": [
       320,
       480,
       800,
       1200,
-      1440
+      1600
     ],
-    "alt": "Exemplu de meniu de orientare pe ecranul robotului GreetingBot Mini.",
+    "alt": "Robot cu tăvi încărcate cu recipiente albastre lângă utilaje.",
     "concept": true,
     "manufacturerImage": true
   },
-  "profil-greetingbot-mini": {
-    "w": 1010,
-    "h": 1010,
-    "widths": [
-      320,
-      480,
-      800,
-      1010
-    ],
-    "alt": "Profilul robotului GreetingBot Mini, de la ecran până la baza mobilă.",
-    "concept": true,
-    "cutout": true,
-    "manufacturerImage": true
-  },
-  "robot-spot": {
-    "w": 1433,
-    "h": 1433,
-    "widths": [
-      320,
-      480,
-      800,
-      1200,
-      1433
-    ],
-    "alt": "Robotul patruped Spot așezat pe stația opțională de încărcare Spot Dock.",
-    "concept": true,
-    "cutout": true,
-    "manufacturerImage": true
-  },
-  "detaliu-spot": {
-    "w": 1841,
-    "h": 1523,
+  "orionstar-carrybot-ad150-traseu": {
+    "w": 1920,
+    "h": 1071,
     "widths": [
       320,
       480,
       800,
       1200,
       1600,
-      1841
+      1920
     ],
-    "alt": "Senzorii frontali ai robotului Spot.",
+    "alt": "Robot de transport cu tăvi pe un culoar din fabrică.",
     "concept": true,
     "manufacturerImage": true
   },
-  "spot-inspectie": {
-    "w": 2046,
-    "h": 1152,
+  "orionstar-carrybot-ad150-flota": {
+    "w": 1920,
+    "h": 1071,
     "widths": [
       320,
       480,
       800,
       1200,
       1600,
-      2046
+      1920
     ],
-    "alt": "Spot în timpul unui rond de inspecție într-o fabrică de automobile.",
+    "alt": "Două platforme de transport cu tăvi într-o hală de producție.",
     "concept": true,
     "manufacturerImage": true
-  },
-  "robot-tfmini-s": {
-    "w": 320,
-    "h": 320,
-    "widths": [
-      320
-    ],
-    "alt": "Modulul TFmini-S cu două lentile și orificii laterale pentru fixare.",
-    "concept": true,
-    "cutout": true,
-    "manufacturerImage": true
-  },
-  "tfmini-s-dimensiuni": {
-    "w": 742,
-    "h": 544,
-    "widths": [
-      320,
-      480,
-      742
-    ],
-    "alt": "Desen tehnic TFmini-S cu dimensiunile carcasei și poziția orificiilor de montare, în milimetri.",
-    "concept": true,
-    "manufacturerImage": true
-  },
-  "robot-studio-bellabot": {
-    "w": 1353,
-    "h": 1353,
-    "widths": [
-      320,
-      480,
-      800,
-      1200,
-      1353
-    ],
-    "alt": "BellaBot cu două cești, un pachet cu panglică galbenă și prosoape pe tăvi.",
-    "concept": true,
-    "cutout": true
-  },
-  "robot-studio-t300": {
-    "w": 1349,
-    "h": 1349,
-    "widths": [
-      320,
-      480,
-      800,
-      1200,
-      1349
-    ],
-    "alt": "T300 Standard transportă două lăzi cu capac, una neagră și una galbenă.",
-    "concept": true,
-    "cutout": true
-  },
-  "robot-studio-cc1-pro": {
-    "w": 1473,
-    "h": 1473,
-    "widths": [
-      320,
-      480,
-      800,
-      1200,
-      1473
-    ],
-    "alt": "CC1 Pro cu ecran frontal, panou lateral galben-verzui și perie de margine.",
-    "concept": true,
-    "cutout": true
-  },
-  "robot-studio-greetingbot-mini": {
-    "w": 1323,
-    "h": 1323,
-    "widths": [
-      320,
-      480,
-      800,
-      1200,
-      1323
-    ],
-    "alt": "GreetingBot Mini cu ecran orizontal și ochi albaștri, văzut din față și din lateral.",
-    "concept": true,
-    "cutout": true
-  },
-  "robot-studio-spot": {
-    "w": 1227,
-    "h": 1227,
-    "widths": [
-      320,
-      480,
-      800,
-      1200,
-      1227
-    ],
-    "alt": "Spot în poziție de mers, cu senzori în față și patru picioare articulate.",
-    "concept": true,
-    "cutout": true
-  },
-  "robot-studio-tfmini-s": {
-    "w": 1267,
-    "h": 1267,
-    "widths": [
-      320,
-      480,
-      800,
-      1200,
-      1267
-    ],
-    "alt": "Modulul TFmini-S văzut de aproape, cu două lentile și urechi de fixare.",
-    "concept": true,
-    "cutout": true
-  },
-  "lume-studio-livrare": {
-    "w": 1536,
-    "h": 1024,
-    "widths": [
-      320,
-      480,
-      800,
-      1200,
-      1536
-    ],
-    "alt": "BellaBot și T300 Standard, cu tăvi și lăzi de transport, în fața unei arcade galbene.",
-    "concept": true
-  },
-  "lume-studio-curatenie": {
-    "w": 1536,
-    "h": 1024,
-    "widths": [
-      320,
-      480,
-      800,
-      1200,
-      1536
-    ],
-    "alt": "CC1 Pro curăță o pardoseală închisă la culoare, în lumina unei arcade galbene.",
-    "concept": true
-  },
-  "lume-studio-asistenta": {
-    "w": 1536,
-    "h": 1024,
-    "widths": [
-      320,
-      480,
-      800,
-      1200,
-      1536
-    ],
-    "alt": "GreetingBot Mini cu ecranul orientat spre vizitator, în fața unei arcade galbene.",
-    "concept": true
-  },
-  "lume-studio-inspectie": {
-    "w": 1536,
-    "h": 1024,
-    "widths": [
-      320,
-      480,
-      800,
-      1200,
-      1536
-    ],
-    "alt": "Robotul patruped Spot stă în picioare în fața unei arcade galbene.",
-    "concept": true
-  },
-  "lume-studio-componente": {
-    "w": 1536,
-    "h": 1024,
-    "widths": [
-      320,
-      480,
-      800,
-      1200,
-      1536
-    ],
-    "alt": "Modulul LiDAR TFmini-S pe un soclu negru în fața unei arcade galbene.",
-    "concept": true
-  },
-  "lume-studio-toate": {
-    "w": 1536,
-    "h": 1024,
-    "widths": [
-      320,
-      480,
-      800,
-      1200,
-      1536
-    ],
-    "alt": "BellaBot, GreetingBot Mini și T300 Standard în spatele roboților CC1 Pro și Spot, în fața a trei arcade galbene.",
-    "concept": true
-  },
-  "detaliu-studio-bellabot": {
-    "w": 1254,
-    "h": 1254,
-    "widths": [
-      320,
-      480,
-      800,
-      1200,
-      1254
-    ],
-    "alt": "Ecranul cu urechi de pisică al robotului BellaBot și două cești pe tava de sus.",
-    "concept": true
-  },
-  "detaliu-studio-t300": {
-    "w": 1254,
-    "h": 1254,
-    "widths": [
-      320,
-      480,
-      800,
-      1200,
-      1254
-    ],
-    "alt": "Roata, butonul roșu și luminile frontale de la baza platformei T300.",
-    "concept": true
-  },
-  "detaliu-studio-cc1-pro": {
-    "w": 1254,
-    "h": 1254,
-    "widths": [
-      320,
-      480,
-      800,
-      1200,
-      1254
-    ],
-    "alt": "Peria laterală a robotului CC1 Pro trece peste picături de apă.",
-    "concept": true
-  },
-  "detaliu-studio-greetingbot-mini": {
-    "w": 1254,
-    "h": 1254,
-    "widths": [
-      320,
-      480,
-      800,
-      1200,
-      1254
-    ],
-    "alt": "Ecranul cu ochi albaștri și grila difuzorului de pe GreetingBot Mini.",
-    "concept": true
-  },
-  "detaliu-studio-spot": {
-    "w": 1254,
-    "h": 1254,
-    "widths": [
-      320,
-      480,
-      800,
-      1200,
-      1254
-    ],
-    "alt": "Senzorii frontali și articulația piciorului din față al robotului Spot.",
-    "concept": true
-  },
-  "detaliu-studio-tfmini-s": {
-    "w": 1254,
-    "h": 1254,
-    "widths": [
-      320,
-      480,
-      800,
-      1200,
-      1254
-    ],
-    "alt": "Detaliu al celor două lentile și al carcasei negre a senzorului TFmini-S.",
-    "concept": true
-  },
-  "card-studio-hoteluri": {
-    "w": 1024,
-    "h": 1536,
-    "widths": [
-      320,
-      480,
-      800,
-      1024
-    ],
-    "alt": "BellaBot transportă cești, un pachet și prosoape în holul hotelului. GreetingBot Mini se află lângă recepție.",
-    "concept": true
-  },
-  "scena-studio-hoteluri": {
-    "w": 1536,
-    "h": 1024,
-    "widths": [
-      320,
-      480,
-      800,
-      1200,
-      1536
-    ],
-    "alt": "BellaBot trece prin hol cu două cești, un pachet și prosoape pe tăvi. GreetingBot Mini se află în fața recepției hotelului.",
-    "concept": true
-  },
-  "card-studio-clinici": {
-    "w": 1024,
-    "h": 1536,
-    "widths": [
-      320,
-      480,
-      800,
-      1024
-    ],
-    "alt": "GreetingBot Mini întâmpină vizitatorii la recepția clinicii. În spate, BellaBot transportă cutii albe pe coridor.",
-    "concept": true
-  },
-  "scena-studio-clinici": {
-    "w": 1536,
-    "h": 1024,
-    "widths": [
-      320,
-      480,
-      800,
-      1200,
-      1536
-    ],
-    "alt": "GreetingBot Mini la recepția unei clinici și BellaBot cu mai multe cutii albe pe coridorul din spate.",
-    "concept": true
-  },
-  "card-studio-logistica": {
-    "w": 1024,
-    "h": 1536,
-    "widths": [
-      320,
-      480,
-      800,
-      1024
-    ],
-    "alt": "T300 Standard transportă două lăzi pe un culoar de depozit, iar în spate se vede robotul patruped Spot.",
-    "concept": true
-  },
-  "scena-studio-logistica": {
-    "w": 1536,
-    "h": 1024,
-    "widths": [
-      320,
-      480,
-      800,
-      1200,
-      1536
-    ],
-    "alt": "T300 Standard transportă o ladă galbenă și una neagră între rafturile depozitului. Spot se află pe partea dreaptă a culoarului.",
-    "concept": true
   }
 }

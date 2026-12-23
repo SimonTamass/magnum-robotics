@@ -23,9 +23,9 @@ A `npm run dev` az Astro sablonok fejlesztését segíti. Az űrlap végigprób�
 | Megosztható, nyomtatható összehasonlítás | [Compară modele](http://127.0.0.1:4321/ro/compara/) |
 | Katalógus | [Roboți](http://127.0.0.1:4321/ro/roboti/) |
 | Kategória | [Livrare și transport](http://127.0.0.1:4321/ro/roboti/categorie/livrare/) |
-| Termék | [Robot de livrare](http://127.0.0.1:4321/ro/roboti/robot-de-livrare/) |
+| Termék | [OrionStar LuckiBot](http://127.0.0.1:4321/ro/roboti/luckibot/) |
 | Alkalmazás | [Hoteluri](http://127.0.0.1:4321/ro/aplicatii/hoteluri/) |
-| Előre kitöltött ajánlatkérés | [Solicită ofertă](http://127.0.0.1:4321/ro/contact/?tip=oferta&produs=robot-de-livrare) |
+| Előre kitöltött ajánlatkérés | [Solicită ofertă](http://127.0.0.1:4321/ro/contact/?tip=oferta&produs=luckibot) |
 
 ## Tartalom és ellenőrzés
 
@@ -33,9 +33,9 @@ A [választási útmutató](src/data/advice.ts) tartalmazza a keresési szinonim
 
 Az `npm run test:journeys` az elkészült helyi builden ellenőrzi a keresési javaslatokat, a választót, a két modell összehasonlítását, a nyomtatási nézetet, a kalkulátort és a megkeresések előtöltését. A `reports/chromium-journeys` mappába menti a nézeteket. A teszt ideiglenes szervert indít. A megosztott összehasonlító link csak a két modell nyilvános azonosítóját tartalmazza.
 
-Az [ellenőrzött gyártói források és képek jegyzéke](docs/CATALOG-SOURCES.md) az öt robot és egy LiDAR-érzékelő adatlapjához tartozik. Ezek referenciamodellek. A pontos választékot, a forgalmazást és a képfelhasználási jogokat a MAGNUM még nem erősítette meg. A [katalógusban](http://127.0.0.1:4321/ro/roboti/#filters) márka, modell és műszaki jellemző is kereshető, például `PUDU 300 kg`.
+Az [ellenőrzött gyártói források és képek jegyzéke](docs/CATALOG-SOURCES.md) a négy OrionStar robothoz tartozik. A főoldali animáció és a katalógus ugyanazokat a gyártói képeket használja. A pontos választékot, a forgalmazást és a képfelhasználási jogokat a MAGNUM még nem erősítette meg. A [katalógusban](http://127.0.0.1:4321/ro/roboti/#filters) márka, modell és műszaki jellemző is kereshető, például `OrionStar 150 kg`.
 
-A [román szerkesztési útmutató](docs/CONTENT.md) bemutatja az adattáblákat, médiát és jóváhagyási szabályokat. A mintaképek, robotnevek, adatok és a logó véglegesítése MAGNUM-jóváhagyást igényel. A valódi videó és PDF feltöltéséig a hozzájuk tartozó szakasz kimarad. A szolgáltatások és az alkalmazások listáján a két szem a tervezett tartalék grafika. A csapatkép helyét ideiglenesen egy robotrészlet jelöli.
+A [román szerkesztési útmutató](docs/CONTENT.md) bemutatja az adattáblákat, médiát és jóváhagyási szabályokat. A mintaképek, robotnevek, adatok és a logó véglegesítése MAGNUM-jóváhagyást igényel. A valódi videó és PDF feltöltéséig a hozzájuk tartozó szakasz kimarad. A szolgáltatások és az alkalmazások listáján a két szem a tervezett tartalék grafika. A bemutatkozás mellett a GreetingBot AD látható.
 
 A `npm run verify` végigfuttatja az adatellenőrzést, a típusellenőrzést, a teszteket, a buildet, a böngészős próbát és a mobilos Lighthouse-mérést. Git, Python 3.10+ és Chrome vagy Playwright Chromium szükséges hozzá. A Python az előnézeti archívum külön ellenőrzéséhez kell. A böngésző útvonala a `CHROME_PATH` változóval adható meg. Az elkülönített PostgreSQL-próba az `INQUIRY_TEST_PG_BIN` és szükség esetén az `INQUIRY_TEST_OPENSSL` beállításával fut. A jelentések és a képernyőképek a `reports` könyvtárba kerülnek.
 

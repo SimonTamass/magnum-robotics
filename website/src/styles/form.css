@@ -8,8 +8,8 @@
 .request-types span { height: 100%; overflow-wrap: anywhere; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; min-height: 116px; padding: 16px; border: 2px solid var(--line); border-radius: 20px; font-size: 1rem; font-weight: 600; line-height: 1.2; transition: background-color var(--fast), color var(--fast), border-color var(--fast); }
 .request-types .icon { box-sizing: border-box; width: 44px; height: 44px; padding: 10px; border-radius: 50%; background: var(--gri); transition: background-color var(--fast), color var(--fast); }
 .request-types input:hover + span { border-color: var(--ink); }
-.request-types input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--alb); }
-.request-types input:checked + span .icon { background: var(--galben); color: var(--ink); }
+.request-types input:checked + span { background: var(--albastru); border-color: var(--albastru); color: var(--alb); }
+.request-types input:checked + span .icon { background: var(--albastru-50); color: var(--albastru); }
 .request-types input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 3px; }
 
 .picked { display: flex; align-items: center; gap: 18px; margin-top: 16px; padding: 12px 20px 12px 12px; border-radius: 20px; background: var(--gri); }
@@ -41,9 +41,9 @@
 .spin { display: none; width: 18px; height: 18px; border-radius: 50%; border-width: 3px; border-style: solid; border-color: var(--alb) rgb(255 255 255 / 35%) rgb(255 255 255 / 35%); animation: spin 800ms linear infinite; }
 .busy .spin { display: block; }
 #inquiry-mode { margin-top: 16px; }
-#inquiry-hint { margin-top:16px; color:var(--ink); padding-left:12px; border-left:3px solid var(--galben); font-weight:550; }
+#inquiry-hint { margin-top:16px; color:var(--ink); padding-left:12px; border-left:3px solid var(--albastru-viu); font-weight:550; }
 #inquiry-length { display:block; text-align:right; color:var(--muted); font-variant-numeric:tabular-nums; }
-#add-estimate { text-align:left; margin-bottom:10px; text-decoration-color:var(--galben); font-size:.9375rem; }
+#add-estimate { text-align:left; margin-bottom:10px; text-decoration-color:var(--albastru-viu); font-size:.9375rem; }
 #estimate-note { display:block; }
 .inquiry-challenge { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
 #inquiry-answer { max-width: 6rem; }

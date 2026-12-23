@@ -1,7 +1,7 @@
 ---
 import { languageFor } from '../i18n';
 import { applications, applicationPath } from '@data/site';
-import { CONCEPT, isConcept, sceneOf } from '../data/media';
+import { imageLabel, isConcept, sceneOf } from '../data/media';
 import Pic from './Pic.astro';
 import Icon from './Icon.astro';
 interface Props { selected?: string[]; }
@@ -14,7 +14,7 @@ const { t, copy, href } = languageFor(Astro.url.pathname);
   return <a class="domain on w-carbune" href={href(applicationPath(item.slug))}>
     <span class="view" style={'view-transition-name:aplicatie-' + item.slug}>
       <Pic name={scene.card} alt={copy(scene.cardAlt)} sizes="(max-width: 719px) 100vw, (max-width: 1119px) 48vw, 450px" />
-      {isConcept(scene.card) && <span class="concept">{t(CONCEPT)}</span>}
+      {isConcept(scene.card) && <span class="concept">{t(imageLabel(scene.card))}</span>}
     </span>
     <div class="panel">
       <div><h3>{copy(item.name)}</h3><p>{copy(item.summary)}</p></div>
@@ -31,12 +31,12 @@ const { t, copy, href } = languageFor(Astro.url.pathname);
   .panel { display: flex; flex-grow: 1; align-items: flex-start; justify-content: space-between; gap: 20px; min-height: 162px; padding: 26px 26px 28px 30px; }
   h3 { font-size: clamp(1.625rem, 1.3rem + 1vw, 2.125rem); letter-spacing: -.034em; line-height: 1.05; }
   p { margin-top: 10px; font-size: 1rem; line-height: 1.5; max-width: 19em; }
-  .go { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: var(--galben); color: var(--ink); transition: transform var(--fast), color var(--fast), background-color var(--fast); }
+  .go { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: var(--semnal); color: var(--ink); transition: transform var(--fast), color var(--fast), background-color var(--fast); }
   /* Rámutatva a kártya talpa is felkapcsolódik. */
   .panel { transition: background-color var(--fast), color var(--fast); }
-  .domain:is(:hover, :focus-visible) .panel { background: var(--galben); color: var(--ink); --soft: #332808; }
-  .domain:is(:hover, :focus-visible) .go { background: var(--ink); color: var(--galben); transform: translateX(6px); }
-  .domain:focus-visible { outline-color: var(--ink); }
+  .domain:is(:hover, :focus-visible) .panel { background: var(--albastru); color: var(--alb); --soft: var(--albastru-50); }
+  .domain:is(:hover, :focus-visible) .go { background: var(--alb); color: var(--albastru); transform: translateX(6px); }
+  .domain:focus-visible { outline-color: var(--albastru-viu); }
   @media (max-width:1119px) {
     .view .concept { right: 10px; bottom: 8px; padding: 3px 8px; font-size: .75rem; }
     .view :global(img) { object-position: 50% 68%; }

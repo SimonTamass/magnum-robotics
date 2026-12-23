@@ -3,12 +3,11 @@ import { languageFor } from '../i18n';
 import { type Category, products, categories, catalogIndex, applications, categoryPath, referenceCatalog } from '@data/site';
 import { planning } from '../data/advice';
 import Practical from './Practical.astro';
-import { heroOf, imageInfo } from '../data/media';
+import RobotLineup from './RobotLineup.astro';
 import '../styles/filters.css';
 import Site from '../layouts/Site.astro';
 import Callout from './Callout.astro';
 import ProductCard from './ProductCard.astro';
-import HeroLume from './HeroLume.astro';
 import Fata from './Fata.astro';
 import Icon from './Icon.astro';
 import Empty from './Empty.astro';
@@ -24,7 +23,6 @@ const features = [...new Set(items.flatMap(item => item.features))];
 const domains = applications.filter(app => items.some(item => item.applications.includes(app.slug)));
 const crumbs = category ? [{ label: t('Roboți'), href: '/ro/roboti/' }] : [];
 const heading = title(category ? copy(category.name) : t('Catalog de roboți'));
-const hero = heroOf(category?.slug);
 const alternate = new Set<string>();
 const cards = items.map(item => {
   const light = alternate.has(item.category);
@@ -41,20 +39,23 @@ const selects = [
 ].filter(item => typeof item === 'object');
 ---
 <Site title={heading} crumbs={crumbs} world="grafit" over>
-  <HeroLume title={heading} image={hero}
-    lead={category ? lead(category.description) : page?.lead ?? t('Caută după denumire sau restrânge lista în funcție de activitate și de spațiul de lucru.')}
-    alt={copy(imageInfo(hero).alt)}>
-    {items.length > 0 && locale === 'ro' && <div class="start">
-      {!category ? <form role="search" aria-label="Căutare rapidă" action="/ro/roboti/#filters">
-        <input type="search" name="q" aria-label="Nume, sarcină sau specificație" placeholder="Ex. ospătar, PUDU, 300 kg" maxlength="160" />
-        <button type="submit" class="btn" aria-label="Caută în listă"><Icon name="search" size={22} /></button>
-      </form> : <a class="btn" href="#filters">{items.length === 1 ? 'Vezi modelul' : 'Vezi modelele'}<Icon name="down" /></a>}
-      <div class="shortcuts">
-        <a href="/ro/ghid/"><Icon name="guide" size={18} />Ghid de alegere</a>
-        {products.length>1 && <a href={'/ro/compara/?a=' + items[0].slug}><Icon name="compare" size={18} />Compară</a>}
-      </div>
-    </div>}
-  </HeroLume>
+  <section class="catalog-hero on w-grafit">
+    <div class="wrap copy">
+      <h1>{heading}</h1>
+      <p class="lead">{category ? lead(category.description) : page?.lead ?? t('Caută după denumire sau restrânge lista în funcție de activitate și de spațiul de lucru.')}</p>
+      {items.length > 0 && locale === 'ro' && <div class="start">
+        {!category ? <form role="search" aria-label="Căutare rapidă" action="/ro/roboti/#filters">
+          <input type="search" name="q" aria-label="Nume, sarcină sau specificație" placeholder="Ex. LuckiBot, mop, 150 kg" maxlength="160" />
+          <button type="submit" class="btn" aria-label="Caută în listă"><Icon name="search" size={22} /></button>
+        </form> : <a class="btn" href="#filters">{items.length === 1 ? 'Vezi modelul' : 'Vezi modelele'}<Icon name="down" /></a>}
+        <div class="shortcuts">
+          <a href="/ro/ghid/"><Icon name="guide" size={18} />Ghid de alegere</a>
+          {products.length>1 && <a href={'/ro/compara/?a=' + items[0].slug}><Icon name="compare" size={18} />Compară</a>}
+        </div>
+      </div>}
+    </div>
+    <RobotLineup items={items} />
+  </section>
 
   <nav class="switch" aria-label={t("Categorii")}>
     <ul class="wrap">
@@ -91,10 +92,9 @@ const selects = [
     </div>
     {referenceCatalog && items.some(p => p.manufacturerUrl) &&
       <p class="reference-note">
-        {t("Modele de referință. Disponibilitatea la MAGNUM Robotics se verifică la cerere.")}
-        {items.some(p => p.image.startsWith('robot-studio-')) && <> {t("Galeriile includ randări de concept și imagini de la producători.")}</>}
+        {t("Configurația și disponibilitatea se confirmă la cerere.")}
       </p>}
-    <div id="results" class="tiles">
+    <div id="results" class:list={["tiles", { quartet: !category && items.length === 4 }]}>
       {cards.map(({ item, light }) => <div data-categorie={item.category} data-subcategorie={item.subcategory ?? ''} data-tip={item.type}
         data-domeniu={item.applications.join('|')} data-functie={item.features.join('|')}
         data-q={catalogIndex(item, locale, copy)}>
@@ -109,7 +109,7 @@ const selects = [
     </> : <Empty initial={category ? 'category' : 'catalog'} />}
   </section>
   {advice && <Practical title={advice.heading} labels={['Activitatea', 'Condițiile de lucru', 'Pregătirea probei']} items={advice.items} link={{href:quoteHref('proiect'),text:'Discută cerințele proiectului'}} />}
-  <Callout galben={!!category} />
+  <Callout albastru={!!category} />
 </Site>
 <script>
   import { matchesSearch, normalizeSearch, searchTerms } from '../data/search';
@@ -238,18 +238,35 @@ const selects = [
   const filters = document.querySelector<HTMLFormElement>('#filters');
   if (filters) initialize(filters);
 </script>
+
 <style>
-  .start {margin-top:24px; max-width:min(410px,37vw); color:white; --focus:var(--galben);}
+  .catalog-hero { position:relative; isolation:isolate; display:flex; align-items:center; min-height:max(590px,calc(49vw + 130px)); overflow:hidden; background:#17181a; }
+  .copy { padding-block:160px 72px; pointer-events:none; }
+  .copy :is(h1,.lead,.start) { pointer-events:auto; }
+  .copy h1 { max-width:min(8em,39vw); overflow-wrap:anywhere; font-size:clamp(2.2rem,4.86vw,5.25rem); }
+  .copy .lead { max-width:min(23em,37vw); margin-top:24px; }
+  @media (min-width:1120px) {
+    .quartet { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .quartet :global(.poarta) { aspect-ratio:1.45; }
+  }
+  @media(max-width:719px) {
+    .catalog-hero { min-height:0; display:block; }
+    .copy { padding-block:138px 92vw; }
+    .copy h1,.copy .lead { max-width:none; }
+    .copy h1 { font-size:clamp(2.125rem,10vw,2.75rem); }
+    .copy .lead { margin-top:16px; }
+  }
+  .start {margin-top:24px; max-width:min(410px,37vw); color:white; --focus:var(--accent);}
   .start form {display:flex; align-items:center; background:white; padding:5px; border-radius:32px;}
   .start input {padding:0 12px 0 16px; height:44px; border:none; flex:1; min-width:0; border-radius:24px; font-size:1rem; color:var(--ink);}
   .start input::placeholder {color:var(--muted);}
-  .start button.btn {width:48px; min-height:48px; padding:0; color:var(--ink); background:var(--galben); border-color:var(--galben);}
-  .start button.btn:hover {background:var(--galben-viu);}
+  .start button.btn {width:48px; min-height:48px; padding:0; color:var(--alb); background:var(--albastru); border-color:var(--albastru);}
+  .start button.btn:hover {background:var(--albastru-viu); border-color:var(--albastru-viu);}
   .start button :global(.icon) {margin:0;transform:none;}
   .start form :focus-visible {outline-color:var(--ink);outline-offset:0;}
   .shortcuts {display:flex; flex-wrap:wrap; gap:0 24px; margin-top:10px;}
   .shortcuts a {display:inline-flex; gap:8px; align-items:center; font-size:.94rem; font-weight:550; min-height:44px;}
-  .shortcuts :global(svg), .shortcuts a:hover {color:var(--galben);}
+  .shortcuts :global(svg), .shortcuts a:hover {color:var(--semnal);}
   @media(max-width:1119px) { .start {margin-top:18px;} .shortcuts {gap:0 14px;} .shortcuts a {font-size:.875rem;} }
   @media(max-width:719px) { .start {max-width:none;} }
   @media(scripting:none){ .start {display:none;} }
@@ -259,8 +276,8 @@ const selects = [
   .switch a { --focus: var(--ink); overflow-wrap: anywhere; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 5px 20px 5px 6px; border-radius: 26px; font-size: 1rem; font-weight: 550; line-height: 1.15; color: var(--ink); transition: background-color var(--fast), color var(--fast); }
   .switch :global(.icon) { box-sizing: border-box; width: 40px; height: 42px; padding: 10px 8px 8px; border-radius: 20px 20px 8px 8px; background: var(--bg); color: var(--fg); }
   .switch a:hover { background: var(--gri); }
-  .switch [aria-current], .switch [aria-current]:hover { background: var(--galben); color: var(--ink); }
-  .switch a:hover :global(.icon), .switch [aria-current] :global(.icon) { color: var(--galben); }
+  .switch [aria-current], .switch [aria-current]:hover { background: var(--albastru); color: var(--alb); }
+  .switch a:hover :global(.icon), .switch [aria-current] :global(.icon) { background: var(--albastru-50); color: var(--albastru); }
 
   .results { padding-block: 48px calc(var(--space) + 24px); }
   .reference-note { margin: 0 0 24px; }
@@ -276,10 +293,10 @@ const selects = [
 
   /* A nem teljes kártyasor helyén egy képernyő vezet tovább. */
   .ask { grid-column: span var(--span); display: flex; flex-direction: column; justify-content: space-between; min-height: 420px; padding: 36px; border-radius: var(--radius); }
-  .ask :global(.fata) { --e: clamp(34px, 3.6vw, 52px); flex: 1; color: var(--galben); }
+  .ask :global(.fata) { --e: clamp(34px, 3.6vw, 52px); flex: 1; color: var(--accent); }
   .ask > div:last-child { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
   .ask h3 { font-size: 1.75rem; }
-  .ask b { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--galben); color: var(--ink); transition: transform var(--fast); }
+  .ask b { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--semnal); color: var(--ink); transition: transform var(--fast); }
   .ask:is(:hover, :focus-visible) b { transform: translateX(6px); }
 
   @media (max-width: 1119px) {

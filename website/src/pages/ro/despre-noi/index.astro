@@ -3,7 +3,7 @@ import { languageFor } from '../../../i18n';
 import { about, demo } from '@data/content.json';
 import Site from '../../../layouts/Site.astro';
 import Pic from '../../../components/Pic.astro';
-import { CONCEPT, imageInfo, isConcept } from '../../../data/media';
+import { imageLabel, imageInfo, isConcept } from '../../../data/media';
 import Icon from '../../../components/Icon.astro';
 import Steps from '../../../components/Steps.astro';
 import Practical from '../../../components/Practical.astro';
@@ -11,8 +11,8 @@ import Callout from '../../../components/Callout.astro';
 const photo = about.photo;
 const { t, copy, title, lead, href, locale } = languageFor(Astro.url.pathname);
 ---
-<Site title={title(t('Despre noi'))} world="galben">
-  <section class="on w-galben about"><div class="wrap grid">
+<Site title={title(t('Despre noi'))} world="albastru">
+  <section class="on w-albastru about"><div class="wrap grid">
     <div class="seven text">
       <h1>{title(t('Despre noi'))}</h1>
       <p class="lead">{lead(about.lead)}</p>
@@ -21,7 +21,7 @@ const { t, copy, title, lead, href, locale } = languageFor(Astro.url.pathname);
     </div>
     <div class="five photo">
       <Pic name={photo} alt={copy(about.photoAlt || imageInfo(photo).alt)} sizes="(max-width: 719px) 92vw, 560px" eager />
-      {demo && isConcept(photo) && <span>{t(CONCEPT)}</span>}
+      {demo && isConcept(photo) && <span>{t(imageLabel(photo))}</span>}
     </div>
   </div></section>
   <Steps />
@@ -40,6 +40,6 @@ const { t, copy, title, lead, href, locale } = languageFor(Astro.url.pathname);
   .more { margin-top: 18px; }
   .photo { position: relative; border-radius: var(--poarta); overflow: hidden; aspect-ratio: 1 / 1.2; display:grid; place-items:center; background:var(--negru); }
   .photo :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
-  .photo span { position: absolute; left: 50%; bottom: 22px; width: max-content; max-width: 86%; translate: -50% 0; padding: 8px 18px; border-radius: 20px; background: var(--alb); font-size: .9063rem; font-weight: 550; line-height: 1.35; text-align: center; }
+  .photo span { position: absolute; left: 50%; bottom: 22px; width: max-content; max-width: 86%; translate: -50% 0; padding: 8px 18px; border-radius: 20px; background: var(--alb); color: var(--albastru); font-size: .9063rem; font-weight: 550; line-height: 1.35; text-align: center; }
   @media (max-width: 719px) { .about .grid { padding-top: 48px; row-gap: 0; } .text { padding-block: 16px 36px; } }
 </style>

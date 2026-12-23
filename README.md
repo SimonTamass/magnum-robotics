@@ -1,6 +1,6 @@
 # MAGNUM ROBOTICS
 
-**A működő V4-es oldal a [website](website/README.md) könyvtárban található.** A fekete-sárga változatot a [helyi szerveren](http://127.0.0.1:4321/ro/) lehet kipróbálni. Windows alatt a [MAGNUM-V4.cmd](website/MAGNUM-V4.cmd) indítja újra leállítás után.
+**A működő V4-es oldal a [website](website/README.md) könyvtárban található.** A grafit-kék változatot a [helyi szerveren](http://127.0.0.1:4321/ro/) lehet kipróbálni. Windows alatt a [MAGNUM-V4.cmd](website/MAGNUM-V4.cmd) indítja újra leállítás után.
 
 ## Korábbi tervezési átadás
 

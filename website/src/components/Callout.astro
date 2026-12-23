@@ -6,17 +6,17 @@ import Fata from './Fata.astro';
 import Pic from './Pic.astro';
 import Privire from './Privire.astro';
 /** Záró sáv. foto: a robot a láblécpult mögül néz vissza, a szeme a mutatót követi, a gombra örül.
-    galben: ugyanez grafikusan, sárga falon két óriási kapszulaszemmel. */
-interface Props { title?: string; label?: string; href?: string; galben?: boolean; }
-const { title = 'Ce vrei să automatizezi?', label = 'Discută un proiect', href, galben = false } = Astro.props;
+    albastru: ugyanez grafikusan, kék falon két óriási kapszulaszemmel. */
+interface Props { title?: string; label?: string; href?: string; albastru?: boolean; }
+const { title = 'Ce vrei să automatizezi?', label = 'Discută un proiect', href, albastru = false } = Astro.props;
 const cap = files['cap-robot'];
 const { t, href: localHref, quoteHref } = languageFor(Astro.url.pathname);
 ---
-<section class:list={['callout', 'on', galben ? 'w-galben' : 'w-grafit foto', { lat: cap.w > cap.h }]}>
-  {!galben && <div class="cap" style={`--ar:${cap.w / cap.h}`}><Pic name="cap-robot" alt="" sizes="(max-width: 719px) 130vw, 1000px" /><Privire image="cap-robot" /></div>}
+<section class:list={['callout', 'on', albastru ? 'w-albastru' : 'w-grafit foto', { lat: cap.w > cap.h }]}>
+  {!albastru && <div class="cap" style={`--ar:${cap.w / cap.h}`}><Pic name="cap-robot" alt="" sizes="(max-width: 719px) 130vw, 1000px" /><Privire image="cap-robot" /></div>}
   <div class="wrap">
     <div class="say"><h2>{t(title)}</h2><a class="btn" href={href ? localHref(href) : quoteHref('proiect')}>{t(label)}<Icon name="right" size={20} /></a></div>
-    {galben && <Fata track class="urias" />}
+    {albastru && <Fata track class="urias" />}
   </div>
 </section>
 <style>

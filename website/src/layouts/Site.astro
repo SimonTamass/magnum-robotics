@@ -26,7 +26,7 @@ interface Props {
 }
 const { title, crumbs = [], product, world = 'grafit', over = false, notFound = false } = Astro.props;
 const path = Astro.url.pathname === '/' ? '/ro/' : Astro.url.pathname;
-const themes: Record<string, string> = { galben: '#fdbe02', gri: '#f4f4f2', grafit: '#121315', carbune: '#1c1d20', alb: '#ffffff' };
+const themes: Record<string, string> = { albastru: '#242a79', gri: '#f3f5fa', grafit: '#121315', carbune: '#1c1d20', alb: '#ffffff' };
 const origin = Astro.site || Astro.url;
 const { page: translated, locale, labels, t, copy, href, quoteHref } = languageFor(path);
 const versions = translations.variants(path);
@@ -38,6 +38,8 @@ const policies = legal.map(item => translations.link('/ro/' + item.slug + '/', l
 const active = (href: string) => source === href || (href !== '/ro/' && source.startsWith(href));
 const meta = metadata(Astro.url, origin, title, product);
 const indexable = production && Astro.url.pathname !== '/' && !notFound;
+// A semleges színek változatlanok maradnak. A negyedik sor adja a fény maszkját.
+const studioBlue = '.20 .14 .66 0 0   .03 .54 .43 0 0   .63 .49 -.12 0 0';
 ---
 <!doctype html>
 <html lang={locale}>
@@ -65,6 +67,16 @@ const indexable = production && Astro.url.pathname !== '/' && !notFound;
   </head>
   <body>
     <a class="skip btn" href="#continut">{labels.skip}</a>
+    {/* A stúdiófény a látványképek része. A mátrix utolsó sora a meleg fényt
+        választja ki, az atop megőrzi a kivágott robotok átlátszó széleit. */}
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+      <defs>
+        <filter id="studio-blue" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+          <feColorMatrix values={studioBlue + ' 0 10 -10 0 0'} />
+          <feComposite in2="SourceGraphic" operator="atop" />
+        </filter>
+      </defs>
+    </svg>
     <header class:list={['site-head', 'on', 'w-' + world, { over: !!over, opaque: over === 'opaque' }]}>
       <div class="wrap nav-row">
         <Logo href={href('/ro/')} label={labels.homeLabel} />
@@ -86,7 +98,7 @@ const indexable = production && Astro.url.pathname !== '/' && !notFound;
             {locale==='ro' && <div id="suggestions">
               <p class="small" role="status">Modele din catalog</p>
               {products.map(p => <a href={productPath(p.slug)} data-index={catalogIndex(p,locale)}>
-                <img src={imageUrl(p.image,320)} loading="lazy" width="44" height="44" alt="" />
+                <img src={imageUrl(p.image,320)} data-portal={p.category} loading="lazy" width="44" height="44" alt="" />
                 <span><b>{p.name}</b><small>{p.type}</small></span><Icon name="right" size={18} />
               </a>)}
               <a class="search-guide" href="/ro/ghid/"><Icon name="guide" size={20} />Ghid de alegere</a>
@@ -271,9 +283,9 @@ const indexable = production && Astro.url.pathname !== '/' && !notFound;
   .skip { position: fixed; top: -120px; left: 16px; z-index: 60; }
   .skip:focus { top: 12px; }
 
-  .languages { --focus:var(--galben); display:flex; align-items:center; justify-content:center; min-height:42px; background:var(--negru); color:white; font-size:.875rem; }
+  .languages { --focus:var(--albastru-luminos); display:flex; align-items:center; justify-content:center; min-height:42px; background:var(--negru); color:white; font-size:.875rem; }
   .languages a { display:inline-flex; align-items:center; min-height:42px; padding:6px 13px; }
-  .languages a[aria-current] { color:var(--galben); }
+  .languages a[aria-current] { color:var(--albastru-luminos); }
   .site-head + main:has(.languages) { --crumbs:42px; }
   /* Fejléc: az oldal színvilágában. Az aktuális pont alatt a két szem ül. */
   .site-head { view-transition-name: antet; position: sticky; top: 0; z-index: 30; transition: background-color var(--fast); }
@@ -286,7 +298,7 @@ const indexable = production && Astro.url.pathname !== '/' && !notFound;
   #navigation { margin-inline: auto; height: 100%; }
   #navigation ul { list-style: none; padding: 0; display: flex; height: 100%; gap: clamp(17px, 2vw, 32px); }
   #navigation a { position: relative; display: flex; align-items: center; height: 100%; font-size: .9375rem; font-weight: 550; }
-  .mark { color:var(--accent); position: absolute; left: 50%; bottom: 20px; display: flex; gap: 5px; margin-left: -5.5px; }
+  .mark { color:var(--semnal); position: absolute; left: 50%; bottom: 20px; display: flex; gap: 5px; margin-left: -5.5px; }
   .mark i { width: 3px; height: 9px; border-radius: 2px; background: currentColor; transform: scaleY(0); transition: transform var(--fast); }
   #navigation a:is(:hover, [aria-current]) .mark i { transform: none; }
   .quote { min-height: 46px; gap: 12px; padding-inline: 22px; font-size: .9375rem; }
@@ -308,7 +320,7 @@ const indexable = production && Astro.url.pathname !== '/' && !notFound;
   #suggestions p {padding:4px 10px 8px;}
   #suggestions a {display:flex; align-items:center; gap:12px; padding:8px; border-radius:16px; font-size:1rem; line-height:1.35; min-height:44px;}
   #suggestions a:hover {background:var(--gri);}
-  #suggestions img {background:var(--galben); border-radius:var(--poarta); flex:none;}
+  #suggestions img {background:var(--lumina); border-radius:var(--poarta); flex:none;}
   #suggestions a span {flex:1; min-width:0; overflow-wrap:anywhere;}
   #suggestions small {display:block; color:var(--muted);}
   #suggestions .search-guide {margin-top:4px; padding-left:12px; font-weight:600;}
@@ -325,7 +337,7 @@ const indexable = production && Astro.url.pathname !== '/' && !notFound;
   .foot-brand :global(.logo b) { display: block; }
   .foot ul { list-style: none; padding: 0; }
   .foot nav :is(a, button) { display: inline-flex; align-items: center; min-height: 40px; font-size: 1rem; text-align: left; color: var(--soft); text-decoration: underline transparent; text-decoration-thickness: 2px; text-underline-offset: 6px; transition: color var(--fast), text-decoration-color var(--fast); }
-  .foot nav :is(a, button):hover { color: var(--alb); text-decoration-color: var(--galben); }
+  .foot nav :is(a, button):hover { color: var(--alb); text-decoration-color: var(--albastru-luminos); }
 
   @media (min-width: 1120px) and (max-width: 1359px) {
     .nav-row { gap: 10px; }

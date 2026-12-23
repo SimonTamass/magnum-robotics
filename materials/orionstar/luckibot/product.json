@@ -1,0 +1,76 @@
+{
+  "slug": "luckibot",
+  "name": "LuckiBot",
+  "category": "livrare",
+  "subcategory": "tavi",
+  "type": "Robot de servire",
+  "applications": [
+    "hoteluri"
+  ],
+  "summary": "Transportă comenzile de la bucătărie la mese pe tăvi reglabile. La întoarcere, personalul îl poate folosi pentru a strânge vesela.",
+  "description": "În restaurantul unui hotel, echipa poate grupa comenzile pe tăvi și alege masa de pe ecran. Dacă un client își schimbă locul, personalul poate opri cursa și modifica destinația. În modul de ghidare, robotul poate însoți oaspeții până la masă.",
+  "features": [
+    "Transport pe tăvi",
+    "Schimbarea destinației",
+    "Ghidarea clienților"
+  ],
+  "benefits": [
+    "Tăvile reglabile permit adaptarea spațiului la înălțimea preparatelor.",
+    "Personalul poate întrerupe o cursă direct de pe ecran.",
+    "Mai mulți roboți își pot coordona deplasarea la intersecțiile din restaurant."
+  ],
+  "optional": {
+    "brand": {
+      "visible": true,
+      "value": "OrionStar"
+    }
+  },
+  "manufacturerUrl": "https://en.orionstar.com/lucki.html",
+  "image": "orionstar-luckibot-fata",
+  "gallery": [
+    {
+      "image": "orionstar-luckibot-tavi",
+      "label": "Tăvi"
+    },
+    {
+      "image": "orionstar-luckibot-restaurant",
+      "label": "În restaurant"
+    },
+    {
+      "image": "orionstar-luckibot-ecran",
+      "label": "Comenzi"
+    }
+  ],
+  "specs": [
+    {
+      "label": "Sarcină pe tavă",
+      "value": "Maximum 10 kg"
+    },
+    {
+      "label": "Sarcină utilă maximă",
+      "value": "40 kg în configurația cu patru tăvi"
+    },
+    {
+      "label": "Tăvi",
+      "value": "3 sau 4, reglabile în funcție de configurație"
+    },
+    {
+      "label": "Viteză reglabilă",
+      "value": "0,5–1,2 m/s"
+    },
+    {
+      "label": "Ecran tactil",
+      "value": "10,1 inchi"
+    },
+    {
+      "label": "Navigație",
+      "value": "SLAM vizual și LiDAR"
+    },
+    {
+      "label": "Microfoane",
+      "value": "6, dispuse circular"
+    }
+  ],
+  "published": false,
+  "featured": false
+}

@@ -10,7 +10,7 @@ const inputs = [
   ['Zile pe lună', 31]
 ] as const;
 ---
-<section class="block on w-grafit workload">
+<section class="block on w-grafit workload" id="calculator">
   <div class="wrap grid">
     <div class="five">
       <h2>Cât timp ocupă această activitate?</h2>
@@ -86,7 +86,7 @@ const inputs = [
   input { display:block; margin-top:10px; padding:12px; color:white; background:var(--carbune); border:1px solid #999; border-radius:12px; width:100%; min-width:0; font-size:1.125rem; }
   [aria-invalid=true] {border-color:#ffaba5;} .error {color:#ffaba5;}
   .result { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; border-top:1px solid #555; margin-block:28px 20px; padding-top:18px; }
-  output {font-size:clamp(1.625rem,2.4vw,2.4rem); color:var(--galben); line-height:1.25; font-weight:650;}
+  output {font-size:clamp(1.625rem,2.4vw,2.4rem); color:var(--accent); line-height:1.25; font-weight:650;}
   button {display:inline-flex; gap:7px; align-items:center; min-height:44px; font-size:.94rem;}
   button:hover {text-decoration:underline;}
   @media(max-width:1119px) { .fields { grid-template-columns:1fr; } label { display:grid; grid-template-columns:1fr 40%; align-items:center; gap:6px; } input {margin-top:0;} }

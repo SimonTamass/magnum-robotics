@@ -28,9 +28,9 @@ const info = locale === 'ro' && Object.hasOwn(serviceDetails, service.slug) ? se
 const next = services.find(item => item.slug === info?.next);
 const target = quoteHref(action.type) + (locale === 'ro' ? '&serviciu=' + service.slug : '');
 const illustrations: Record<string,string> = {
-  consultanta: 'robot-de-inspectie', demonstratii: 'robot-de-livrare',
-  instalare: 'platforma-de-transport', instruire: 'robot-de-ghidare',
-  service: 'robot-de-curatenie', inchiriere: 'robot-de-livrare'
+  consultanta: 'greetingbot-ad', demonstratii: 'luckibot',
+  instalare: 'carrybot-ad150', instruire: 'greetingbot-ad',
+  service: 'cleanibot-m1', inchiriere: 'luckibot'
 };
 const illustration = info && products.find(item => item.slug === illustrations[service.slug]);
 ---
@@ -58,7 +58,7 @@ const illustration = info && products.find(item => item.slug === illustrations[s
   .start {align-self:flex-start; margin-top:28px;}
   .detail {margin-bottom:48px;}
   .detail p {margin-top:20px; max-width:56ch;}
-  .side h3 {color:var(--galben); font-size:1.125rem;}
+  .side h3 {color:var(--accent); font-size:1.125rem;}
   .seven {padding-right:7%;}
   @media(max-width:719px){.seven{padding:0;} .grid{gap:36px;}}
   .checks { margin-top: 36px; }

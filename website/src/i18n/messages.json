@@ -1,7 +1,6 @@
 {
   "Solicită ofertă": ["Ajánlatkérés", "Get a quote"],
-  "Modele de referință. Disponibilitatea la MAGNUM Robotics se verifică la cerere.": ["Referenciamodellek. A MAGNUM Robotics kérésre ellenőrzi a beszerezhetőséget.", "Reference models. MAGNUM Robotics checks availability on request."],
-  "Model de referință. Disponibilitatea la MAGNUM Robotics se verifică la cerere.": ["Referenciamodell. A MAGNUM Robotics kérésre ellenőrzi a beszerezhetőséget.", "Reference model. MAGNUM Robotics checks availability on request."],
+  "Configurația și disponibilitatea se confirmă la cerere.": ["A konfiguráció és az elérhetőség kérésre egyeztethető.", "Configuration and availability are confirmed on request."],
   "Specificațiile producătorului": ["Gyártói adatlap", "Manufacturer specifications"],
   "Imagine de la producător": ["Gyártói kép", "Manufacturer image"],
   "Galeriile includ randări de concept și imagini de la producători.": ["A galériákban látványképek és gyártói képek is szerepelnek.", "Galleries include concept renderings and manufacturer images."],

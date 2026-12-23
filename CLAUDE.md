@@ -2,7 +2,7 @@
 
 ## A V4-es weboldal fejlesztése
 
-A működő Astro-oldal a `website/` könyvtárban van. Innen futtasd a parancsokat. Az aktív fekete-sárga látvány alapja a `design/v4/` minta és a letöltött Claude HTML. A gyökérben lévő `src/`, `elozetes/`, `START.html` és az alábbi tervezési feladat a korábbi drótvázhoz tartozik. A V4-ben a valódi API-t és a katalógus láthatósági szabályait őrizd meg. Az űrlap helyi próbája tesztadatokat ment, kizárólag kitalált adatokat használj.
+A működő Astro-oldal a `website/` könyvtárban van. Innen futtasd a parancsokat. Az aktív grafit-kék látvány alapja a `design/v4/` minta és a letöltött Claude HTML. A gyökérben lévő `src/`, `elozetes/`, `START.html` és az alábbi tervezési feladat a korábbi drótvázhoz tartozik. A V4-ben a valódi API-t és a katalógus láthatósági szabályait őrizd meg. Az űrlap helyi próbája tesztadatokat ment, kizárólag kitalált adatokat használj.
 
 Olvasd el a [V4 indítási útmutatót](website/README.md) és a [tartalomszerkesztési útmutatót](website/docs/CONTENT.md). A helyi ellenőrzés önmagában nem jelent élesítési engedélyt.
 

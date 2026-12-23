@@ -1,0 +1,89 @@
+{
+  "slug": "greetingbot-ad",
+  "name": "GreetingBot AD",
+  "category": "asistenta",
+  "type": "Robot de întâmpinare și promovare",
+  "applications": [],
+  "summary": "Întâmpină vizitatorii, răspunde la întrebări și îi conduce spre zona căutată. Ecranul de pe corp poate afișa o campanie în timp ce ecranul tactil rămâne disponibil pentru dialog.",
+  "description": "Într-un magazin sau la un stand de expoziție, vizitatorul poate cere informații despre un produs și poate fi îndrumat la raft. Echipa stabilește ce mesaje apar pe ecran și ce destinații poate indica robotul.",
+  "features": [
+    "Întâmpinarea vizitatorilor",
+    "Afișaj mobil",
+    "Ghidarea clienților"
+  ],
+  "benefits": [
+    "Ecranele separate permit afișarea simultană a unei campanii și a comenzilor tactile.",
+    "Robotul se poate deplasa între zonele de interes ale unui magazin.",
+    "Rețeaua de microfoane identifică direcția din care vorbește vizitatorul."
+  ],
+  "optional": {
+    "brand": {
+      "visible": true,
+      "value": "OrionStar"
+    }
+  },
+  "manufacturerUrl": "https://en.orionstar.com/greetingbot-ad.html",
+  "image": "orionstar-greetingbot-ad-fata",
+  "gallery": [
+    {
+      "image": "orionstar-greetingbot-ad-receptie",
+      "label": "Întâmpinare"
+    },
+    {
+      "image": "orionstar-greetingbot-ad-magazin",
+      "label": "Promovare"
+    },
+    {
+      "image": "orionstar-greetingbot-ad-ghidare",
+      "label": "Ghidare"
+    }
+  ],
+  "specs": [
+    {
+      "label": "Ecran publicitar",
+      "value": "21,5 inchi, Full HD"
+    },
+    {
+      "label": "Ecran tactil",
+      "value": "14 inchi, Full HD"
+    },
+    {
+      "label": "Microfoane",
+      "value": "6, cu localizare sonoră la 360°"
+    },
+    {
+      "label": "Navigație",
+      "value": "LiDAR și senzori complementari"
+    },
+    {
+      "label": "Viteză reglabilă",
+      "value": "0,5–1,2 m/s"
+    },
+    {
+      "label": "Autonomie",
+      "value": "8–10 h, în funcție de utilizare"
+    },
+    {
+      "label": "Timp de încărcare",
+      "value": "Aproximativ 5 h oprit sau 6 h pornit"
+    },
+    {
+      "label": "Baterie",
+      "value": "20 Ah, litiu NMC"
+    },
+    {
+      "label": "Dimensiuni",
+      "value": "498 × 465 × 1 280 mm"
+    },
+    {
+      "label": "Masă proprie",
+      "value": "32,5 kg"
+    },
+    {
+      "label": "Conectivitate",
+      "value": "Wi-Fi 6 și 4G"
+    }
+  ],
+  "published": false,
+  "featured": false
+}

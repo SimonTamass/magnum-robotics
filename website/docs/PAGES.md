@@ -14,15 +14,24 @@ Baza este oferta HexaLab 358/24.11.2026, în special §4, §5.5 și §8.2. Lista
 
 ## Acasă · /ro/ · F02
 
-Scopul este selectarea sarcinii de automatizat și cererea de ofertă. Home.astro citește home.title, lead, directions, domains și featured. Include două variante de imagine hero, cele două acțiuni, direcțiile, aplicațiile, produsele publicate evidențiate, pașii „Cum lucrăm” și acțiunea finală.
+Scopul este selectarea sarcinii de automatizat și cererea de ofertă. Home.astro citește home.title, lead, directions, domains și featured. RobotLineup.astro afișează primele patru produse vizibile pe desktop și mobil. Pagina include cele două acțiuni, direcțiile, aplicațiile, produsele publicate evidențiate, pașii „Cum lucrăm” și acțiunea finală.
 
-Probă. Primul buton deschide oferta, al doilea catalogul. Verifică legăturile celor cinci direcții și celor trei aplicații de lansare. Un produs neevidențiat rămâne căutabil. Unul nepublicat nu apare. În lipsa produselor evidențiate dispare secțiunea. La schimbarea imaginilor verifică pozițiile animațiilor.
+Probă. Primul buton deschide oferta, al doilea catalogul. Verifică legăturile celor trei direcții și celor trei aplicații de lansare. Un produs neevidențiat rămâne căutabil. Unul nepublicat nu apare. În lipsa produselor evidențiate dispare secțiunea. La schimbarea imaginilor verifică pozițiile animațiilor.
 
 ## Catalog și categorie · F03, F07–F08, F12–F14
 
 - /ro/roboti/ permite căutare după denumire sau funcție, filtru de categorie, tip, domeniu și funcționalitate. Cardul conține imagine, nume, rezumat, categorie, detalii și ofertă. Ordinea urmează fișierul. Verifică că termenul fără diacritice găsește forma cu diacritice.
 - /ro/roboti/categorie/{slug}/ fixează categoria și prezintă descrierea ei, comenzile către celelalte direcții și, când există, subcategoriile. Date minime pentru categorie sunt name, slug, description, image. Nu introduce etichete hardcodate pentru noi modele.
 - Catalog.astro combină filtrele prin intersecție. Verifică lista completă, un rezultat, zero rezultate cu resetare, eliminarea individuală a unui filtru, reîncărcarea și revenirea din fișă. O categorie goală sau catalogul gol are mesaj și cale spre discuția de proiect. Nu afișa formulare de filtrare fără rezultate publicabile.
+
+## Alegerea unui model în interfața română
+
+- În antet, căutarea arată sugestii din catalogul public. Săgeata în jos mută focusul la prima sugestie. Enter în câmp deschide rezultatele complete. Aceleași reguli de căutare se aplică în lista de produse. Verifică „robot de curățenie”, „ospatar”, „mop” și „150 kg”.
+- Pe /ro/ghid/, alegerea domeniului păstrează doar activitățile asociate prin catalog. O sarcină selectează un model și afișează datele din fișă și criteriile de verificare. Demonstrația preia produsul și domeniul. Dacă domeniul nu are produse, rămâne opțiunea de a discuta proiectul.
+- Pe /ro/compara/, coloanele prezintă două modele distincte. Linkul copiat reține doar identificatorii publici ai modelelor. Specificațiile cu etichete identice se compară pe același rând. Restul apar separat. Verifică tipărirea și preluarea ambelor nume în mesaj. Textul deja editat de vizitator se păstrează la schimbarea produsului.
+- În pagina unei aplicații, valorile din calculator sunt exemple. Durata lunară în minute este produsul dintre activitățile pe zi, durata în minute și numărul de zile. Butonul din formular adaugă rezultatul în mesaj doar la cererea vizitatorului. Calculul nu estimează economii sau randament.
+- Paginile serviciilor deschid tipul potrivit de cerere. Parametrul serviciu trebuie să corespundă unui serviciu activ pentru a introduce numele lui în mesaj. Niciun text liber din adresă nu se copiază în formular.
+- Textele noi se întrețin în src/data/advice.ts și src/components/Questions.astro. La schimbarea unui model, revizuiește descrierea activității, cuvintele de căutare, scenariul de test și ilustrațiile. După build rulează și npm run test:journeys.
 
 ## Fișă de produs · /ro/roboti/{slug}/ · F09–F11
 

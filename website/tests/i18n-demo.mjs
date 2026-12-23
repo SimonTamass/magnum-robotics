@@ -5,15 +5,15 @@ import { origin, testApp } from '../scripts/test-app.mjs';
 const fixtures = {
   hu: {
     robots:'/hu/robotok/', category:'/hu/robotok/szallitas/', product:'/hu/robotok/talcas-robot/',
-    application:'/hu/alkalmazasok/szallodak/', contact:'/hu/kapcsolat/', productName:'Moduláris tálcás szállítórobot',
+    application:'/hu/alkalmazasok/szallodak/', contact:'/hu/kapcsolat/', productName:'LuckiBot',
     quote:'Ajánlatkérés', send:'Űrlap kipróbálása', question:/^Mennyi/, result:'A próba véget ért',
-    filterQuery:'talc', privacy:'/hu/adatvedelem/',
+    filterQuery:'lucki', privacy:'/hu/adatvedelem/',
   },
   en:{
     robots:'/en/robots/', category:'/en/robots/delivery/', product:'/en/robots/tray-robot/',
-    application:'/en/applications/hotels/', contact:'/en/contact/', productName:'Modular tray delivery robot',
+    application:'/en/applications/hotels/', contact:'/en/contact/', productName:'LuckiBot',
     quote:'Get a quote', send:'Test the form', question:/^What is/, result:'Test complete',
-    filterQuery:'tray', privacy:'/en/privacy/',
+    filterQuery:'lucki', privacy:'/en/privacy/',
   },
 };
 
@@ -55,8 +55,8 @@ await testApp(async ({launch, release}) => {
     await page.locator('main a[href*="tip=oferta"]').first().click();
     assert.equal(new URL(page.url()).pathname, f.contact);
     const romanian = new URL(await page.locator('.languages a[hreflang="ro"]').getAttribute('href'), origin);
-    assert.equal(romanian.searchParams.get('produs'), 'robot-de-livrare');
-    assert.equal(await page.inputValue('#inquiry-product'), 'robot-de-livrare');
+    assert.equal(romanian.searchParams.get('produs'), 'luckibot');
+    assert.equal(await page.inputValue('#inquiry-product'), 'luckibot');
     await page.waitForSelector('#inquiry button[type=submit]:enabled');
     assert.equal(await page.locator('#inquiry [type=submit] .text').textContent(), f.send);
     assert.equal(await page.locator('#inquiry a[href="'+f.privacy+'"]').count(), 1);

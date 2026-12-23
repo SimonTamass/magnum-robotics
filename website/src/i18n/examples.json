@@ -55,19 +55,19 @@
   },
   {
     "locale": "hu",
-    "source": "/ro/roboti/robot-de-livrare/",
+    "source": "/ro/roboti/luckibot/",
     "slug": "robotok/talcas-robot",
     "published": true,
-    "title": "Moduláris tálcás szállítórobot",
+    "title": "LuckiBot",
     "description": "Helyi minta a termékadatlap és az ajánlatkérés kipróbálásához.",
     "lead": "Helyi minta a termékadatlap és az ajánlatkérés kipróbálásához."
   },
   {
     "locale": "en",
-    "source": "/ro/roboti/robot-de-livrare/",
+    "source": "/ro/roboti/luckibot/",
     "slug": "robots/tray-robot",
     "published": true,
-    "title": "Modular tray delivery robot",
+    "title": "LuckiBot",
     "description": "Local sample for trying the product page and quote request.",
     "lead": "Local sample for trying the product page and quote request."
   },
