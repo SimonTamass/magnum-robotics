@@ -29,6 +29,7 @@ COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/src/data/catalog.json ./src/data/catalog.json
 COPY --from=builder /app/package.json ./
 COPY server/ ./server/
+COPY admin/ ./admin/
 USER node
 EXPOSE 4321
 HEALTHCHECK --interval=20s --timeout=5s --start-period=10s --retries=3 CMD ["node","-e","fetch('http://127.0.0.1:'+process.env.PORT+'/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]

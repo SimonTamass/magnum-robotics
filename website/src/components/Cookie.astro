@@ -6,18 +6,22 @@ const { inline, details, locale = translations.pageAt(Astro.url.pathname)?.local
 const labels = ui[locale];
 const policy = translations.link('/ro/cookie/', locale, labels.cookiePolicy);
 const tag = inline ? 'demo' : 'live';
-const analytics = process.env.SITE_MODE === 'production' ? process.env.PUBLIC_CF_ANALYTICS_TOKEN || '' : '';
+const mode = process.env.SITE_MODE || 'local';
+const metrics = mode === 'local' ? 'local' : process.env.ADMIN_HOSTED === '1' ? 'hosted' : undefined;
+const analytics = !metrics && mode === 'production' ? process.env.PUBLIC_CF_ANALYTICS_TOKEN || '' : '';
+const available = Boolean(metrics || analytics);
 ---
-<section class:list={['cookie', 'on', 'w-alb', { inline }]} aria-label={labels.cookieSettings} data-analytics={analytics} hidden={!inline} data-cookie={inline ? undefined : ''}>
+<section class:list={['cookie', 'on', 'w-alb', { inline }]} aria-label={labels.cookieSettings} data-analytics={analytics} data-metrics={metrics} hidden={!inline} data-cookie={inline ? undefined : ''}>
   <h2>{labels.cookieHeading}</h2>
-  <p>{analytics ? labels.cookieOn : labels.cookieOff}</p>
+  <p>{metrics ? labels.pageCounts : analytics ? labels.cookieOn : labels.cookieOff}</p>
+  {metrics === 'hosted' && <p data-ga-info hidden>{labels.googleAnalytics}</p>}
   <p role="alert" data-cookie-error hidden>{labels.cookieStorageError}</p>
   <div class="options" id={'ck-options-' + tag} hidden={!details}>
     <label><span><b>{labels.necessary}</b> {labels.always}</span><input type="checkbox" checked disabled id={'ck-n-' + tag} /></label>
-    <label><span><b>{labels.statistics}</b> {labels.statisticsHelp}</span><input type="checkbox" disabled={!analytics} id={'ck-s-' + tag} /></label>
+    <label><span><b>{labels.statistics}</b> {labels.statisticsHelp}</span><input type="checkbox" disabled={!available} id={'ck-s-' + tag} /></label>
   </div>
   <div class="buttons">
-    <button type="button" class="btn" data-cookie-close disabled={!analytics}>{labels.acceptAll}</button>
+    <button type="button" class="btn" data-cookie-close disabled={!available}>{labels.acceptAll}</button>
     <button type="button" class="btn" data-cookie-close>{labels.onlyEssential}</button>
     <button type="button" class="more" data-cookie-more data-customize={labels.customize} data-save={labels.save}
       aria-controls={'ck-options-' + tag} aria-expanded={details ? 'true' : 'false'}>{details ? labels.save : labels.customize}</button>
@@ -30,7 +34,14 @@ const analytics = process.env.SITE_MODE === 'production' ? process.env.PUBLIC_CF
     const more = panel.querySelector('[data-cookie-more]');
     const options = panel.querySelector('.options');
     const token = panel.dataset.analytics;
-    const key = 'magnum-preferences-v1';
+    const metrics = panel.dataset.metrics;
+    const available = !!(token || metrics);
+    // An earlier decision about another provider never opts a visitor into Google.
+    const key = metrics ? 'magnum-preferences-v2' : 'magnum-preferences-v1';
+    const endpoint = '/api/analytics';
+    const request = {mode:'same-origin', credentials:'omit', cache:'no-store', redirect:'error', referrerPolicy:'origin'};
+    let google = '', loaded = '', counted = false;
+    const choice = () => google ? 'analytics:' + google : 'analytics';
     const veto = key + '-blocked';
     const error = panel.querySelector('[data-cookie-error]');
     const stats = panel.querySelector('#ck-s-live');
@@ -41,10 +52,43 @@ const analytics = process.env.SITE_MODE === 'production' ? process.env.PUBLIC_CF
       if (blocked) return null;
       try {
         const value = localStorage.getItem(key);
-        return value === 'analytics' || value === 'necessary' ? value : null;
+        if (value === 'necessary') return value;
+        return value === choice() ? 'analytics' : null;
       } catch { blocked = true; return null; }
     }
+    function loadGoogle(path, id) {
+      if (!id || id !== google || loaded || saved() !== 'analytics' || location.protocol !== 'https:') return;
+      loaded = id;
+      const layer = globalThis.dataLayer = globalThis.dataLayer || [];
+      function tag() { layer.push(arguments); }
+      tag('consent','default',{ad_storage:'denied', ad_user_data:'denied', ad_personalization:'denied', analytics_storage:'granted'});
+      tag('js', new Date());
+      tag('set', {
+        allow_google_signals:false, allow_ad_personalization_signals:false, send_page_view:false,
+        page_location:location.origin + path, page_referrer:'', cookie_domain:'none',
+        cookie_prefix:'magnum', cookie_flags:'SameSite=Lax;Secure', cookie_expires:2592000
+      });
+      tag('config',id);
+      tag('event','page_view',{send_to:id, page_location:location.origin + path, page_referrer:''});
+      const script = document.createElement('script');
+      script.id = 'web-analytics';
+      script.async = true;
+      script.referrerPolicy = 'no-referrer';
+      script.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+      document.head.appendChild(script);
+    }
     function enable() {
+      if (metrics) {
+        const path = location.pathname.replace(/index\.html$/, '');
+        if (counted || !/^\/(?:ro|hu|en)\/(?:[a-z0-9-]+\/)*$/.test(path) || !document.querySelector('link[rel="canonical"]')) return;
+        counted = true;
+        fetch(endpoint, {...request, method:'POST', headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({path,consent:true})})
+          .then(response => response.ok ? response.json() : null)
+          .then(data => { if (data?.ok) loadGoogle(path,data.measurementId); })
+          .catch(() => {});
+        return;
+      }
       if (!token || document.getElementById('web-analytics')) return;
       const script = document.createElement('script');
       script.id = 'web-analytics';
@@ -56,7 +100,7 @@ const analytics = process.env.SITE_MODE === 'production' ? process.env.PUBLIC_CF
     function show(open) {
       panel.hidden = !open;
       if (!open) { opener?.focus(); return; }
-      stats.checked = !!token && saved() === 'analytics';
+      stats.checked = available && saved() === 'analytics';
       error.hidden = !blocked;
       options.hidden = true;
       more.setAttribute('aria-expanded','false');
@@ -64,6 +108,15 @@ const analytics = process.env.SITE_MODE === 'production' ? process.env.PUBLIC_CF
       if (opener) panel.querySelector('button:enabled').focus();
     }
     function stop(redirect = false) {
+      if (loaded) globalThis['ga-disable-' + loaded] = true;
+      if (metrics === 'hosted') {
+        try {
+          for (const pair of document.cookie.split(';')) {
+            const name = pair.trim().split('=')[0];
+            if (/^magnum_+ga(?:_|$)/.test(name)) document.cookie = name + '=; Path=/; Max-Age=0; Secure; SameSite=Lax';
+          }
+        } catch {}
+      }
       const script = document.getElementById('web-analytics');
       if (!script) return;
       // Removing an already executed script cannot detach its listeners. End this document.
@@ -86,7 +139,7 @@ const analytics = process.env.SITE_MODE === 'production' ? process.env.PUBLIC_CF
       stop(!recorded);
     }
     function choose(allow) {
-      const value = allow && token ? 'analytics' : 'necessary';
+      const value = allow && available ? choice() : 'necessary';
       try {
         localStorage.setItem(key, value);
         if (localStorage.getItem(key) !== value) return failClosed();
@@ -101,7 +154,7 @@ const analytics = process.env.SITE_MODE === 'production' ? process.env.PUBLIC_CF
       } catch { return failClosed(); }
       blocked = false;
       show(false);
-      if (value === 'analytics') enable();
+      if (value === choice()) enable();
       else stop();
     }
     document.querySelectorAll('[data-cookie-open]').forEach(button => button.addEventListener('click', () => { opener = button; show(true); }));
@@ -119,7 +172,7 @@ const analytics = process.env.SITE_MODE === 'production' ? process.env.PUBLIC_CF
       if (event.key === 'Escape' && !panel.hidden && !document.documentElement.classList.contains('menu-open')) show(false);
     });
     function reconcile() {
-      if (!token) return;
+      if (!available) return;
       try {
         if (sessionStorage.getItem(veto)) blocked = true;
         if (saved() === 'analytics') {
@@ -130,15 +183,31 @@ const analytics = process.env.SITE_MODE === 'production' ? process.env.PUBLIC_CF
           if (saved() === 'analytics') return enable();
         }
       } catch { return failClosed(); }
-      if (blocked || !saved()) show(true);
+      if (blocked || (!saved() && metrics !== 'local')) show(true);
       stop();
+    }
+    async function configure() {
+      if (metrics === 'hosted') {
+        let id = '';
+        try {
+          const response = await fetch(endpoint, {...request, signal:AbortSignal.timeout(4000)});
+          if (response.ok && location.protocol === 'https:') {
+            const {measurementId} = await response.json();
+            if (typeof measurementId === 'string' && /^G-[A-Z0-9]{6,20}$/.test(measurementId)) id = measurementId;
+          }
+        } catch {}
+        google = id;
+        panel.querySelector('[data-ga-info]').hidden = !google;
+        if (loaded && loaded !== google) return stop();
+      }
+      reconcile();
+      if (query.has('cookie')) show(true);
     }
     globalThis.addEventListener('storage', event => {
       if (event.key === key || event.key === null) reconcile();
     });
-    globalThis.addEventListener('pageshow', event => { if (event.persisted) reconcile(); });
-    reconcile();
-    if (query.has('cookie')) show(true);
+    globalThis.addEventListener('pageshow', event => { if (event.persisted) configure(); });
+    configure();
   })();
 </script>}
 <style>

@@ -1,0 +1,58 @@
+# A MAGNUM adminfelület használata
+
+## Szerveres előnézet
+
+Az [SSH-indító](../MAGNUM-ADMIN.cmd) a projekt gyökerében lévő privát `ssh.env` beállításaival csatlakozik. Az ablakot hagyd nyitva, majd nyisd meg a [szerveres admint](http://127.0.0.1:4322/admin/). Az „SSH-kapcsolat” felirat jelzi, hogy a szerveren dolgozol. A kapcsolatot a Ctrl+C billentyűkkel állíthatod le. A webhely saját HTTPS-kapcsolatának bekapcsolása után közvetlenül a domain `/admin/` útvonalát is használhatod. Sima HTTP-n a szerver nem fogad el adminbelépést.
+
+Az első fiókhoz a telepítéskor külön átadott egyszeri beállítási kód is kell. Ez a kód csak üres felhasználói adatbázissal használható. A szerver a kód lenyomatát tárolja. A regisztráció után a bejelentkezéshez már a saját e-mail-címedet és jelszavadat használd. A helyi fejlesztői példány és a szerver fiókjai különállóak.
+
+A főoldal szerkesztése és a verziók visszaállítása azon a példányon lép érvénybe, amelybe bejelentkeztél. A szerveres előnézeten ezt a látogatók is látják. Új build indításakor az új változat lesz aktív. Az előző változat elérhető marad a verzióelőzményekben.
+
+## Statisztikák és Google Analytics
+
+A Statisztikák menü 7 vagy 30 napot összesít UTC szerint. A saját mérés az engedélyezett oldalmegtekintéseket, a leggyakrabban megnyitott oldalakat és a megkereséseket mutatja. A számlálók megtekintéseket mérnek, ugyanaz a látogató többször is szerepelhet. A szerveres előnézet csak a sikeres tesztbeküldések napi darabszámát tárolja. Az űrlap üzenetét és a kapcsolattartó adatait nem menti, e-mailt nem küld. A napi adatokat CSV-fájlként letöltheted.
+
+A mérési azonosítóhoz válaszd a Statisztikák menü Google Analytics kártyáját. A mező kizárólag GA4-mérési azonosítót fogad, például `G-ABC123DEF4`. Üresen hagyva a külső mérés kikapcsolt állapotban marad. Az azonosító mentéséhez statisztikai és beállítási jog szükséges. A változás naplózott és visszaállítható. A Google-kód csak HTTPS-en és a megfelelő látogatói hozzájárulás után indulhat. A korábbi hozzájárulás új mérési azonosítóra nem érvényes. Az adminfelületet a mérés kihagyja.
+
+## Helyi fejlesztői példány
+
+Indítsd el a [MAGNUM-V4.cmd](../MAGNUM-V4.cmd) fájlt, majd nyisd meg a [kezelőfelületet](http://127.0.0.1:4321/admin/). Parancssorból a `website` mappában Node 24-gyel az `npm run build`, majd az `npm start` parancsot használd. A szerver leállításához nyomj Ctrl+C-t az indítóablakban.
+
+## Első belépés
+
+Az üres adatbázishoz az első helyi látogató hozza létre a rendszergazdai fiókot. Ezt indítás után saját, megbízható gépen végezd el. Nincs közös jelszó. Használj legalább 12 karaktert, és mentsd el jelszókezelőbe. A további fiókokat a Felhasználók menüben lehet létrehozni. Saját jelszavadat az oldalsáv alján a nevedre kattintva módosíthatod. Mobilon előbb nyisd ki a menüt.
+
+A munkamenet nyolc óráig érvényes. Fiók letiltása, jelszócsere, e-mail-cím vagy szerepkör módosítása után az érintett régi munkamenetek megszűnnek. A saját fiókodat nem tudod letiltani vagy más szerepkörbe helyezni. Másik rendszergazda beállíthat új jelszót. Automatikus e-mailes jelszó-visszaállítás nincs.
+
+## Ki mit láthat?
+
+Minden aktív fiók látja az oldalak, robotmodellek és helyi megkeresések számát, valamint a katalógust. A beküldött űrlapok tartalmát az adminfelület nem mutatja. Fiókonként egy szerepkör választható.
+
+| Induló szerepkör | Hozzáférés |
+| --- | --- |
+| Rendszergazda | Minden funkció. A szerepkör védett. |
+| Szerkesztő | Áttekintés, a román főoldal bevezetőjének szerkesztése és a weboldal előzményei. |
+| Megtekintő | Áttekintés. |
+
+A Szerepkörök menüben új szerepköröket állíthatsz össze. Külön adható a főoldal szerkesztése, a felhasználókezelés, a szerepkörök kezelése, az előzmények olvasása és a visszaállítás. Az előzményolvasás a weboldal változásait mutatja. A fiókok és szerepkörök történetéhez az adott kezelési jog is kell. A visszaállításhoz mindhárom szükséges, azaz előzményolvasás, visszaállítás és az érintett terület kezelése.
+
+Csak saját jogaidon belül adhatsz hozzáférést. A saját szerepköröd jogosultságait nem módosíthatod. A fiókok letilthatók. Archiválás előtt a szerepkör minden fiókját másik szerepkörbe kell áthelyezni.
+
+## Verzió visszaállítása
+
+1. Nyisd meg a **Verzióelőzmények** menüt, majd válassz szűrőt.
+2. Kattints a kívánt állapotot tartalmazó bejegyzésre. A részletekben ellenőrizd a szerzőt, az időpontot és a módosított mezőket.
+3. Válaszd a **Verzió visszaállítása** gombot. Ellenőrizd az aktuális és a visszaállítandó értékeket, majd erősítsd meg. Csak eltérő, engedélyezett állapotnál jelenik meg ez a gomb.
+4. Frissítsd a megnyitott weboldalt. A művelet új bejegyzést hoz létre, így az előző állapot később ugyanígy újra kiválasztható.
+
+A fiók és a szerepkör külön állítható vissza. A jelszó nem része a verzióknak. A weboldal visszaállítása a teljes mentett statikus változatot, a képeket, az űrlap katalógusát és a bevezetőt együtt váltja át. A megkeresések, a felhasználók és a jogosultságok megmaradnak.
+
+## Mentés és hatókör
+
+A szerver indításkor menti az új helyi buildet. A külső fájlváltozások szerzője az adminfelületről nem ismert, ezért a mentést a **Rendszer** végzi. Az adminfelületen végzett módosításokhoz a felhasználó neve és azonosítója tartozik. A történet az első indítással kezdődik.
+
+A főoldal bevezetőjének mentése azonnal látszik a helyi változatban. Ugyanazon build újraindítása megőrzi a kiválasztott állapotot. Eltérő build indításakor az új változat lesz aktív, az előző továbbra is visszaállítható. A helyi szerkesztés és visszaállítás érintetlenül hagyja a forrásfájlokat és a Git-előzményeket. Az éles oldal publikálását és visszaállítását továbbra is a [jóváhagyási és kiadási folyamat](OPERATIONS.md) kezeli.
+
+Az alapértelmezett helyi adatbázis a `website/.local-private/admin.sqlite`. A Windows-indító ugyanezt használja. Egyedi futtatáskor az `ADMIN_DATA_DIR`, ennek hiányában az `INQUIRY_DATA_DIR` határozza meg a mappát. Egy adatbázist egyszerre egy szerverrel használj. A mentett verziók helyet foglalnak, automatikus törlés nincs. Biztonsági másolathoz állítsd le a szervert, majd a fájlt védd a fiókadatoknak megfelelően. A megkeresések adatbázisa külön mentendő.
+
+A tesztfiókok elkülönített, ideiglenes adatbázisban futnak. A szerveroldali ellenőrzés az `npm test` része, a felület próbája helyi build után az `npm run test:admin` paranccsal fut. A védett szerveres előnézethez a [telepítési útmutató](../ops/hosted/README.md) tartozik.

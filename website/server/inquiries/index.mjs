@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { isIP } from 'node:net';
 import { join } from 'node:path';
 import { makeDelivery, startWorker } from './mail.mjs';
-import { openStore, RecipientLimit } from './storage.mjs';
+import { openStore, openPreviewTotals, RecipientLimit } from './storage.mjs';
 import { challenges, validate } from './validation.mjs';
 
 const loopback = ['127.0.0.1', 'localhost', '[::1]'];
@@ -33,7 +33,8 @@ function requester(req, env, mode, site) {
   const { host, origin, 'sec-fetch-site': fetchSite } = req.headers;
   if (host?.toLowerCase() !== site.host || ((req.method === 'POST' || origin) && origin !== site.origin)
       || (fetchSite && fetchSite !== 'same-origin')) return null;
-  let ip = address(req.socket.remoteAddress);
+  const hostedSocket = mode === 'preview' && env.ADMIN_HOSTED === '1' && !req.socket.remoteAddress;
+  let ip = address(hostedSocket ? req.headers['x-real-ip'] || '127.0.0.1' : req.socket.remoteAddress);
   if (mode === 'local' && ip !== '127.0.0.1' && ip !== '::1') return null;
   if (mode !== 'local' && env.TRUSTED_PROXY_IP && ip === address(env.TRUSTED_PROXY_IP)) {
     ip = address(req.headers['x-real-ip']);
@@ -50,7 +51,7 @@ function requester(req, env, mode, site) {
   return ip;
 }
 
-async function parseBody(req) {
+export async function parseBody(req) {
   if (!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type'] || '')
       || req.headers['content-encoding']) return { status: 415 };
   if (Number(req.headers['content-length']) > maxBody) return { status: 413 };
@@ -79,6 +80,22 @@ export async function createInquiries({ root, env }) {
   };
   const proof = challenges(mode === 'production' ? env.INQUIRY_SECRET : randomBytes(32));
   const previewCounts = new Map();
+  const previewTotals = mode === 'preview' && env.ADMIN_HOSTED === '1' ? await openPreviewTotals(root,env) : null;
+  // In-memory retry suppression lasts for the challenge lifetime. Never save
+  // submission IDs, tokens, contact information or answers in the preview.
+  const seen = new Map();
+  function countPreview(id, nonce) {
+    const now = Date.now();
+    for (const [digest,until] of seen) {
+      if (until >= now) break;
+      seen.delete(digest);
+    }
+    const keys = [proof.bucket('preview-id',id,0),proof.bucket('preview-nonce',nonce,0)];
+    if (keys.some(key => seen.has(key))) return;
+    if (seen.size >= 20000) throw new Error('Preview capacity exceeded');
+    previewTotals.record();
+    for (const key of keys) seen.set(key,now + 1200000);
+  }
   let previewExpiry = 0;
   let store, worker, closed = false;
   if (mode !== 'preview') {
@@ -105,7 +122,7 @@ export async function createInquiries({ root, env }) {
     return hits <= limit;
   }
 
-  async function handle(req, res) {
+  async function handle(req, res, activeCatalog = catalog) {
     const reply = (status, data) => {
       if (!req.complete) {
         res.setHeader('Connection', 'close');
@@ -138,11 +155,14 @@ export async function createInquiries({ root, env }) {
 
       const { input, status } = await parseBody(req);
       if (status) return reply(status, { error: 'invalid' });
-      const result = validate(input, catalog, mode);
+      const result = validate(input, activeCatalog, mode);
       if (result.error) return reply(422, result);
       const nonce = proof.verify(client, input.token, input.answer);
       if (!nonce) return reply(422, { error: 'challenge', fields: ['answer'] });
-      if (!store) return reply(200, { ok: true, mode });
+      if (!store) {
+        if (previewTotals) countPreview(input.id,nonce);
+        return reply(200, { ok: true, mode });
+      }
 
       const recipientBucket = proof.bucket('email', result.data.email.toLowerCase(), expires);
       const state = await store.save({ id: input.id, data: result.data, nonce, recipientBucket, expires });
@@ -160,6 +180,8 @@ export async function createInquiries({ root, env }) {
 
   return {
     handle,
+    total: () => (store || previewTotals)?.total() ?? 0,
+    dailyTotals: fromMs => (store || previewTotals)?.dailyTotals(fromMs) ?? [],
     async ready() {
       if (closed) return false;
       try { return store ? await store.ready() : true; } catch { return false; }
@@ -168,6 +190,7 @@ export async function createInquiries({ root, env }) {
       closed = true;
       await worker?.stop();
       await store?.close();
+      previewTotals?.close();
     }
   };
 }

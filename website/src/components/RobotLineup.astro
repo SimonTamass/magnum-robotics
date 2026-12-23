@@ -9,15 +9,19 @@ interface Props { items: Product[] }
 const { items } = Astro.props;
 const { href, copy } = languageFor(Astro.url.pathname);
 const lineup = items.slice(0, 4);
+// The stage spans the viewport on phones, and 55% on larger screens.
+// The category links just below it reuse the same photos at 50vw on phones.
+const widthByModel: Record<string, number> = { luckibot: 65, 'cleanibot-m1': 44, 'greetingbot-ad': 65 };
+const widths = lineup.map(({slug}) => lineup.length === 1 ? 73 : lineup.length === 2 ? 69 : widthByModel[slug] ?? 55);
 ---
 {lineup.length > 0 && <div class="scene" data-count={lineup.length}>
   <div class="wall" aria-hidden="true">
     <i class="gate"></i><i class="gate"></i>
   </div>
   {lineup.map((product, index) =>
-    <div class="unit" data-model={product.slug} style={`--index:${index}`}>
+    <div class="unit" data-model={product.slug} style={`--index:${index};--size:${widths[index]}%`}>
       <div class="body">
-        <Pic name={product.image} alt="" sizes="(max-width:719px) 68vw, 37vw" eager />
+        <Pic name={product.image} alt="" sizes={`(max-width:719px) ${Math.max(50, widths[index])}vw, ${Math.ceil(widths[index] * .55)}vw`} eager />
         <Privire image={product.image} />
       </div>
       <a class="pin" href={href(productPath(product.slug))}>
@@ -31,11 +35,25 @@ const lineup = items.slice(0, 4);
     if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
       const scene = document.currentScript.parentElement;
       scene.dataset.arriving = '';
-      const play = () => { delete scene.dataset.arriving; };
-      const timer = setTimeout(play, 2300);
-      const painted = new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      let observer;
+      const play = () => {
+        observer?.disconnect();
+        clearTimeout(timer);
+        delete scene.dataset.arriving;
+      };
+      const timer = setTimeout(play, 4000);
+      const painted = new Promise(resolve => {
+        if (window.PerformanceObserver?.supportedEntryTypes?.includes('paint')) {
+          observer = new PerformanceObserver(entries => {
+            if (entries.getEntriesByName('first-contentful-paint').length) resolve();
+          });
+          observer.observe({ type: 'paint', buffered: true });
+        } else {
+          requestAnimationFrame(() => requestAnimationFrame(resolve));
+        }
+      });
       Promise.allSettled([painted, ...[...scene.querySelectorAll('img')].map(img => img.decode())])
-        .then(() => requestAnimationFrame(() => { clearTimeout(timer); play(); }));
+        .then(play);
     }
   </script>
 </div>}
@@ -78,19 +96,19 @@ const lineup = items.slice(0, 4);
   @keyframes light { from {opacity:.94} 24% {opacity:.3} 42% {opacity:.68} to {opacity:0} }
   .stins { opacity:0; }
   .unit {
-    --x:calc(15% + var(--index) * 23%); --size:55%; --floor:17%; --base:12%; --shadow:40%;
+    --x:calc(15% + var(--index) * 23%); --floor:17%; --base:12%; --shadow:40%;
     --delay:calc(.2s + var(--index) * .14s); --trezire:calc(1s + var(--delay));
     position:absolute; left:var(--x); bottom:var(--floor); width:var(--size); aspect-ratio:1;
     translate:-50% var(--base); animation:arrive 950ms var(--delay) cubic-bezier(.22,.78,.28,1) backwards;
   }
-  .unit[data-model="luckibot"] { --size:65%; --base:14%; --shadow:27%; --x:15%; --floor:16%; }
-  .unit[data-model="cleanibot-m1"] { --size:44%; --base:10%; --shadow:52%; --x:35.5%; --floor:9%; z-index:2; }
-  .unit[data-model="greetingbot-ad"] { --size:65%; --base:10.8%; --shadow:29%; --x:57%; --floor:16.5%; }
-  .unit[data-model="carrybot-ad150"] { --size:55%; --x:81%; --floor:13%; }
-  .scene[data-count="1"] .unit { --x:49%; --size:73%; --floor:13%; }
+  .unit[data-model="luckibot"] { --base:14%; --shadow:27%; --x:15%; --floor:16%; }
+  .unit[data-model="cleanibot-m1"] { --base:10%; --shadow:52%; --x:35.5%; --floor:9%; z-index:2; }
+  .unit[data-model="greetingbot-ad"] { --base:10.8%; --shadow:29%; --x:57%; --floor:16.5%; }
+  .unit[data-model="carrybot-ad150"] { --x:81%; --floor:13%; }
+  .scene[data-count="1"] .unit { --x:49%; --floor:13%; }
   .scene[data-count="1"] .gate { left:23%; width:52%; border-radius:55% 55% 0 0 / 46% 46% 0 0; }
   .scene[data-count="1"] .gate:nth-child(2) { display:none; }
-  .scene[data-count="2"] .unit { --x:calc(26% + var(--index) * 45%); --size:69%; --floor:14%; }
+  .scene[data-count="2"] .unit { --x:calc(26% + var(--index) * 45%); --floor:14%; }
   .scene[data-count="3"] .unit { --x:calc(19% + var(--index) * 30%); }
   .unit::before {
     content:""; position:absolute; left:50%; translate:-50% 46%; bottom:var(--base);
@@ -98,9 +116,12 @@ const lineup = items.slice(0, 4);
     background:radial-gradient(ellipse,#060611dc 15%,#08091a66 43%,transparent 72%);
   }
   .body { width:100%; height:100%; position:relative; container-type:inline-size; transition:transform 420ms ease; transform-origin:50% 86%; }
-  .body :global(img) {
-    display:block; width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 .75cqw .65cqw #04051c66);
-    -webkit-box-reflect:below calc(-2 * var(--base)) linear-gradient(transparent 62%,#0004);
+  .body :global(img) { display:block; width:100%; height:100%; object-fit:contain; }
+  @media(min-width:720px) {
+    .body :global(img) {
+      filter:drop-shadow(0 .75cqw .65cqw #04051c66);
+      -webkit-box-reflect:below calc(-2 * var(--base)) linear-gradient(transparent 62%,#0004);
+    }
   }
   .body :global(.privire i) { background:#132741; border: .45cqw solid #60e8ff; box-shadow:0 0 .75cqw #36cbff; translate:calc(var(--dx) * .75cqw) calc(var(--dy) * .42cqw); }
   .body :global(.privire i)::after { content:""; position:absolute; inset:23%; background:#65edff; border-radius:100%; }
@@ -134,12 +155,27 @@ const lineup = items.slice(0, 4);
   @media(max-width:920px) { .scene { bottom:9%; } }
   @media(max-width:719px) {
     .scene { width:100%; bottom:0; }
+    /* Pre-render the fixed gradients once. The products, eyes, two timed
+       lights and links stay separate and interactive. A single model keeps
+       its own centred arch instead of the two-arch studio. */
+    .scene:not([data-count="1"]) .wall {
+      background:url('../assets/robot-studio-mobile.webp') center / 100% 100% no-repeat;
+    }
+    .scene:not([data-count="1"]) .wall .gate,
+    .scene:not([data-count="1"]) .wall::before,
+    .scene:not([data-count="1"]) .wall::after { display:none; }
+    .stins { background:url('../assets/studio-light.png') center / 100% 100% no-repeat; }
+    .unit::before { background:url('../assets/studio-shadow.png') center / 100% 100% no-repeat; }
     .wall::before { inset:0 0 23%; background:linear-gradient(#17181a,#292a32); }
     .wall::after { left:0; mask-image:none; background:linear-gradient(#30313d,#18191e); }
     .gate { box-shadow:inset 0 1.4cqw 0 #07091c66,0 -.6cqw 0 1cqw #292a31; }
     /* A két kapu fénye fedi fel a fotókat és a hozzájuk tartozó gombokat. */
     .unit, .pin { animation:none; }
-    .body :global(img) { filter:none; -webkit-box-reflect:none; }
+    .pin, .body :global(.privire i) { box-shadow:none; }
+    @media (prefers-reduced-motion:no-preference) {
+      .scene[data-arriving] .stins { animation:none; opacity:.94; }
+      .scene[data-arriving] :global(.privire i) { animation:none; }
+    }
     .gate::after { mask-image:none; filter:none; background:radial-gradient(ellipse at 50% 0,#708eff99,transparent 71%); }
     .pin > :global(svg) { width:27px; height:27px; padding:5px; }
     .unit:nth-child(2) .pin span { left:0; }

@@ -1,0 +1,5 @@
+# MAGNUM managed preview. Keep hosting utilities and ACME challenges intact.
+RewriteEngine On
+RewriteRule ^(?:\.well-known|stats|error)(?:/|$) - [END]
+RewriteRule ^magnum-gateway\.php$ - [END]
+RewriteRule ^(?:$|index\.html$|404\.html$|robots\.txt$|sitemap\.xml$|favicon\.svg$|healthz$|(?:ro|hu|en|_astro|img|fonts|admin|api)(?:/|$)) magnum-gateway.php [END]

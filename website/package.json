@@ -18,6 +18,7 @@
     "preview": "node server/index.mjs",
     "test": "node --test \"tests/*.test.mjs\"",
     "test:browser": "node scripts/browser.mjs",
+    "test:admin": "node scripts/admin-browser.mjs",
     "test:journeys": "node scripts/customer-journeys.mjs",
     "test:mobile": "node scripts/performance.mjs --home",
     "test:mobile:cold": "node scripts/performance.mjs --cold-home",

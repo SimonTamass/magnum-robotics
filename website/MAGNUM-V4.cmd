@@ -8,6 +8,7 @@ set "HOST=127.0.0.1"
 set "PORT=4321"
 set "SITE_URL=http://127.0.0.1:4321"
 set "INQUIRY_DATA_DIR=.local-private/v4"
+set "ADMIN_DATA_DIR=.local-private"
 if not exist "node_modules\.bin\astro.cmd" (
   echo A fuggosegek hianyoznak. Futtasd ebben a mappaban az npm ci parancsot.
   pause
@@ -25,6 +26,7 @@ if errorlevel 1 (
   exit /b 1
 )
 echo MAGNUM ROBOTICS V4   %SITE_URL%/ro/
+echo Adminisztracio       %SITE_URL%/admin/
 echo Leallitas Ctrl+C
 node server/index.mjs
 if errorlevel 1 pause

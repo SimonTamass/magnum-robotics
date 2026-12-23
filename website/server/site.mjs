@@ -19,15 +19,17 @@ export function parseRange(header,size) {
   const end = match[1] && match[2] ? Math.min(Number(match[2]),size-1) : size-1;
   return start<=end && start<size ? {start,end} : null;
 }
-function security(res,release,file) {
+function security(res,release,file,ga=false) {
   const hashes = release.hashes[file] || [];
   const analytics = release.analytics;
-  const scripts = ["'self'", ...hashes, ...(analytics ? ['https://static.cloudflareinsights.com'] : [])];
+  const scripts = ["'self'", ...hashes, ...(analytics ? ['https://static.cloudflareinsights.com'] : []),
+    ...(ga ? ['https://www.googletagmanager.com'] : [])];
+  const metrics = ga ? ' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com' : '';
   const policy = [
     "default-src 'none'", "base-uri 'none'", "frame-ancestors 'none'", "form-action 'self'",
-    "img-src 'self' data:", "style-src 'self' 'unsafe-inline'", "font-src 'self'", "media-src 'self'",
+    "img-src 'self' data:"+metrics, "style-src 'self' 'unsafe-inline'", "font-src 'self'", "media-src 'self'",
     "script-src "+scripts.join(' '), "script-src-attr 'none'",
-    "connect-src 'self'"+(analytics?' https://cloudflareinsights.com':'')
+    "connect-src 'self'"+(analytics?' https://cloudflareinsights.com':'')+metrics
   ];
   res.setHeader('Content-Security-Policy',policy.join('; '));
   res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), payment=()');
@@ -39,12 +41,19 @@ function security(res,release,file) {
   else res.setHeader('X-Robots-Tag','noindex, nofollow');
 }
 
+function compressible(url,size) {
+  return /\.(?:html|css|js|xml|svg)$/.test(url) && size>1000 && size<1024*1024;
+}
+
 export async function makeServer({root,env,inquiries}) {
   const dir=join(root,'dist');
   const release=JSON.parse(await readFile(join(dir,'.release.json'),'utf8'));
   const mode=env.SITE_MODE || 'local';
   const base=new URL(env.SITE_URL || 'http://127.0.0.1:4321');
   if (release.mode!==mode || (mode==='production' && (base.protocol!=='https:' || base.origin!==release.origin))) throw new Error('Runtime origin or mode does not match the reviewed build');
+  const hosted = mode==='preview' && env.ADMIN_HOSTED==='1';
+  if (hosted && !release.local) throw Error('Build lacks hosted admin metadata');
+  const withAdmin = (mode==='local' || hosted) && !!release.local;
   const files=new Map();
   for(const entry of await readdir(dir,{recursive:true,withFileTypes:true})) {
     if(entry.isSymbolicLink()) throw new Error('Site cannot contain symbolic links');
@@ -53,22 +62,41 @@ export async function makeServer({root,env,inquiries}) {
     const url='/'+relative(dir,disk).split(sep).join('/');
     if(url.split('/').some(s=>s.startsWith('.'))) continue;
     const size=(await stat(disk)).size;
-    const compressed=/\.(?:html|css|js|xml|svg)$/.test(url) && size>1000 && size<1024*1024 ?
+    const compressed=!withAdmin && compressible(url,size) ?
       brotliCompressSync(await readFile(disk),{params:{1:4}}) : null;
     files.set(url,{disk,size,compressed});
   }
   if(!files.has('/ro/index.html') || !files.has('/404.html')) throw new Error('Incomplete static release');
+  const initial = {files,release};
+  const admin = withAdmin && (await import('./admin/index.mjs')).openAdmin({
+    root,env,base,inquiries,initial,compressible
+  });
   async function handle(req,res) {
     const {url,method}=req;
     if (!url?.startsWith('/') || url.startsWith('//') || url.includes('\\')) { res.writeHead(400); return res.end(); }
     const {pathname,search}=new URL(url,base);
+    if(admin && (pathname==='/admin' || pathname.startsWith('/admin/'))) {
+      security(res,initial.release,'');
+      return admin.handle(req,res,pathname);
+    }
+    const {files,release,catalog} = admin ? admin.current() : initial;
     if(pathname.startsWith('/api/')) {
       security(res,release,'');
-      return inquiries.handle(req,res);
+      if (hosted && !req.socket.remoteAddress && !req.headers['x-magnum-transport'] && req.headers.host === '127.0.0.1:4322') {
+        // Validate the SSH browser's actual origin before normalizing for the public API.
+        if (req.headers.origin && req.headers.origin !== 'http://127.0.0.1:4322') {
+          res.writeHead(403);
+          return res.end();
+        }
+        req.headers.host = base.host;
+        if (req.headers.origin) req.headers.origin = base.origin;
+      }
+      if (admin && pathname === '/api/analytics') return admin.metrics.handle(req,res);
+      return inquiries.handle(req,res,catalog);
     }
     const candidate=pathname.endsWith('/') ? pathname+'index.html' : pathname;
     const file=files.has(candidate) ? candidate : '/404.html';
-    security(res,release,file);
+    security(res,release,file,admin && file.endsWith('.html') && admin.metrics.active());
     if(method!=='GET' && method!=='HEAD') { res.writeHead(405,{Allow:'GET, HEAD'});return res.end(); }
     if(pathname==='/healthz') {
       const ok=await inquiries.ready();
@@ -81,11 +109,11 @@ export async function makeServer({root,env,inquiries}) {
     else if(pathname.endsWith('/index.html') && files.has(pathname)) destination=pathname.slice(0,-10);
     else if(!pathname.endsWith('/') && files.has(pathname+'/index.html')) destination=pathname+'/';
     if(destination) {res.writeHead(308,{Location:destination+search});return res.end();}
-    const {size,disk,compressed}=files.get(file);
+    const {size,disk,compressed,bytes}=files.get(file);
     const missing=file==='/404.html';
     const status=missing ? 404 : 200;
     res.setHeader('Content-Type',mime[extname(file)]);
-    if(!missing) res.setHeader('Cache-Control',file.startsWith('/_astro/') ?
+    if(!missing) res.setHeader('Cache-Control',admin ? 'no-cache' : file.startsWith('/_astro/') ?
       'public, max-age=31536000, immutable' : file.endsWith('.html') ? 'no-cache' : 'public, max-age=3600');
     if(file.endsWith('.mp4') || file.endsWith('.pdf')) {
       res.setHeader('Accept-Ranges','bytes');
@@ -94,6 +122,7 @@ export async function makeServer({root,env,inquiries}) {
         if(!range) {res.writeHead(416,{'Content-Range':'bytes */'+size});return res.end();}
         res.writeHead(206,{'Content-Range':'bytes '+range.start+'-'+range.end+'/'+size,'Content-Length':range.end-range.start+1});
         if(method==='HEAD') return res.end();
+        if(bytes) return res.end(bytes.subarray(range.start,range.end+1));
         return pipeline(createReadStream(disk,range),res);
       }
     }
@@ -104,9 +133,10 @@ export async function makeServer({root,env,inquiries}) {
     }
     res.writeHead(status,{'Content-Length':size});
     if(method==='HEAD') return res.end();
+    if(bytes) return res.end(bytes);
     return pipeline(createReadStream(disk),res);
   }
-  return createServer({requestTimeout:30000,headersTimeout:12000}, (req,res)=>{
+  const server = createServer({requestTimeout:30000,headersTimeout:12000}, (req,res)=>{
     handle(req,res).catch(error=>{
       if(req.destroyed || res.destroyed) return;
       console.error(JSON.stringify({event:'request_failed',kind:error.name}));
@@ -114,4 +144,6 @@ export async function makeServer({root,env,inquiries}) {
       res.end();
     });
   });
+  if(admin) server.once('close',admin.close);
+  return server;
 }

@@ -1,0 +1,225 @@
+import { DatabaseSync } from 'node:sqlite';
+import { createHash, timingSafeEqual } from 'node:crypto';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { privateDir } from '../inquiries/storage.mjs';
+import { parseBody } from '../inquiries/index.mjs';
+import { accounts, check, field, owner, permissions, Problem } from './accounts.mjs';
+import { archive } from './archive.mjs';
+import { analytics } from './analytics.mjs';
+
+const decode = row => row && ({
+  ...row, before: JSON.parse(row.before), after: JSON.parse(row.after),
+  changes: JSON.parse(row.changes), passwordChanged: !!row.passwordChanged
+});
+const actions = ['setup','login','logout','user','role','site','password','restore','analytics'];
+const same = (a,b) => JSON.stringify(a) === JSON.stringify(b);
+
+export function openAdmin({root,env,base,inquiries,initial,compressible}) {
+  const hosted = env.SITE_MODE === 'preview' && env.ADMIN_HOSTED === '1';
+  const loopback = ['127.0.0.1','localhost','[::1]'];
+  check(hosted ? base.protocol === 'https:' && base.href === base.origin+'/' && base.origin === initial.release.origin &&
+    !loopback.includes(base.hostname) && /^[a-f0-9]{64}$/.test(env.ADMIN_SETUP_SHA256 || '') && !!env.ADMIN_DATA_DIR :
+    (env.SITE_MODE || 'local') === 'local' && loopback.includes(base.hostname));
+  const dir = privateDir(root,{INQUIRY_DATA_DIR:env.ADMIN_DATA_DIR || env.INQUIRY_DATA_DIR});
+  mkdirSync(dir,{recursive:true,mode:0o700});
+  const db = new DatabaseSync(join(dir,'admin.sqlite'));
+  db.exec(readFileSync(new URL('schema.sql',import.meta.url),'utf8'));
+  const site = archive(db,compressible,initial.release);
+  let auth, active;
+  const metrics = analytics({db,base,inquiries,current:()=>active});
+  function transaction(work) {
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      const result = work();
+      db.exec('COMMIT');
+      return result;
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
+    }
+  }
+  const head = () => db.prepare('SELECT max(id) AS id FROM revisions').get().id;
+  const latestSite = () => decode(db.prepare("SELECT * FROM revisions WHERE kind='site' ORDER BY id DESC LIMIT 1").get());
+  function record(actor, kind, {before,after}, source = null, passwordChanged = false) {
+    // A changed build on disk can coincide with a version restored manually.
+    // Still record that import so the next restart can identify the disk build.
+    check(!actor || !same(before,after) || passwordChanged,'Nincs menthető változás.',422);
+    const changes = kind === 'site' ? site.changes(before,after) : null;
+    db.prepare(`INSERT INTO revisions
+      (kind,entity,actorId,actor,stamp,before,after,source,passwordChanged,changes)
+      VALUES (?,?,?,?,?,?,?,?,?,?)`).run(kind,after.id ?? 1,actor?.id ?? null,actor?.name ?? 'Rendszer',Date.now(),
+        JSON.stringify(before),JSON.stringify(after),source,+passwordChanged,JSON.stringify(changes));
+  }
+
+  try {
+    active = transaction(() => {
+      auth = accounts(db);
+      if (!head()) {
+        for (const role of auth.roles()) record(null,'role',{before:null,after:role});
+      }
+      if (!db.prepare("SELECT 1 FROM revisions WHERE kind='settings'").get()) {
+        record(null,'settings',{before:null,after:metrics.setting()});
+      }
+      const build = site.capture(initial);
+      // A restart of the same build must preserve an editor's changes or rollback.
+      const lastBuild = decode(db.prepare("SELECT * FROM revisions WHERE kind='site' AND actorId IS NULL ORDER BY id DESC LIMIT 1").get());
+      if (lastBuild?.after.build !== build.build) record(null,'site',{before:latestSite()?.after ?? null,after:build});
+      return site.load(latestSite().after);
+    });
+  } catch (error) { db.close(); throw error; }
+
+  function state(token, query, total) {
+    const me = auth.session(token);
+    if (!me) return {setup:auth.empty(),...(hosted ? {setupRequiresToken:true, environment:'hosted'} : {})};
+    const can = key => me.permissions.includes(key);
+    const current = latestSite();
+    const result = {
+      me, permissions, environment: hosted ? 'hosted' : 'local', version: head(),
+      site: {...current.after, id:current.id, stamp:current.stamp, models:active.models, total}
+    };
+    if (can('settings')) result.settings = metrics.setting();
+    if (can('users')) result.users = auth.users();
+    if (can('roles') || can('users')) result.roles = auth.roles();
+    if (can('history')) {
+      const kind = query.get('kind') || '';
+      const offset = Number(query.get('offset') || 0);
+      check(['','role','user','site','settings'].includes(kind) && Number.isSafeInteger(offset) && offset >= 0,'Hibás szűrő.',400);
+      const rows = db.prepare(`SELECT r.*,
+        (SELECT max(id) FROM revisions WHERE kind=r.kind AND entity=r.entity) AS latest
+        FROM revisions r WHERE (?='' OR kind=?)
+        AND (kind='site' OR (kind='user' AND ?) OR (kind='role' AND ?) OR (kind='settings' AND ?))
+        ORDER BY id DESC LIMIT 21 OFFSET ?`).all(kind,kind,+can('users'),+can('roles'),+can('settings'),offset);
+      result.history = rows.slice(0,20).map(decode);
+      result.more = rows.length > 20;
+    }
+    return result;
+  }
+
+  async function mutate(action, input, token) {
+    if (action === 'logout') { auth.logout(token); return ''; }
+    if (hosted && action === 'setup') {
+      check(typeof input.setupToken === 'string' && timingSafeEqual(
+        createHash('sha256').update(input.setupToken.trim()).digest(), Buffer.from(env.ADMIN_SETUP_SHA256,'hex')
+      ),'Érvénytelen beállítási kód.',403);
+    }
+    check(!Object.hasOwn(input,'id') || (Number.isSafeInteger(input.id) && input.id > 0),'Érvénytelen azonosító.',422);
+    const {verified,password} = await auth.prepare(action,input,token);
+    let next;
+    const updated = transaction(() => {
+      if (verified) auth.recheck(verified);
+      if (action === 'login') return auth.issue(verified.id,token);
+      if (action === 'setup') {
+        check(auth.empty(),'A rendszergazdai fiók már létezik.',409);
+        const first = auth.saveUser(null,{name:input.name,email:input.email,role:owner,active:true},password,true);
+        record(first.after,'user',first);
+        return auth.issue(first.after.id,token);
+      }
+      const me = auth.session(token);
+      check(me,'Jelentkezz be újra.',401);
+      check(input.version === head(),'Közben más is módosított adatot. Frissítsd az oldalt, és ellenőrizd a változást.',409);
+      if (action === 'password') {
+        check(me.id === verified.id);
+        record(me,'user',auth.changePassword(me,password),null,true);
+        return auth.issue(me.id,token);
+      }
+      let kind = action === 'analytics' ? 'settings' : action, data = input, source = null;
+      if (action === 'restore') {
+        check(me.permissions.includes('history') && me.permissions.includes('restore'));
+        check(input.id,'Válassz verziót.',422);
+        const prior = decode(db.prepare('SELECT * FROM revisions WHERE id=?').get(input.id));
+        check(prior,'Ismeretlen verzió.',404);
+        kind = prior.kind;
+        data = prior.after;
+        source = prior.id;
+      }
+      if (kind === 'site') {
+        check(me.permissions.includes('site'));
+        const before = latestSite().after;
+        if (!source) check(before.intro !== null,'Ez a változat nem szerkeszthető.',409);
+        const after = source ? data : {...before,intro:field(data.intro,500,'Bevezető')};
+        record(me,kind,{before,after},source);
+        next = site.load(after,active);
+      } else if (kind === 'user') {
+        const profile = auth.saveUser(me,data,password);
+        record(me,kind,profile,source,!!password && !!profile.before);
+        if (me.id === profile.after.id && me.email !== profile.after.email) return auth.issue(me.id,token);
+      } else if (kind === 'role') {
+        record(me,kind,auth.saveRole(me,data),source);
+      } else if (kind === 'settings') {
+        check(me.permissions.includes('settings'));
+        record(me,kind,metrics.save(data.measurementId),source);
+      }
+    });
+    if (next) active = next;
+    return updated;
+  }
+
+  const assets = new Map([
+    ['/admin/', ['index.html','text/html; charset=utf-8']],
+    ['/admin/app.js', ['app.js','text/javascript; charset=utf-8']],
+    ['/admin/style.css', ['style.css','text/css; charset=utf-8']]
+  ]);
+  for (const variant of ['latin','latin-ext']) {
+    const file = [...initial.files.keys()].find(url => url.startsWith('/_astro/mona-sans-'+variant+'-standard-normal.') && url.endsWith('.woff2'));
+    if (file) assets.set('/admin/'+variant+'.woff2',[initial.files.get(file).disk,'font/woff2']);
+  }
+  const cookie = 'magnumAdmin' + (base.port || 'default');
+  async function handle(req,res,path) {
+    const reply = (status,data) => {
+      if (!req.complete) { res.setHeader('Connection','close'); req.resume(); }
+      res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});
+      res.end(JSON.stringify(data));
+    };
+    try {
+      const {host,origin,'sec-fetch-site':from} = req.headers;
+      // The public bridge sets the transport itself. Only the private Unix socket
+      // can also accept a loopback Host from the operator's SSH connection.
+      const tunnel = hosted && !req.socket.remoteAddress && !req.headers['x-magnum-transport'] && host === '127.0.0.1:4322';
+      const expected = tunnel ? 'http://127.0.0.1:4322' : base.origin;
+      check(tunnel || (host === base.host && (hosted ?
+        !req.socket.remoteAddress && req.headers['x-magnum-transport'] === 'https' :
+        ['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress))),
+        'Használd a beállított biztonságos címet.');
+      if (path === '/admin') { res.writeHead(308,{Location:'/admin/'}); return res.end(); }
+      const asset = assets.get(path);
+      if (asset) {
+        check(['GET','HEAD'].includes(req.method),'Érvénytelen kérés.',405);
+        const [file,type] = asset;
+        const bytes = await readFile(type === 'font/woff2' ? file : join(root,'admin',file));
+        res.writeHead(200,{'Content-Type':type});
+        return res.end(bytes);
+      }
+      check(!from || from === 'same-origin' || from === 'none');
+      check(!origin || origin === expected);
+      const token = (req.headers.cookie || '').split(/;\s*/).find(s=>s.startsWith(cookie+'='))?.slice(cookie.length+1) || '';
+      if (path === '/admin/api/state' && req.method === 'GET') {
+        const total = auth.session(token) ? await inquiries.total() : 0;
+        return reply(200,state(token,new URL(req.url,base).searchParams,total));
+      }
+      if (path === '/admin/api/analytics' && req.method === 'GET') {
+        const me = auth.session(token);
+        check(me,'Jelentkezz be újra.',401);
+        check(me.permissions.includes('analytics'));
+        const days = new URL(req.url,base).searchParams.get('days') || '7';
+        return reply(200,await metrics.report(Number(days)));
+      }
+      const action = path.slice('/admin/api/'.length);
+      check(path.startsWith('/admin/api/') && actions.includes(action),'Ismeretlen művelet.',404);
+      check(req.method === 'POST','Érvénytelen kérés.',405);
+      check(origin === expected);
+      const {input,status} = await parseBody(req);
+      check(!status && input && typeof input === 'object' && !Array.isArray(input),'Érvénytelen adatok.',status || 400);
+      const updated = await mutate(action,input,token);
+      if (updated !== undefined) res.setHeader('Set-Cookie',
+        cookie+'='+updated+'; HttpOnly; SameSite=Strict; Path=/admin; Max-Age='+(updated?28800:0)+(base.protocol==='https:' && !tunnel?'; Secure':''));
+      return reply(200,{ok:true});
+    } catch (error) {
+      if (error instanceof Problem) return reply(error.status,{error:error.message});
+      console.error('[admin] request failed',error.code || error.name);
+      return reply(500,{error:'A művelet sikertelen. Ellenőrizd a szervert.'});
+    }
+  }
+  return {handle,metrics,current:()=>active,close:()=>db.close()};
+}

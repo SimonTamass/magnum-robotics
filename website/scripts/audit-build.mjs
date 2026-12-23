@@ -14,6 +14,8 @@ checkSite(config,process.env);
 const mode = process.env.SITE_MODE || 'local';
 const origin = new URL(process.env.SITE_URL || 'http://127.0.0.1:4321').origin;
 const live = mode === 'production';
+const editable = mode === 'local' || (mode === 'preview' && process.env.ADMIN_HOSTED === '1');
+if (editable && mode === 'preview') assert(origin.startsWith('https://'), 'Hosted administration requires HTTPS');
 const files = new Set();
 const documents = new Map();
 const urls = [];
@@ -31,13 +33,15 @@ function walk(root,fn) {
 }
 function getText(node) {return node.childNodes?.map(x=>x.value ?? getText(x)).join('') || '';}
 const productPages = new Set();
+let localIntro;
 const sources = new Map(products.filter(p => p.manufacturerUrl).map(p => [productPath(p.slug), p.manufacturerUrl]));
 for (const file of [...files].sort()) {
   if(!file.endsWith('.html')) continue;
   const path = file.replace(/index\.html$/,'');
   const source = sources.get(translations.pageAt(path)?.source ?? path);
   let sourceLinks = 0;
-  const doc = parse(await readFile(join(root,file),'utf8'));
+  const homepage = editable && path === '/ro/';
+  const doc = parse(await readFile(join(root,file),'utf8'), {sourceCodeLocationInfo: homepage});
   const ids = new Set();
   const inline = new Set();
   const alternates = [];
@@ -45,6 +49,12 @@ for (const file of [...files].sort()) {
   walk(doc,(tag,a,node)=>{
     if(a.id) {assert(!ids.has(a.id), 'Duplicate ID '+path+' '+a.id);ids.add(a.id);}
     if(tag==='h1') headings++;
+    // Preserve the text slot, never the surrounding markup, for local admin edits.
+    if(homepage && tag==='p' && a.class==='lead' && !localIntro && node.childNodes.length===1 &&
+       node.childNodes[0].nodeName==='#text' && getText(node)===config.content.home.lead) {
+      const {startOffset, endOffset} = node.childNodes[0].sourceCodeLocation;
+      localIntro = {startOffset, endOffset, text:getText(node)};
+    }
     if(tag==='html') lang=a.lang;
     if(tag==='title' && node.namespaceURI.includes('xhtml')) title=getText(node);
     if(tag==='meta' && a.name==='description') description=a.content;
@@ -106,5 +116,10 @@ const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www
   urls.map(path=>'  <url><loc>'+origin+path+'</loc></url>').join('\n')+'\n</urlset>\n';
 await writeFile(join(root,'sitemap.xml'),sitemap);
 await writeFile(join(root,'robots.txt'),live ? 'User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: '+origin+'/sitemap.xml\n' : 'User-agent: *\nDisallow: /\n');
-await writeFile(join(root,'.release.json'),JSON.stringify({mode,origin,hashes,redirects,analytics:live && !!process.env.PUBLIC_CF_ANALYTICS_TOKEN}));
+const local = editable ? {
+  intro: localIntro,
+  products: products.map(({slug,name,type,image})=>({slug,name,type,image})),
+  applications: catalog.applications.filter(a=>a.enabled!==false && a.published!==false).map(({slug,name})=>({slug,name}))
+} : undefined;
+await writeFile(join(root,'.release.json'),JSON.stringify({mode,origin,hashes,redirects,analytics:live && !!process.env.PUBLIC_CF_ANALYTICS_TOKEN,local}));
 console.log('Verified '+documents.size+' HTML documents, '+productPages.size+' product pages, '+links.length+' internal references and '+urls.length+' sitemap entries.');

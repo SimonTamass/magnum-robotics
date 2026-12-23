@@ -9,6 +9,33 @@ export function privateDir(root, env) {
   return dir;
 }
 
+// Hosted demo: count successful test submissions without keeping the contents
+// or creating any delivery jobs. Ordinary, stateless previews do not open this.
+export async function openPreviewTotals(root, env) {
+  const { DatabaseSync } = await import('node:sqlite');
+  const dir = privateDir(root, {INQUIRY_DATA_DIR:env.ADMIN_DATA_DIR || env.INQUIRY_DATA_DIR});
+  await mkdir(dir, {recursive:true, mode:0o700});
+  const db = new DatabaseSync(join(dir, 'preview-counts.sqlite'));
+  db.exec(`PRAGMA busy_timeout = 5000;
+    CREATE TABLE IF NOT EXISTS preview_counts (day INTEGER PRIMARY KEY, total INTEGER NOT NULL);`);
+  const days = ms => Math.floor(ms / 86400000);
+  const increment = db.prepare(`INSERT INTO preview_counts(day,total) VALUES (?,1)
+    ON CONFLICT(day) DO UPDATE SET total=total+1`);
+  const prune = db.prepare('DELETE FROM preview_counts WHERE day < ?');
+  const current = () => {
+    const today = days(Date.now());
+    prune.run(today - 29);
+    return today;
+  };
+  current();
+  return {
+    record: () => increment.run(current()),
+    total: () => db.prepare('SELECT COALESCE(SUM(total),0) AS n FROM preview_counts WHERE day >= ?').get(days(Date.now())-29).n,
+    dailyTotals: fromMs => db.prepare('SELECT day,total FROM preview_counts WHERE day >= ?').all(days(fromMs)),
+    close: () => db.close()
+  };
+}
+
 // Bind the ciphertext to the inquiry ID. Local records contain test data only.
 function payloadCodec(env) {
   if (env.SITE_MODE !== 'production') {
@@ -144,6 +171,14 @@ export async function openStore(root, env, readOnly = false) {
         o.due_ms, o.recipient, l.bucket, l.expires_ms, l.hits FROM inquiries i
         JOIN inquiry_outbox o ON i.id = o.inquiry_id CROSS JOIN inquiry_limits l WHERE 1=0`);
       return true;
+    },
+    async total() {
+      const [row] = await db.query('SELECT COUNT(*) AS total FROM inquiries');
+      return Number(row.total);
+    },
+    dailyTotals(fromMs) {
+      return db.query(`SELECT CAST(created_ms / 86400000 AS BIGINT) AS day, COUNT(*) AS total
+        FROM inquiries WHERE created_ms >= $1 GROUP BY 1`, [fromMs]);
     },
     count: (bucket, expires) => count(db.query, bucket, expires),
     clean: () => db.query('DELETE FROM inquiry_limits WHERE expires_ms <= $1', [Date.now()]),

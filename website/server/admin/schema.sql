@@ -1,0 +1,40 @@
+PRAGMA foreign_keys = ON;
+PRAGMA busy_timeout = 5000;
+
+CREATE TABLE IF NOT EXISTS roles (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  permissions TEXT NOT NULL,
+  archived INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  role INTEGER NOT NULL REFERENCES roles(id),
+  active INTEGER NOT NULL,
+  password TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sessions (
+  token TEXT PRIMARY KEY,
+  user INTEGER NOT NULL REFERENCES users(id),
+  expires INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS revisions (
+  id INTEGER PRIMARY KEY,
+  kind TEXT NOT NULL,
+  entity INTEGER NOT NULL,
+  actorId INTEGER REFERENCES users(id),
+  actor TEXT NOT NULL,
+  stamp INTEGER NOT NULL,
+  before TEXT NOT NULL,
+  after TEXT NOT NULL,
+  source INTEGER REFERENCES revisions(id),
+  passwordChanged INTEGER NOT NULL,
+  changes TEXT
+);
+CREATE INDEX IF NOT EXISTS by_entity ON revisions(kind,entity,id);
+
+-- Only public build files. Identical images, fonts and other assets are stored once.
+CREATE TABLE IF NOT EXISTS assets (digest TEXT PRIMARY KEY, bytes BLOB NOT NULL);
+CREATE TABLE IF NOT EXISTS builds (digest TEXT PRIMARY KEY, manifest TEXT NOT NULL);

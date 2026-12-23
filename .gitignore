@@ -6,6 +6,7 @@ output/
 .playwright-cli/
 .env*
 !.env.example
+/ssh.env
 .local-private/
 *.log
 *.pem

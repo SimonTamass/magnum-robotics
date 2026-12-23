@@ -12,6 +12,8 @@
 !scripts/**
 !server/
 !server/**
+!admin/
+!admin/**
 **/*.env*
 **/*.pem
 **/*.sqlite*

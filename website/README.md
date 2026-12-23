@@ -16,6 +16,10 @@ npm start
 
 A `npm run dev` az Astro sablonok fejlesztését segíti. Az űrlap végigpróbálásához és a biztonsági fejlécekhez a lefordított változatot a `npm start` paranccsal indítsd. Új build után indítsd újra a szervert is.
 
+## Adminisztráció
+
+A [helyi kezelőfelületet](http://127.0.0.1:4321/admin/) a fenti indítás után éred el. A [szerveres adminhoz](http://127.0.0.1:4322/admin/) az [SSH-indítót](MAGNUM-ADMIN.cmd) használd. A [kezelési útmutató](docs/ADMIN.md) bemutatja a fiókokat, a jogosultságokat, az előzményeket, a visszaállítást és a statisztikákat. A külön engedélyezett [szerveres előnézet](ops/hosted/README.md) saját adatbázist használ. Az alapértelmezett előnézeti és éles buildben nincs admin.
+
 | Nézet | Helyi oldal |
 | --- | --- |
 | Főoldal | [Acasă](http://127.0.0.1:4321/ro/) |

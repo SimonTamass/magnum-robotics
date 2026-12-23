@@ -2,6 +2,10 @@
 
 **A működő V4-es oldal a [website](website/README.md) könyvtárban található.** A grafit-kék változatot a [helyi szerveren](http://127.0.0.1:4321/ro/) lehet kipróbálni. Windows alatt a [MAGNUM-V4.cmd](website/MAGNUM-V4.cmd) indítja újra leállítás után.
 
+A [helyi adminfelületen](http://127.0.0.1:4321/admin/) hozhatod létre az első rendszergazdai fiókot. A [kezelési útmutatóban](website/docs/ADMIN.md) találod a jogosultságokat és a verziók visszaállítását.
+
+A [szerveres admin](http://127.0.0.1:4322/admin/) a [MAGNUM-ADMIN.cmd](website/MAGNUM-ADMIN.cmd) indítása után SSH-n át érhető el. A két példány fiókjai és verziói különállóak. A statisztikák, a CSV-export és a GA4 beállításai a kezelési útmutatóban szerepelnek.
+
 ## Korábbi tervezési átadás
 
 **Kezdés** — kicsomagolás után nyisd meg a [START.html](START.html) fájlt. A négy fülön összevetheted a teljes asztali és mobiloldalakat. A „Kattintható prototípus” gomb a kiválasztott oldalt nyitja. A román **Grilă** kapcsoló megmutatja a rácsot. A használathoz elég egy böngésző.
