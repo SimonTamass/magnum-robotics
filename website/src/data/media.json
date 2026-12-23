@@ -52,6 +52,20 @@
     "manufacturerImage": true
   },
   "orionstar-greetingbot-ad-complet": {
+    "w": 1500,
+    "h": 1678,
+    "widths": [
+      320,
+      480,
+      800,
+      1200,
+      1500
+    ],
+    "alt": "GreetingBot AD cu ecranul de întâmpinare și un exemplu de campanie pe afișajul vertical.",
+    "concept": true,
+    "manufacturerImage": true
+  },
+  "orionstar-greetingbot-ad-hero": {
     "w": 1186,
     "h": 1327,
     "widths": [

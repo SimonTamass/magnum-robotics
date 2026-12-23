@@ -15,6 +15,11 @@ import Questions from './Questions.astro';
 import {home} from '@data/content.json';
 import { categoryImage } from '../data/media';
 import { categories, products, categoryPath } from '@data/site';
+const heroProducts = products.map(product =>
+  product.slug === 'greetingbot-ad' && product.image === 'orionstar-greetingbot-ad-complet'
+    ? { ...product, image: 'orionstar-greetingbot-ad-hero' }
+    : product
+);
 const featured = products.filter(product => product.featured);
 const heading = language.copy(home.title);
 const lines = heading.trim().replace(/\.$/, '').split(/\r?\n/);
@@ -31,7 +36,7 @@ const { t, copy, title, lead, href, quoteHref } = language;
       </div>
       {language.locale === 'ro' && products.length > 0 && <a class="find-fit" href="/ro/ghid/"><Icon name="guide" size={21} />Ajută-mă să aleg un robot<Icon name="right" size={17} /></a>}
     </div>
-    <RobotLineup items={products} />
+    <RobotLineup items={heroProducts} />
   </section>
 
   <section class="block sala on w-grafit">

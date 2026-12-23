@@ -48,7 +48,10 @@ await testApp(async ({launch}) => {
         assert.equal(await pin.getAttribute('href'), '/ro/roboti/'+model.slug+'/');
         assert.equal(await pin.textContent(), model.name);
         const hero = page.locator('.hero [data-model="'+model.slug+'"] img');
-        assert((await hero.getAttribute('src')).startsWith('/img/'+model.image+'-'));
+        const image = model.slug === 'greetingbot-ad' && model.image === 'orionstar-greetingbot-ad-complet'
+          ? 'orionstar-greetingbot-ad-hero' : model.image;
+        assert((await hero.getAttribute('src')).startsWith('/img/'+image+'-'));
+        if (image !== model.image) assert.equal(await page.locator('img[src^="/img/'+image+'-"]').count(), 1);
         await hero.evaluate(img => img.decode());
         await pin.click({trial:true});
       }
@@ -68,6 +71,7 @@ await testApp(async ({launch}) => {
       assert.equal(await page.inputValue('#inquiry-application'),domain);
       assert.equal(await page.inputValue('#inquiry input[name=tip]:checked'),'demonstratie');
       await open('/ro/roboti/');
+      assert.equal(await page.locator('img[src^="/img/orionstar-greetingbot-ad-hero-"]').count(), 0);
       await screenshot('catalog'+width);
       await page.fill('.start input',product.name);
       await page.keyboard.press('Enter');
