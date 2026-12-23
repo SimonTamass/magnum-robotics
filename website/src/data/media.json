@@ -52,18 +52,16 @@
     "manufacturerImage": true
   },
   "orionstar-greetingbot-ad-complet": {
-    "w": 1500,
-    "h": 1678,
+    "w": 1186,
+    "h": 1327,
     "widths": [
       320,
       480,
       800,
-      1200,
-      1500
+      1186
     ],
     "alt": "GreetingBot AD cu ecranul de întâmpinare și un exemplu de campanie pe afișajul vertical.",
-    "concept": true,
-    "manufacturerImage": true
+    "concept": true
   },
   "orionstar-luckibot-fata": {
     "w": 1500,

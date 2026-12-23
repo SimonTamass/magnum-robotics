@@ -55,7 +55,7 @@ type Mark = { spec: string; x: number; y: number; dir: 'stanga' | 'dreapta' | 's
 const marks: Record<string, Mark[]> = {
   'orionstar-luckibot-fata': [{ spec: 'Sarcină pe tavă', x: 60, y: 40, dir: 'dreapta', len: 8 }],
   'orionstar-cleanibot-m1-fata': [{ spec: 'Autonomie la spălare', x: 67, y: 48, dir: 'sus', len: 16 }],
-  'orionstar-greetingbot-ad-complet': [{ spec: 'Ecran publicitar', x: 59, y: 44, dir: 'dreapta', len: 5 }],
+  'orionstar-greetingbot-ad-complet': [{ spec: 'Ecran publicitar', x: 55, y: 44, dir: 'dreapta', len: 9 }],
   'orionstar-carrybot-ad150-fata': [{ spec: 'Sarcină utilă maximă', x: 65, y: 34, dir: 'sus', len: 10 }]
 };
 export const marksOf = (product: Product) => (marks[product.image] ?? []).flatMap(mark => {

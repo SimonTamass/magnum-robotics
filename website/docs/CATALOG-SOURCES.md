@@ -20,6 +20,6 @@ Cele patru fișe folosesc 42 de specificații și 17 imagini din paginile OrionS
 - Confirmați drepturile de publicare pentru imaginile selectate, inclusiv variantele WebP. Imaginile de aplicație ilustrează utilizări posibile. Ele nu documentează instalări efectuate de MAGNUM. Fișierele păstrează marcajele de previzualizare până la aprobare.
 - LuckiBot are cel mult 10 kg pe tavă. Capacitatea de 40 kg cere patru tăvi. Verificați numărul de tăvi livrate. Masa, dimensiunile, autonomia și timpul de încărcare diferă între documentele disponibile și au fost omise.
 - Pentru CleaniBot M1 verificați stația furnizată și racordurile. Cele 3,5 ore de spălare și cele până la 8 ore de ștergere a prafului sunt valori pentru moduri diferite.
-- Pentru GreetingBot AD confirmați interfața, limbile și lățimea minimă de trecere. Imaginea de ansamblu ilustrează afișarea unei promoții.
+- Pentru GreetingBot AD confirmați interfața, limbile și lățimea minimă de trecere. Imaginea de ansamblu este o adaptare a celei de la producător. Promoția apare doar pe ecranul vertical, fără efectul de proiecție 3D.
 - Pentru CarryBot AD150 s-a folosit numai coloana AD150 din tabelul producătorului. Cele 150 kg se referă la sarcina totală. Scenele industriale prezintă familia CarryBot.
 - Configurația comercială, disponibilitatea și documentația aferentă fiecărei unități rămân de confirmat. Nu sunt incluse prețuri, fișiere video sau broșuri neaprobate.
