@@ -11,6 +11,7 @@ import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {gzipSync, gunzipSync} from 'node:zlib';
 import {command, readHeader, unpack} from '../ops/hosted/receiver.mjs';
+import {verifySite} from '../ops/hosted/verify-site.mjs';
 
 const script = fileURLToPath(new URL('../ops/hosted/receiver.mjs', import.meta.url));
 const sha = 'a'.repeat(40);
@@ -180,6 +181,47 @@ test('a change to the trusted JavaScript baseline blocks activation before insta
   assert.equal(result.status, 1);
   assert.match(result.stderr, /unreviewed JS or SVG/);
   assert.deepEqual(readdirSync(join(cwd, 'releases')), []);
+});
+
+test('ordinary text edits pass while page loss, product loss and changed redirects fail closed', t => {
+  const {cwd, write, archive} = fixture(t);
+  const base = join(cwd, 'guard/baseline/dist');
+  const site = unpackArchive(archive);
+  const page = 'dist/ro/index.html';
+  const manifest = JSON.parse(site.get('dist/.release.json'));
+  site.set(page, Buffer.from('Pagina principală actualizată<script>void 0</script>'));
+  verifySite(site, base);
+  const incomplete = new Map(site);
+  incomplete.set(page, Buffer.from('empty'));
+  assert.throws(() => verifySite(incomplete, base), /truncated/);
+  incomplete.delete(page);
+  assert.throws(() => verifySite(incomplete, base), /page metadata/);
+  const changed = structuredClone(manifest);
+  changed.redirects['/ro/contact/'] = '/ro/';
+  site.set('dist/.release.json', Buffer.from(JSON.stringify(changed)));
+  assert.throws(() => verifySite(site, base), /redirects/);
+  site.set('dist/.release.json', Buffer.from(JSON.stringify(manifest)));
+  manifest.local.products.push({slug: 'previous-model', name: 'Previous model'});
+  write('guard/baseline/dist/.release.json', JSON.stringify(manifest));
+  assert.throws(() => verifySite(site, base), /missing products/);
+});
+
+test('an archive cannot approve its own inline code or override the pinned SVG', t => {
+  const {cwd, write, archive} = fixture(t);
+  const base = join(cwd, 'guard/baseline/dist');
+  const site = unpackArchive(archive);
+  const changed = new Map(site);
+  const hash = "'sha256-" + createHash('sha256').update('void 1').digest('base64') + "'";
+  const manifest = JSON.parse(site.get('dist/.release.json'));
+  manifest.hashes['/ro/index.html'] = [hash];
+  changed.set('dist/ro/index.html', Buffer.from('Romanian homepage<script>void 1</script>'));
+  changed.set('dist/.release.json', Buffer.from(JSON.stringify(manifest)));
+  assert.throws(() => verifySite(changed, base), /inline script/);
+  write('guard/baseline/dist/favicon.svg', '<svg/>\n');
+  site.set('dist/favicon.svg', Buffer.from('<svg/>\r\n'));
+  assert.throws(() => verifySite(site, base), /unreviewed JS or SVG/);
+  site.set('dist/favicon.svg', Buffer.from('<svg/>\n'));
+  verifySite(site, base);
 });
 
 test('stale or superseded candidates and concurrent calls cannot activate', t => {

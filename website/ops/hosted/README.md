@@ -29,6 +29,8 @@ A [Deploy hosted preview](../../../.github/workflows/deploy.yml) a [GitHub-táro
 
 ### Első futtatás és hibakezelés
 
+A referenciafájlokat ugyanazzal a Linux-builddel készítsd, mint a GitHub Actions. A JavaScript és az SVG esetében a védelem minden bájtot összevet. Windowsról átvett referencia esetén már az eltérő sorvég is elutasítást okozhat. Egyeztesd a teljes csomag lenyomatát a GitHub által rögzített értékkel, nézd át az eltéréseket, és csak az igazolt referenciafájlt cseréld, a régi példány megőrzésével.
+
 A [futtatókód ellenőrzője](check-runtime.mjs) a Gitben előkészített szerver-, admin- és védelmi fájlokat, a kaput és a zárolt Nodemailer-csomagot ellenőrzi. Eltérésnél a build megáll. A `website` mappából a `node ops/hosted/check-runtime.mjs` kiírja a lenyomatot. A `runtime.sha256` értékét kizárólag az új összetevők külön telepítése és ellenőrzése után frissítsd. A szerveren telepített védelem a Gitben lévő lenyomattól függetlenül érvényesül.
 
 Az ellenőrzött módosításokat a gyökérben lévő workflow-val együtt olvaszd be a GitHub `deploy` ágába. Az [Actions futások](https://github.com/SimonTamass/magnum-robotics/actions/workflows/deploy.yml) között keresd a megfelelő commitot. A sikeres futás összegzésében a `deployed` értéke egyezzen a [healthz](https://magnum-robotics.peweb.ro/healthz) válaszának `revision` értékével.
