@@ -1,0 +1,34 @@
+---
+import { requestPath } from '@data/site';
+import Icon from './Icon.astro';
+import Pic from './Pic.astro';
+/** Záró sáv: ferde fekete lap a kábelhurkok fölött, két szóból álló kérdéssel és egy gombbal. */
+interface Props { title?: string; rest?: string; label?: string; href?: string; }
+const { title = 'Ce vrei', rest = 'să automatizezi?', label = 'Discută un proiect', href = requestPath('proiect') } = Astro.props;
+---
+<section class="callout on-negru">
+  <Pic name="cta-kabel" alt="" sizes="100vw" class="loops" />
+  <span class="edge" aria-hidden="true"></span>
+  <span class="slab" aria-hidden="true"></span>
+  <div class="wrap">
+    <div class="say">
+      <h2>{title} <em>{rest}</em></h2>
+      <a class="btn" href={href}>{label}<Icon name="right" size={18} /></a>
+    </div>
+  </div>
+</section>
+<style>
+  .callout { position: relative; isolation: isolate; overflow: hidden; }
+  .callout :global(.loops) { position: absolute; z-index: -3; right: 0; top: 0; width: 78%; max-width: none; height: 100%; object-fit: cover; object-position: 100% 50%; }
+  .slab, .edge { position: absolute; z-index: -1; inset: 0 auto 0 0; width: 56%; background: var(--negru); clip-path: polygon(0 0, 100% 0, calc(100% - 190px) 100%, 0 100%); }
+  .edge { z-index: -2; width: calc(56% + 22px); background: var(--galben); }
+  .say { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 34px; min-height: 460px; padding-block: 64px; width: 46%; }
+  h2 { font-size: clamp(2.125rem, 1.3rem + 2.9vw, 4rem); line-height: 1.06; }
+  @media (max-width: 1119px) { .say { min-height: 360px; width: 52%; } .slab { width: 62%; } .edge { width: calc(62% + 16px); } .slab, .edge { clip-path: polygon(0 0, 100% 0, calc(100% - 120px) 100%, 0 100%); } }
+  @media (max-width: 719px) {
+    .callout :global(.loops) { width: 100%; height: 56%; top: auto; bottom: 0; }
+    .slab, .edge { inset: 0 0 auto 0; width: 100%; height: 66%; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 64px), 0 100%); }
+    .edge { width: 100%; height: calc(66% + 12px); }
+    .say { width: 100%; min-height: 500px; justify-content: flex-start; padding-block: 52px 0; gap: 26px; }
+  }
+</style>

@@ -1,0 +1,56 @@
+name: Backup
+on:
+  workflow_call:
+    inputs:
+      revision:
+        type: string
+        required: true
+  workflow_dispatch:
+  schedule:
+    - cron: '17 2 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  archive:
+    if: github.ref == 'refs/heads/main' && github.event.repository.private
+    environment: backup
+    runs-on:
+      group: magnum-backup-eu
+      labels: linux
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - id: app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          owner: ${{ github.repository_owner }}
+          repositories: magnum-website-dev,magnum-website-prod
+          client-id: ${{ vars.BACKUP_APP_ID }}
+          private-key: ${{ secrets.BACKUP_APP_PRIVATE_KEY }}
+          permission-contents: read
+      - run: node ops/backup.mjs save
+        env:
+          BACKUP_TOKEN: ${{ steps.app.outputs.token }}
+          BACKUP_RETENTION_DAYS_JSON: ${{ vars.BACKUP_RETENTION_DAYS_JSON }}
+          BACKUP_INVENTORY_JSON: ${{ vars.BACKUP_INVENTORY_JSON }}
+          BACKUP_PROFILES_JSON: ${{ vars.BACKUP_PROFILES_JSON }}
+          BACKUP_REASON: ${{ inputs.revision && 'release' || (github.event_name == 'schedule' && 'daily' || 'manual') }}
+          EXPECTED_SHA: ${{ inputs.revision }}
+          AGE_RECIPIENT: ${{ vars.AGE_RECIPIENT }}
+          PGSERVICE: ${{ vars.PGSERVICE }}
+          S3_BUCKET: ${{ vars.S3_BUCKET }}
+          S3_REGION: ${{ vars.S3_REGION }}
+          S3_ENDPOINT: ${{ vars.S3_ENDPOINT }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          PREVIEW_DOMAIN: ${{ vars.PREVIEW_DOMAIN }}
+          REGISTRY_IMAGE: ${{ vars.REGISTRY_IMAGE }}
+          MAGNUM_GATEWAY: ${{ vars.MAGNUM_GATEWAY }}

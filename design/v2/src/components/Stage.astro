@@ -1,0 +1,20 @@
+---
+import Pic from './Pic.astro';
+/** Színpad egy kivágott robotnak: színes felület, talajárnyék, és hoverre a robot alól szétterjedő meleg. */
+interface Props { image: string; alt: string; sizes: string; eager?: boolean; tone?: string; class?: string; }
+const { image, alt, sizes, eager, tone = 't-gri', class: cls } = Astro.props;
+---
+<div class:list={['stage', tone, cls]}>
+  <Pic name={image} alt={alt} sizes={sizes} eager={eager} class="robot" />
+</div>
+<style>
+  .stage { position: relative; overflow: hidden; aspect-ratio: 1 / .86; --h: 90%; --heat-color: var(--galben); }
+  .stage::before { content: ""; position: absolute; inset: 0; background: var(--heat-color); clip-path: circle(0 at 50% 92%); transition: clip-path var(--glide); }
+  /* Talajárnyék: a kivágott képekben nincs, mindig innen jön. */
+  .stage::after { content: ""; position: absolute; left: 24%; right: 24%; bottom: calc(5% + var(--h) * .012); height: 7%; border-radius: 50%; background: rgb(0 0 0 / 42%); filter: blur(9px); }
+  .stage :global(.robot) { position: absolute; z-index: 1; left: 50%; bottom: 3%; height: var(--h); width: auto; max-width: none; aspect-ratio: 1; translate: -50% 0; transition: transform var(--glide); }
+  .t-galben { background: var(--galben); --heat-color: var(--carbune); }
+  .t-negru { background: var(--carbune); }
+  .t-gri { background: var(--gri); }
+  .t-grafit { background: var(--grafit); }
+</style>

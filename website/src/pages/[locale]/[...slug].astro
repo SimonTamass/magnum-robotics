@@ -1,0 +1,37 @@
+---
+import Home from '../../components/Home.astro';
+import Catalog from '../../components/Catalog.astro';
+import Product from '../ro/roboti/[slug].astro';
+import Applications from '../ro/aplicatii/index.astro';
+import Application from '../ro/aplicatii/[slug].astro';
+import Services from '../ro/servicii/index.astro';
+import Service from '../ro/servicii/[slug].astro';
+import About from '../ro/despre-noi/index.astro';
+import Contact from '../ro/contact/index.astro';
+import Legal from '../ro/[slug].astro';
+import { applicationPath, applications, categories, categoryPath, legal, productPath, products, services } from '../../data/site';
+import { translations, type Translation } from '../../i18n';
+
+export function getStaticPaths() {
+  return translations.routes;
+}
+
+interface Props { page: Translation }
+const { page } = Astro.props;
+const { source } = page;
+const category = categories.find(item => categoryPath(item.slug) === source);
+const product = products.find(item => productPath(item.slug) === source);
+const application = applications.find(item => applicationPath(item.slug) === source);
+const service = services.find(item => '/ro/servicii/' + item.slug + '/' === source);
+const legalPage = legal.find(item => '/ro/' + item.slug + '/' === source);
+---
+{source === '/ro/' ? <Home />
+  : source === '/ro/roboti/' || category ? <Catalog category={category} />
+  : product ? <Product product={product} />
+  : source === '/ro/aplicatii/' ? <Applications />
+  : application ? <Application application={application} />
+  : source === '/ro/servicii/' ? <Services />
+  : service ? <Service service={service} />
+  : source === '/ro/despre-noi/' ? <About />
+  : source === '/ro/contact/' ? <Contact />
+  : legalPage && <Legal page={legalPage} />}

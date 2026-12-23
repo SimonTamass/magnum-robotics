@@ -1,0 +1,199 @@
+---
+import '../../styles/filters.css';
+import '../../styles/form.css';
+import Site from '../../layouts/Site.astro';
+import Icon from '../../components/Icon.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import SpecTable from '../../components/SpecTable.astro';
+import Empty from '../../components/Empty.astro';
+import Cookie from '../../components/Cookie.astro';
+import MenuDemo from '../../components/MenuDemo.astro';
+import Fir from '../../components/Fir.astro';
+import Zid from '../../components/Zid.astro';
+import Val from '../../components/Val.astro';
+import { products, extraFields } from '@data/site';
+const colors = [
+  { name: 'Galben', hex: '#FDBE02', use: 'Márkaszín: elsődleges gomb, kábel, kiemelt szakasz. Rajta mindig fekete szöveg.' },
+  { name: 'Galben viu', hex: '#FFD447', use: 'Csak fény és izzás' },
+  { name: 'Galben 50', hex: '#FFF4D1', use: 'Táblázatsor hover' },
+  { name: 'Negru', hex: '#0B0B0B', use: 'Fejléc, nyitókép, lábléc', light: true },
+  { name: 'Cărbune', hex: '#161616', use: 'Kártya és panel', light: true },
+  { name: 'Grafit', hex: '#2A2A2A', use: 'Második sötét panel', light: true },
+  { name: 'Alb', hex: '#FFFFFF', use: 'Alapfelület, űrlap' },
+  { name: 'Gri', hex: '#F2F2F2', use: 'Váltott szakaszháttér' },
+  { name: 'Gri 2', hex: '#E2E2E2', use: 'Letiltott gomb, töltőváz' },
+  { name: 'Text', hex: '#141414', use: 'Címsor és szöveg', light: true },
+  { name: 'Text secundar', hex: '#54595E', use: 'Folyószöveg világos alapon', light: true },
+  { name: 'Succes', hex: '#1A6B50', use: 'Siker', light: true },
+  { name: 'Eroare', hex: '#B3261E', use: 'Hiba', light: true }
+];
+const long = products[0], short = products.at(-1)!;
+const icons = ['livrare', 'curatenie', 'asistenta', 'inspectie', 'componente', 'toate', 'quote', 'calendar', 'project', 'mail', 'search', 'sliders', 'check', 'alert', 'play', 'file', 'right', 'up', 'down', 'close'];
+---
+<Site title="Sistem de design" surface="on-gri">
+<div lang="hu">
+  <section class="board" data-board="Alapok">
+    <div class="wrap">
+      <h1>Design<em>rendszer</em></h1><Fir />
+      <p class="lead">Fekete, borostyánsárga és fehér, a Magnum márkacsaládból. A fűtőkábel itt a robotok útvonala: ez rajzolja a vonalakat, és ettől melegszik fel minden, amihez a látogató hozzáér.</p>
+      <h2>Színek</h2>
+      <ul class="colors">{colors.map(c => <li><span style={`background:${c.hex};color:${c.light ? '#fff' : '#141414'}`}>{c.hex}</span><b>{c.name}</b><p>{c.use}</p></li>)}</ul>
+      <h2>Márkaelemek</h2>
+      <div class="marks">
+        <figure><div class="m on-negru"><Zid n={34} /></div><figcaption>Lamellafal · nyitóképek, stúdióháttér</figcaption></figure>
+        <figure><div class="m on-negru"><Val to="alb" /></div><figcaption>Hullám · átmenet két szakasz között</figcaption></figure>
+        <figure><div class="m on-galben"><i class="cut"></i></div><figcaption>Ferde lap · szöveg fotó vagy szín fölött</figcaption></figure>
+        <figure><div class="m on-gri mid"><Fir /></div><figcaption>Kábelhurok · címek alatt, aktív menüpont</figcaption></figure>
+      </div>
+      <h2>Tipográfia</h2>
+      <div class="type">
+        <p class="t1" lang="ro">Curățenie și asistență</p><small>Címsor 1 · Poppins 600 · 68/72 px, mobilon 38/40</small>
+        <p class="t2" lang="ro">Ce sarcină vrei să automatizezi?</p><small>Címsor 2 · Poppins 600 · 48/53 px, mobilon 30/33</small>
+        <p class="t3" lang="ro">Platformă mobilă pentru transport intern</p><small>Címsor 3 · Poppins 600 · 22/28 px</small>
+        <p class="t4" lang="ro">Transportă comenzi sau consumabile pe tăvi detașabile și anunță sosirea la destinație.</p><small>Folyószöveg · Poppins 400 · 16/26 px</small>
+        <p class="t5">ă â î ș ț · Ă Â Î Ș Ț · á é í ó ö ő ú ü ű</p><small>Román és magyar ékezetek</small>
+      </div>
+      <h2>Ikonok</h2>
+      <div class="icons">{icons.map(name => <Icon name={name} size={30} />)}</div>
+    </div>
+  </section>
+
+  <section class="board" data-board="Vezerlok">
+    <div class="wrap">
+      <h2>Gombok</h2>
+      <div class="states">
+        <div><button class="btn">Solicită ofertă<Icon name="right" size={18} /></button><small>Alap</small></div>
+        <div><button class="btn x-hover">Solicită ofertă</button><small>Hover</small></div>
+        <div><button class="btn x-focus">Solicită ofertă</button><small>Fókusz</small></div>
+        <div><button class="btn x-down">Solicită ofertă</button><small>Lenyomva</small></div>
+        <div><button class="btn busy"><span class="spin show"></span>Se verifică…</button><small>Várakozik</small></div>
+        <div><button class="btn" disabled>Solicită ofertă</button><small>Letiltva</small></div>
+      </div>
+      <div class="states">
+        <div><button class="btn secondary">Solicită demonstrație</button><small>Másodlagos</small></div>
+        <div><button class="btn secondary x-hover2">Solicită demonstrație</button><small>Hover</small></div>
+        <div><button class="btn secondary x-focus">Solicită demonstrație</button><small>Fókusz</small></div>
+        <div><button class="more">Discută un proiect<Icon name="right" size={18} /></button><small>Harmadlagos</small></div>
+      </div>
+      <div class="states on-negru pad">
+        <div><button class="btn">Solicită ofertă</button><small>Fekete felületen</small></div>
+        <div><button class="btn secondary">Descoperă roboții</button><small>Másodlagos</small></div>
+        <div><button class="btn x-focus-y">Solicită ofertă</button><small>Fókusz</small></div>
+      </div>
+      <div class="states on-galben pad">
+        <div><button class="btn">Solicită ofertă<Icon name="right" size={18} /></button><small>Sárga felületen</small></div>
+        <div><button class="btn secondary">Descoperă roboții</button><small>Másodlagos</small></div>
+        <div><button class="btn x-focus">Solicită ofertă</button><small>Fókusz</small></div>
+      </div>
+      <h2>Kártya és táblázat</h2>
+      <div class="tiles demo">
+        <div lang="ro"><ProductCard product={long} /></div>
+        <div class="wide">
+          <h3>Hosszú adatlap</h3><div lang="ro"><SpecTable rows={[...long.specs, ...extraFields(long)]} /></div>
+          <h3>Rövid adatlap</h3><div lang="ro"><SpecTable rows={short.specs} /></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="board" data-board="Navigacio">
+    <div class="wrap">
+      <h2>Mobilmenü és hozzájárulás</h2>
+      <div class="pair" lang="ro"><MenuDemo /><Cookie inline /><Cookie inline details /></div>
+    </div>
+  </section>
+
+  <section class="board" data-board="Katalogus">
+    <div class="wrap" lang="ro">
+      <h2 lang="hu">Szűrő és találati lista</h2>
+      <div class="tiles">
+        <div class="field"><label for="s1">Caută</label><Icon name="search" /><input id="s1" type="search" placeholder="Nume sau funcție" /></div>
+        <div class="field"><label for="s2">Domeniu</label><select id="s2" class="on"><option>Hoteluri</option></select><Icon name="chevron" /></div>
+        <div class="field"><label for="s3">Tip</label><select id="s3" class="x-focus-f"><option>Toate tipurile</option></select><Icon name="chevron" /></div>
+      </div>
+      <div class="line"><h3>1 rezultat</h3><ul class="chips"><li><button type="button">Hoteluri</button></li><li><button type="button">„curatare”</button></li></ul><button class="more" type="button">Resetează filtrele</button></div>
+      <h3 class="cap" lang="hu">Betöltés</h3>
+      <div class="tiles" aria-busy="true">{[0, 1, 2].map(() => <div class="skeleton"><i></i><b></b><b></b><b></b><em></em></div>)}</div>
+      <h3 class="cap" lang="hu">Nincs találat</h3>
+      <Empty />
+    </div>
+  </section>
+
+  <section class="board" data-board="Urlap">
+    <div class="wrap" lang="ro">
+      <h2 lang="hu">Űrlapállapotok</h2>
+      <div class="inquiry-box on-alb">
+        <div class="request-types">
+          <label><input type="radio" name="demo" /><span><Icon name="quote" size={24} />Ofertă</span></label>
+          <label><input type="radio" name="demo" checked /><span><Icon name="calendar" size={24} />Demonstrație</span></label>
+          <label><input type="radio" name="demo" /><span><Icon name="project" size={24} />Proiect</span></label>
+          <label><input type="radio" name="demo" /><span><Icon name="mail" size={24} />Contact general</span></label>
+        </div>
+        <div class="picked"><span class="photo"><img src="/img/robot-livrare-320.webp" alt="" width="96" height="96" /></span><span><small>Livrare și transport</small><b>Robot de livrare cu tăvi modulare</b></span><button type="button" class="more">Renunță la produs</button></div>
+        <div class="inquiry-grid">
+          <div class="f"><label for="d1">Nume și prenume <i>*</i></label><input id="d1" type="text" /><small lang="hu" class="note">Üres</small></div>
+          <div class="f"><label for="d2">Companie</label><input id="d2" type="text" value="Companie Exemplu" class="x-focus-f" /><small lang="hu" class="note">Fókuszban, kitöltve</small></div>
+          <div class="f"><label for="d3">E-mail <i>*</i></label><input id="d3" type="text" value="nume@exemplu" aria-invalid="true" /><small class="error"><Icon name="alert" size={18} />Introdu o adresă de e-mail validă.</small></div>
+          <div class="f"><label for="d4">Locul demonstrației</label><input id="d4" type="text" value="Online" disabled /><small lang="hu" class="note">Küldés alatt letiltva</small></div>
+        </div>
+        <div class="inquiry-actions"><button class="btn busy" type="button"><span class="spin show"></span>Se verifică…</button><p class="small" lang="hu">Küldés közben a gomb nem nyomható meg újra.</p></div>
+        <div class="notice bad"><Icon name="alert" size={24} /><span><b>Eroare simulată.</b> Datele au rămas în formular. Încearcă din nou.</span></div>
+      </div>
+      <div class="notice good"><Icon name="check" size={28} /><div><h3>Formular completat corect</h3><p>Verificarea s-a încheiat. Datele de test au fost șterse. Nu s-a trimis niciun e-mail.</p><button class="btn secondary" type="button">Solicitare nouă</button></div></div>
+    </div>
+  </section>
+</div>
+</Site>
+<style>
+  .board { padding-block: var(--space); }
+  .board:first-of-type { padding-top: 92px; background: var(--gri); }
+  .board:nth-of-type(3) { background: var(--gri); }
+  .board:last-of-type { background: var(--negru); color: var(--alb); --focus: var(--galben); }
+  .board:last-of-type .inquiry-box { --focus: var(--ink); }
+  h2 { margin-bottom: 28px; }
+  .board .wrap > * + h2 { margin-top: 64px; }
+  .lead { margin-top: 20px; max-width: 58ch; }
+  small, figcaption { font-size: .875rem; color: var(--muted); }
+  .picked small { color: var(--galben); }
+  .colors { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 28px var(--gap); }
+  .colors span { display: flex; align-items: end; height: 124px; padding: 14px 16px; border-radius: 14px; font-size: .875rem; font-weight: 600; box-shadow: inset 0 0 0 1px rgb(20 20 20 / 14%); }
+  .colors b { display: block; margin-top: 10px; font-weight: 600; }
+  .colors p { font-size: .9063rem; line-height: 1.45; }
+  .marks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); }
+  .m { position: relative; height: 180px; border-radius: 14px; overflow: hidden; margin-bottom: 10px; } .m.mid { display: grid; place-items: center; background: var(--alb); } .m :global(.zid) { height: 82%; }
+  .cut { position: absolute; inset: 0 0 0 44%; background: var(--negru); clip-path: polygon(70px 0, 100% 0, 100% 100%, 0 100%); }
+  .type p { color: var(--ink); }
+  .type small { display: block; margin: 6px 0 28px; }
+  .t1, .t2, .t3 { font-weight: 600; }
+  .t1 { font-size: clamp(2.375rem, 1.55rem + 3.2vw, 4.25rem); line-height: 1.06; letter-spacing: -.04em; }
+  .t2 { font-size: clamp(1.875rem, 1.4rem + 1.75vw, 3rem); line-height: 1.1; letter-spacing: -.035em; }
+  .t3 { font-size: 1.375rem; line-height: 1.25; letter-spacing: -.02em; }
+  .t5 { font-size: 1.5rem; }
+  .icons { display: flex; flex-wrap: wrap; gap: 28px; }
+  .states { display: flex; flex-wrap: wrap; gap: 24px 28px; margin-bottom: 28px; align-items: end; }
+  .states > div { display: grid; gap: 10px; justify-items: start; }
+  .states.pad { padding: 30px; border-radius: var(--radius); } .states.pad small { color: var(--soft); }
+  .x-hover { background: var(--ink); border-color: var(--ink); color: var(--galben); }
+  .x-down { background: var(--ink); border-color: var(--ink); color: var(--galben); transform: scale(.97); }
+  .btn.secondary.x-hover2 { background: var(--galben); border-color: var(--galben); }
+  .x-focus { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .x-focus-y { outline: 3px solid var(--galben); outline-offset: 3px; }
+  .field .x-focus-f, .f .x-focus-f { outline: 3px solid var(--ink); border-color: var(--ink); }
+  .spin.show { display: block; }
+  .demo .wide { grid-column: span 2; }
+  .demo h3 { margin-bottom: 12px; } .demo .wide > div + h3 { margin-top: 32px; }
+  .demo .wide > div { border-radius: var(--radius); box-shadow: 0 0 0 1px var(--line); }
+  .pair { display: grid; grid-template-columns: 390px 1fr 1fr; gap: 32px; align-items: start; }
+  .line { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 24px; } .line .more { margin-left: auto; }
+  .cap { margin: 48px 0 16px; }
+  .skeleton { border: 1px solid var(--line); border-radius: var(--radius); background: var(--alb); padding-bottom: 24px; overflow: hidden; }
+  .skeleton > * { display: block; background: var(--gri-2); border-radius: 7px; animation: wait 1.4s ease-in-out infinite alternate; }
+  .skeleton i { aspect-ratio: 1 / .86; border-radius: 0; margin-bottom: 22px; }
+  .skeleton b { height: 14px; margin: 12px 24px 0; } .skeleton b:nth-of-type(1) { width: 40%; } .skeleton b:nth-of-type(2) { height: 24px; width: 74%; }
+  .skeleton em { height: 50px; margin: 24px 24px 0; border-radius: 25px; }
+  .note { display: block; margin-top: 8px; }
+  .board:last-of-type .notice.good { margin-top: 24px; }
+  @media (max-width: 1119px) { .pair { grid-template-columns: minmax(0, 390px) minmax(0, 1fr); } .demo .wide { grid-column: 1 / -1; } .marks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 860px) { .pair { grid-template-columns: minmax(0, 1fr); } }
+  @keyframes wait { to { opacity: .5; } }
+</style>

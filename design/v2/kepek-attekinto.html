@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>MAGNUM ROBOTICS · Képválogatás</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box} :root{--accent:#fdbe02;--cut:#ededed;--ink:#121212;color:var(--ink);font:16px/1.5 "Segoe UI",Arial,sans-serif}
+body,h1,h2,figure,p{margin:0} header{background:#0b0b0b;color:white;padding:28px 0 40px;border-bottom:5px solid var(--accent)}
+.wrap{width:min(1360px,92%);margin:auto} .title,nav,.top,.bar,.keys,.tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.title{font-size:.875rem;letter-spacing:.09em;font-weight:650}.title span{font-weight:400;color:#ccc}.title b{color:var(--accent)}
+h1{font-size:clamp(2rem,4.6vw,4.2rem);line-height:1.04;letter-spacing:-.05em;margin:40px 0 14px;font-weight:640}
+header p{max-width:71ch;color:#d0d0d0}nav{justify-content:flex-start;padding:18px 0 22px;gap:8px}
+nav a,.tools button,.keys button,.keys a{border:1px solid #b5b5b5;padding:10px 15px;min-height:44px;background:white;border-radius:4px;color:#151515;text-decoration:none;font:inherit;cursor:pointer}
+a:hover,button:hover{border-color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid #d88b00;outline-offset:3px}
+section{padding:24px 0 48px;scroll-margin-top:12px;border-top:1px solid #ccc}
+h2{font-size:clamp(1.45rem,2.4vw,2.1rem);letter-spacing:-.035em;font-weight:620}.top{margin-bottom:20px}
+.tools{justify-content:flex-start;gap:6px}.tools button{padding-inline:13px;font-size:.92rem}.tools [aria-pressed=true]{background:var(--ink);color:white}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 18px}
+.wide{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:601px){.wide figure:nth-child(4){grid-column:2;grid-row:2/span 2}.wide .view img{max-height:none;min-height:0}.wide figure:nth-child(4) img{position:absolute;width:100%;height:100%;object-fit:contain}}
+.pairs{grid-template-columns:minmax(0,9fr) minmax(0,4fr)}
+figure{display:flex;flex-direction:column;min-width:0}
+.view{position:relative;display:grid;place-items:center;flex:1;background:#0b0b0b;border:0;margin:0;padding:0;cursor:zoom-in;overflow:hidden}
+img{display:block;width:100%;height:auto}.view img{max-height:68vh;object-fit:contain}
+.pairs .view img{max-height:none}.cut{background:var(--cut);box-shadow:inset 0 0 0 1px #9993}
+.number{position:absolute;top:10px;left:10px;font:550 12px Consolas,monospace;padding:4px 8px;color:white;background:#141414c9}
+figcaption{padding:10px 0 0}strong{font-weight:620}small{display:block;color:#575757;font:13px/1.6 Consolas,monospace;overflow-wrap:anywhere}
+dialog{background:#111;color:white;border:0;padding:0;width:min(95vw,1560px);max-width:98vw;max-height:96dvh}
+dialog::backdrop{background:#070707ea}.big{display:grid;place-items:center}dialog img{max-height:73dvh;object-fit:contain}
+.bar{padding:12px 16px}.keys{gap:6px}.keys button,.keys a{border:0;background:#333;color:#fff}.keys a{background:var(--accent);color:#111;font-weight:600}
+.bar small{color:#ccc}footer{padding:26px 0 56px;color:#555;border-top:1px solid #ccc}
+@media(max-width:850px){.grid:not(.wide,.pairs){grid-template-columns:1fr 1fr}.tools span{width:100%} .wide{grid-template-columns:1fr 1fr} }
+@media(max-width:600px){.grid,.grid:not(.wide,.pairs){grid-template-columns:1fr;gap:20px}.pairs .view img{max-height:70vh}.pairs .view{background:#f1f1f1}.bar{padding:10px}.keys{gap:4px}.keys button,.keys a{padding:8px;font-size:.87rem}dialog img{max-height:62dvh}.title{font-size:.74rem}nav{font-size:.88rem}nav a{padding-inline:10px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="title"><div>MAGNUM <b>ROBOTICS</b></div><span>V2 &nbsp; / &nbsp; 23 PNG</span></div>
+<h1>Képválogatás</h1>
+<p>A képek a robotcsalád koncepcióját mutatják. Kattints egy képre a nagyításhoz. A termékkivágásokat négyféle háttéren is megnézheted.</p></div></header>
+<main class="wrap"><nav aria-label="Képcsoportok"><a href="#brand">Nyitóképek</a><a href="#products">Robotok</a><a href="#places">Helyszínek</a><a href="#details">Részletek</a></nav>
+<section id="brand"><div class="top"><h2>Robotcsalád és nyitóképek</h2></div><div class="grid wide" id="g0"></div></section>
+<section id="products"><div class="top"><h2>Átlátszó termékképek</h2>
+<div class="tools" role="group" aria-label="Háttérszín"><span>Háttér</span>
+<button data-bg="#ededed" aria-pressed="true">Szürke</button><button data-bg="#fdbe02" aria-pressed="false">Sárga</button><button data-bg="#0b0b0b" aria-pressed="false">Fekete</button><button data-bg="#fff" aria-pressed="false">Fehér</button></div></div><div class="grid" id="g1"></div></section>
+<section id="places"><div class="top"><h2>Helyszínek és kártyák</h2></div><div class="grid pairs" id="g2"></div></section>
+<section id="details"><div class="top"><h2>Termékrészletek</h2></div><div class="grid" id="g3"></div></section>
+<footer>Az első kép közös referencia. A többi 22 kép a weboldalhoz készült. A generált képek a jóváhagyott termékfotók beérkezéséig a „Randare de concept” megjelöléssel használhatók.</footer>
+</main>
+<dialog aria-labelledby="shown"><div class="big"><img alt="" id="photo"></div><div class="bar"><div><strong id="shown"></strong><small id="file"></small></div><div class="keys"><button id="prev" aria-label="Előző kép">←</button><button id="next" aria-label="Következő kép">→</button><a id="open" target="_blank" rel="noopener">Eredeti PNG ↗</a><button id="close">Bezárás</button></div></div></dialog>
+<script>
+const entries=[["00-robotok.png","A robotcsalád",0],["hero-desktop.png","Asztali nyitókép",0],["hero-mobil.png","Mobil nyitókép",0],["cta-kabel.png","Ajánlatkérő sáv",0],["robot-livrare.png","Felszolgálórobot",1],["robot-transport.png","Szállítóplatform",1],["robot-curatenie.png","Takarítórobot",1],["robot-asistenta.png","Tájékoztató robot",1],["robot-inspectie.png","Ellenőrző robot",1],["robot-componente.png","Távolságérzékelő",1],["scena-hoteluri.png","Szálloda",2],["card-hoteluri.png","Szállodai kártya",2],["scena-clinici.png","Klinika",2],["card-clinici.png","Klinikai kártya",2],["scena-logistica.png","Raktár",2],["card-logistica.png","Logisztikai kártya",2],["detaliu-livrare.png","Felszolgálórobot",3],["detaliu-transport.png","Szállítóplatform",3],["detaliu-curatenie.png","Takarítórobot",3],["detaliu-asistenta.png","Tájékoztató robot",3],["detaliu-inspectie.png","Ellenőrző robot",3],["detaliu-componente.png","Távolságérzékelő",3],["video.png","Videóborító",0]];
+const get=s=>document.querySelector(s), dialog=get('dialog'), url=name=>'kepek-chatgpt/'+name;
+const order=[0,1,3,2,22,...entries.map((_,i)=>i).slice(4,22)];
+let pos=0;
+function show(n){
+  pos=(n+order.length)%order.length;
+  const [name,title,group]=entries[order[pos]];
+  const photo=get('#photo');
+  photo.src=url(name);photo.alt=title;
+  get('.big').classList.toggle('cut',group===1);
+  get('#shown').textContent=title;
+  get('#file').textContent=name;
+  get('#open').href=url(name);
+  if(!dialog.open)dialog.showModal();
+}
+order.forEach((i,k)=>{
+  const [name,title,group]=entries[i];
+  const figure=document.createElement('figure');
+  const btn=document.createElement('button');
+  btn.className='view'+(group===1?' cut':'');
+  const img=new Image();
+  img.alt=title;
+  const counter=document.createElement('span');counter.className='number';counter.textContent=String(i).padStart(2,'0');
+  btn.append(img,counter);
+  const caption=document.createElement('figcaption');
+  const heading=document.createElement('strong'); heading.textContent=title;
+  const file=document.createElement('small');file.textContent=name;
+  img.onload=()=>file.textContent=name+' · '+img.naturalWidth+' × '+img.naturalHeight;
+  img.src=url(name);
+  caption.append(heading,file);figure.append(btn,caption);get('#g'+group).append(figure);
+  btn.onclick=()=>show(k);
+});
+for(const button of document.querySelectorAll('[data-bg]'))button.onclick=()=>{
+  document.documentElement.style.setProperty('--cut',button.dataset.bg);
+  for(const item of document.querySelectorAll('[data-bg]'))item.setAttribute('aria-pressed',String(item===button));
+};
+get('#close').onclick=()=>dialog.close(); get('#prev').onclick=()=>show(pos-1); get('#next').onclick=()=>show(pos+1);
+dialog.addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(pos+1);if(e.key==='ArrowLeft')show(pos-1)});
+dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+</script></body></html>

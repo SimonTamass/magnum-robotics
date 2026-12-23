@@ -1,0 +1,13 @@
+---
+/** Magnum-hullám két szakasz között: sárga szalag, alatta a következő szakasz színe. */
+interface Props { to: 'alb' | 'gri' | 'negru' | 'galben'; band?: 'galben' | 'negru' | 'alb'; flip?: boolean; }
+const { to, band = 'galben', flip } = Astro.props;
+---
+<svg class:list={['val', { flip }]} viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 62C230 2 470-6 760 40s500 66 680-8v88H0z" fill={`var(--${band})`} />
+  <path d="M0 96C250 30 500 22 780 68s480 58 660 2v50H0z" fill={`var(--${to})`} />
+</svg>
+<style>
+  .val { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: clamp(44px, 7.4vw, 112px); pointer-events: none; }
+  .flip { transform: scaleX(-1); }
+</style>

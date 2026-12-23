@@ -1,0 +1,7 @@
+---
+import { steps } from '../data/site';
+---
+<section class="wrap block">
+  <div class="section-head"><h2>Cum lucrăm</h2><a class="more" href="/ro/servicii/">Soluții & servicii →</a></div>
+  <ol class="tiles steps">{steps.map(item => <li><h3>{item.name}</h3><p>{item.text}</p></li>)}</ol>
+</section>

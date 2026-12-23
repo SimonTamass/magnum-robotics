@@ -1,0 +1,25 @@
+---
+import { requestPath } from '@data/site';
+import Icon from './Icon.astro';
+import Fata from './Fata.astro';
+/** Záró sáv: az oldal színében egy óriási arc néz vissza, és követi a mutatót. */
+interface Props { title?: string; label?: string; href?: string; world?: string; }
+const { title = 'Ce vrei să automatizezi?', label = 'Discută un proiect', href = requestPath('proiect'), world = 'cerneala' } = Astro.props;
+---
+<section class:list={['callout', 'on', 'w-' + world]}>
+  <div class="wrap">
+    <div class="say"><h2>{title}</h2><a class="btn" href={href}>{label}<Icon name="right" size={20} /></a></div>
+    <Fata track class="urias" />
+  </div>
+</section>
+<style>
+  .callout { overflow: hidden; }
+  .wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; min-height: 560px; padding-block: 72px; }
+  .say { display: flex; flex-direction: column; align-items: flex-start; gap: 40px; }
+  h2 { font-size: clamp(2.375rem, 1.2rem + 4.6vw, 5.25rem); line-height: .98; letter-spacing: -.042em; max-width: 8.6em; }
+  .callout :global(.urias) { --e: clamp(70px, 8.4vw, 122px); justify-self: end; gap: calc(var(--e) * .8); margin-right: calc(var(--e) * .5); }
+  .callout :global(.urias) { color: var(--accent); }
+  .callout:has(.btn:is(:hover, :focus-visible)) :global(.urias i) { width: calc(var(--e) * 1.9); height: calc(var(--e) * 1.15); border-width: calc(var(--e) * .62) calc(var(--e) * .62) 0; border-radius: 999px 999px 0 0; background: none; animation: none; }
+  @media (max-width: 1119px) { .wrap { min-height: 420px; } }
+  @media (max-width: 719px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 52px; padding-block: 60px 64px; } .say { gap: 28px; } .callout :global(.urias) { --e: 56px; justify-self: start; margin: 0 0 0 6px; order: -1; } }
+</style>

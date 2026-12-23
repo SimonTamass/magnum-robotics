@@ -1,0 +1,117 @@
+---
+import Site from '../layouts/Site.astro';
+import ProductCard from './ProductCard.astro';
+import ApplicationCards from './ApplicationCards.astro';
+import Stage from './Stage.astro';
+import Steps from './Steps.astro';
+import Callout from './Callout.astro';
+import Icon from './Icon.astro';
+import media from '../data/media.json';
+import { categoryImage, CONCEPT } from '../data/media';
+import { categories, products, categoryPath, requestPath } from '@data/site';
+const featured = products.filter(product => product.featured);
+const set = (name: 'hero' | 'hero-mobil') => media[name].widths.map(w => `/img/${name}-${w}.webp ${w}w`).join(', ');
+---
+<Site title="Acasă">
+  <section class="hero on-azurit">
+    <picture>
+      <source media="(min-width: 720px)" srcset={set('hero')} sizes="(max-width: 1119px) 130vw, 100vw" width={media.hero.w} height={media.hero.h} />
+      <img src="/img/hero-mobil-780.webp" srcset={set('hero-mobil')} sizes="100vw" width={media['hero-mobil'].w} height={media['hero-mobil'].h} fetchpriority="high"
+        alt="Trei roboți, pentru livrare, ghidare și curățenie, pe planul unei clădiri desenat cu alb pe o podea albastră. Randare de concept." />
+    </picture>
+    <div class="wrap grid intro">
+      <div class="half">
+        <h1>Roboți pentru livrare, curățenie și asistență</h1>
+        <p class="lead">De la transportul comenzilor într-un hotel până la inspecția unui depozit, alege un robot pentru sarcinile repetitive din echipa ta.</p>
+        <div class="actions">
+          <a class="btn" href={requestPath('oferta')}>Solicită ofertă<Icon name="up" size={18} /></a>
+          <a class="btn secondary" href="/ro/roboti/">Descoperă roboții<Icon name="right" size={18} /></a>
+        </div>
+      </div>
+    </div>
+    <span class="concept">{CONCEPT}</span>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="section-head first"><h2>Ce sarcină vrei să automatizezi?</h2><a class="more" href="/ro/roboti/">Vezi catalogul<Icon name="right" size={18} /></a></div>
+      <div class="directions">
+        {categories.map(category => <a href={categoryPath(category.slug)}>
+          <h3>{category.name}</h3>
+          <Icon name="right" size={24} class="go" />
+          <Stage image={categoryImage(category.slug).image} alt="" sizes="(max-width: 719px) 60vw, 320px" />
+        </a>)}
+        {/* Két és három hasábnál ez tölti ki a hatodik helyet, a felső hivatkozás helyett. */}
+        <a class="all" href="/ro/roboti/"><h3>Vezi catalogul</h3><Icon name="right" size={24} class="go" /><Icon name="toate" size={56} class="sign" /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="block on-tencuiala">
+    <div class="wrap">
+      <div class="section-head"><h2>Aplicații pe domenii</h2><a class="more" href="/ro/aplicatii/">Toate aplicațiile<Icon name="right" size={18} /></a></div>
+      <div class="tiles pairs"><ApplicationCards /></div>
+    </div>
+  </section>
+
+  {featured.length > 0 && <section class="block">
+    <div class="wrap">
+      <div class="section-head"><h2>Roboți în prim-plan</h2><a class="more" href="/ro/roboti/">Toți roboții<Icon name="right" size={18} /></a></div>
+      <div class="tiles pairs">{featured.map(product => <ProductCard product={product} />)}</div>
+    </div>
+  </section>}
+  <Steps />
+  <Callout />
+</Site>
+<style>
+  .hero { position: relative; overflow: hidden; }
+  .hero picture, .hero img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero img { object-fit: cover; object-position: 100% 50%; }
+  .intro { position: relative; align-items: center; min-height: clamp(600px, 52.6vw, 880px); padding-block: 48px; }
+  .hero h1 { max-width: 12.5em; }
+  .hero .lead { margin-top: 24px; max-width: 34em; }
+  .hero .actions { margin-top: 36px; }
+  .hero .concept { right: 20px; bottom: 20px; background: var(--azurit-900); color: var(--azurit-100); }
+
+  /* Öt irány: közös padlóvonal fut végig a panelek alatt */
+  .directions { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--gap); }
+  .directions a { position: relative; display: block; border-radius: var(--radius); background: var(--tencuiala-2); overflow: hidden; transition: background-color var(--fast), color var(--fast); }
+  .directions h3 { position: relative; z-index: 1; padding: 22px 48px 0 20px; min-height: 82px; font-size: 1.25rem; }
+  .directions :global(.go) { position: absolute; top: 22px; right: 18px; color: var(--azurit-600); transition: transform var(--fast), color var(--fast); }
+  .directions :global(.stage) { aspect-ratio: 4 / 5; background: transparent; --floor: 15%; --h: .94; overflow: visible; }
+  .directions .all { display: none; background: var(--azurit-600); color: var(--var); }
+  .directions .all:is(:hover, :focus-visible) { background: var(--azurit-700); }
+  .directions .all :global(.go) { color: var(--var); }
+  .all :global(.sign) { position: absolute; left: 20px; bottom: 22px; color: var(--azurit-200); stroke-width: 1.2; }
+  .directions a:hover, .directions a:focus-visible { background: var(--azurit-600); color: var(--var); }
+  .directions a:is(:hover, :focus-visible) :global(.go) { color: var(--var); transform: translateX(4px); }
+  .directions a:is(:hover, :focus-visible) :global(.stage::before) { background: var(--azurit-200); }
+  .directions a:hover :global(.robot) { transform: translateX(7%); }
+
+  @media (max-width: 1119px) {
+    .intro { min-height: 52.6vw; padding-block: 32px; }
+    .hero h1 { font-size: 2.375rem; }
+    .hero .lead { font-size: 1.0625rem; margin-top: 18px; }
+    .hero .actions { margin-top: 26px; }
+    .directions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .directions .all { display: block; }
+    .first .more { display: none; }
+    .directions :global(.stage) { aspect-ratio: 1; }
+  }
+  @media (max-width: 860px) and (min-width: 720px) { .hero h1 { font-size: 2.125rem; } .hero .lead { font-size: 1rem; margin-top: 14px; } .hero .actions { margin-top: 20px; } .hero .btn { min-height: 48px; padding-inline: 14px; } }
+  @media (max-width: 719px) {
+    .hero { display: flex; flex-direction: column-reverse; }
+    .hero picture, .hero img { position: static; height: auto; }
+    /* A padló a szöveg mögötti kékből fut ki, látható vágás nélkül. */
+    .hero img { mask-image: linear-gradient(transparent, #000 24%); }
+    .intro { min-height: 0; padding-block: 36px 4px; }
+    .hero h1 { font-size: clamp(2.125rem, 10.2vw, 2.625rem); }
+    .hero .actions { margin-top: 24px; gap: 10px; }
+    .hero .btn { flex: 1 1 auto; padding-inline: 14px; }
+    .hero .concept { right: 14px; bottom: 14px; }
+    .directions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .directions h3 { font-size: 1.0625rem; padding: 14px 34px 0 14px; min-height: 58px; }
+    .all :global(.sign) { left: 14px; bottom: 16px; }
+    .directions :global(.go) { top: 13px; right: 12px; width: 20px; height: 20px; }
+  }
+</style>

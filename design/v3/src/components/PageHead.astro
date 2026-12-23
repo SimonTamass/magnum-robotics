@@ -1,0 +1,19 @@
+---
+import Fata from './Fata.astro';
+/** Aloldalak nyitója: egyszínű fal, jobb oldalt a nagy szempár. */
+interface Props { title: string; lead?: string; world?: string; face?: boolean; }
+const { title, lead, world = 'rosu', face = true } = Astro.props;
+---
+<div class:list={['head', 'on', 'w-' + world]}>
+  <div class="wrap in"><h1>{title}</h1>{lead && <p class="lead">{lead}</p>}<slot /></div>
+  {face && <Fata track class="mare" />}
+</div>
+<style>
+  .head { position: relative; isolation: isolate; overflow: hidden; }
+  .in { display: flex; flex-direction: column; justify-content: center; min-height: 440px; padding-block: 96px 72px; }
+  h1 { max-width: 12em; }
+  .lead { margin-top: 24px; max-width: 32em; width: 54%; }
+  .head :global(.mare) { --e: clamp(64px, 7vw, 104px); position: absolute; z-index: -1; right: max(48px, (100vw - var(--width)) / 2); top: 50%; margin-top: calc(var(--e) * -1.4); gap: calc(var(--e) * .8); }
+  @media (max-width: 1119px) { .in { min-height: 360px; } .lead { width: 60%; } }
+  @media (max-width: 719px) { .in { min-height: 0; padding-block: 60px 160px; } .lead { width: 100%; margin-top: 16px; } .head :global(.mare) { --e: 38px; top: auto; bottom: 28px; right: auto; left: var(--edge); margin: 0; } }
+</style>

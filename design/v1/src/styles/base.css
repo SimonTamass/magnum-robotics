@@ -1,0 +1,92 @@
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-padding-top: 104px; }
+body, h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+body { font: 400 1.0625rem/1.6 var(--text); color: var(--ink); background: var(--var); -webkit-font-smoothing: antialiased; }
+img, svg { display: block; }
+img { max-width: 100%; height: auto; }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button, select, summary { cursor: pointer; }
+button { border: 0; background: none; padding: 0; }
+main:focus { outline: none; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
+
+h1, h2, h3 { font-family: var(--display); font-weight: 620; line-height: 1.08; text-wrap: balance; overflow-wrap: break-word; }
+h1 { font-size: clamp(2.375rem, 1.45rem + 3.05vw, 3.875rem); letter-spacing: -.028em; line-height: 1.04; }
+h2 { font-size: clamp(1.75rem, 1.35rem + 1.35vw, 2.5rem); letter-spacing: -.022em; }
+h3 { font-size: 1.25rem; line-height: 1.25; letter-spacing: -.01em; }
+p { color: var(--muted); text-wrap: pretty; }
+.lead { font-size: clamp(1.125rem, 1.05rem + .25vw, 1.25rem); line-height: 1.55; max-width: 54ch; }
+.small { font-size: .875rem; line-height: 1.5; }
+
+.wrap { width: min(var(--width), 100% - var(--edge) * 2); margin-inline: auto; }
+.grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: var(--gap); }
+.grid > * { min-width: 0; }
+.half { grid-column: span 6; }
+.five { grid-column: span 5; }
+.seven { grid-column: span 7; }
+.four { grid-column: span 4; }
+.eight { grid-column: span 8; }
+.block { padding-block: var(--space); }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+.stack { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+/* Felületek */
+.on-tencuiala { background: var(--tencuiala); }
+.on-azurit { background: var(--azurit-600); color: var(--var); --focus: #fff; }
+.on-azurit p { color: var(--azurit-100); }
+
+/* Gombok: elsődleges, másodlagos, szöveges */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 12px 24px; border: 1.5px solid var(--azurit-600); border-radius: var(--radius); background: var(--azurit-600); color: var(--var); font-size: 1rem; font-weight: 600; line-height: 1.25; text-align: center; transition: background-color var(--fast), border-color var(--fast), color var(--fast); }
+.btn:hover { background: var(--azurit-700); border-color: var(--azurit-700); }
+.btn:active { background: var(--azurit-900); border-color: var(--azurit-900); }
+.btn.secondary { background: transparent; color: var(--azurit-600); }
+.btn.secondary:hover { background: var(--azurit-50); border-color: var(--azurit-700); color: var(--azurit-700); }
+.btn.secondary:active { background: var(--azurit-100); }
+.on-azurit .btn { background: var(--var); border-color: var(--var); color: var(--azurit-600); }
+.on-azurit .btn:hover { background: var(--azurit-100); border-color: var(--azurit-100); color: var(--azurit-900); }
+.on-azurit .btn.secondary { background: transparent; border-color: var(--azurit-200); color: var(--var); }
+.on-azurit .btn.secondary:hover { background: var(--azurit-700); border-color: var(--var); }
+.btn:disabled, .btn[aria-disabled="true"] { background: var(--tencuiala-2); border-color: var(--tencuiala-2); color: var(--muted); cursor: not-allowed; }
+.btn.busy { background: var(--azurit-900); border-color: var(--azurit-900); color: var(--var); cursor: progress; }
+.btn .icon, .more .icon { transition: transform var(--fast); }
+.btn:hover .icon, .more:hover .icon { transform: translateX(3px); }
+.btn:hover .icon.up, .more:hover .icon.up { transform: translate(2px, -2px); }
+.btn:hover .icon.down { transform: translateY(3px); }
+.more { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--azurit-600); font-weight: 600; font-size: 1rem; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 6px; text-decoration-color: var(--azurit-200); transition: text-decoration-color var(--fast); }
+.more:hover { text-decoration-color: currentColor; }
+
+.section-head { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 8px 32px; margin-bottom: 36px; }
+.nb { white-space: nowrap; }
+
+/* Lista: minden sor saját pipával, vonallal elválasztva */
+.checks { list-style: none; padding: 0; width: 100%; }
+.checks li { display: grid; grid-template-columns: 24px 1fr; gap: 14px; padding-block: 16px; border-top: 1px solid var(--line); }
+.checks li:last-child { border-bottom: 1px solid var(--line); }
+.checks .icon { color: var(--azurit-600); margin-top: 2px; }
+
+/* A képaláírás mindenhol kimondja, hogy ez nem termékfotó */
+.concept { position: absolute; right: 12px; bottom: 12px; padding: 4px 8px; border-radius: 3px; background: var(--var); color: var(--muted); font-size: .75rem; line-height: 1.3; }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 1119px) {
+  .half, .seven, .five { grid-column: span 4; }
+  .four { grid-column: span 3; }
+  .eight { grid-column: span 5; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 719px) {
+  body { font-size: 1rem; }
+  .grid > :is(.half, .seven, .five, .four, .eight) { grid-column: 1 / -1; }
+  .tiles { grid-template-columns: minmax(0, 1fr); }
+  .section-head { margin-bottom: 24px; }
+  .stack { gap: 16px; }
+  .checks li { padding-block: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
+}
+@media print { header, .tools, .cookie { position: static !important; } .btn { border-color: currentColor; } }

@@ -1,0 +1,49 @@
+---
+import { steps } from '@data/site';
+import SectionHead from './SectionHead.astro';
+---
+<section class="block process">
+  <div class="wrap">
+    <SectionHead title="Cum" rest="lucrăm" href="/ro/servicii/" label="Soluții & servicii" />
+    <ol class="steps">{steps.map((item, i) => <li style={`--n:${i}`}>
+      <span class="cable" aria-hidden="true"><svg width="172" height="172" viewBox="0 0 172 172" fill="none"><path d="M0 165h4a18 18 0 0 0 18-18V71a64 64 0 0 1 128 0v76a18 18 0 0 0 18 18h4" stroke="currentColor" stroke-width="9" pathLength="100" /></svg><i></i></span>
+      <b aria-hidden="true">{i + 1}</b>
+      <h3>{item.name}</h3><p>{item.text}</p>
+    </li>)}</ol>
+  </div>
+</section>
+<style>
+  /* Egyetlen kábel fut végig: minden lépésnél boltívet rajzol a szám köré. Görgetésre húzódik ki. */
+  .process { overflow-x: clip; }
+  .steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+  li { position: relative; }
+  .cable { display: block; position: relative; height: 172px; margin-left: -22px; color: var(--galben); }
+  .cable svg { position: relative; }
+  .cable i { position: absolute; left: 171px; right: calc(var(--gap) * -1 - 23px + 22px); bottom: 2.5px; height: 9px; background: currentColor; transform-origin: left; }
+  li:first-child .cable::before { content: ""; position: absolute; right: calc(100% - 1px); bottom: 2.5px; width: 50vw; height: 9px; background: currentColor; }
+  li:last-child .cable i { right: -50vw; }
+  b { position: absolute; left: 0; top: 40px; width: 128px; text-align: center; font-size: 5rem; font-weight: 600; line-height: 1.2; letter-spacing: -.04em; }
+  h3 { margin-top: 32px; font-size: 1.5rem; }
+  p { margin-top: 10px; padding-right: 8%; }
+  @media (max-width: 1119px) and (min-width: 720px) { h3 { font-size: 1.25rem; } p { padding-right: 0; font-size: .9688rem; } }
+  @media (max-width: 719px) {
+    .steps { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    li { padding: 0 0 38px 88px; min-height: 124px; }
+    li:last-child { padding-bottom: 8px; }
+    .cable { position: absolute; left: 0; top: 0; margin: 0; width: 64px; height: 100%; }
+    .cable svg, li:first-child .cable::before { display: none; }
+    .cable i, li:last-child .cable i { left: 27.5px; right: auto; top: 0; bottom: 0; width: 9px; height: auto; transform-origin: top; }
+    li:last-child .cable i { display: none; }
+    b { top: 0; left: 0; width: 64px; height: 64px; border: 9px solid var(--galben); border-radius: 50%; background: var(--alb); font-size: 1.625rem; line-height: 46px; letter-spacing: 0; }
+    h3 { margin-top: 6px; font-size: 1.3125rem; } p { padding-right: 0; margin-top: 6px; }
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) and (min-width: 720px) {
+      .steps { view-timeline: --steps; }
+      .cable path { stroke-dasharray: 100; animation: cable-draw linear both; animation-timeline: --steps; animation-range: cover calc(12% + var(--n) * 12%) cover calc(20% + var(--n) * 12%); }
+      .cable i { animation: cable-run linear both; animation-timeline: --steps; animation-range: cover calc(20% + var(--n) * 12%) cover calc(24% + var(--n) * 12%); }
+    }
+  }
+  @keyframes cable-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+  @keyframes cable-run { from { transform: scaleX(0); } }
+</style>

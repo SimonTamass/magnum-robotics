@@ -1,0 +1,185 @@
+---
+import Site from '../layouts/Site.astro';
+import ProductCard from './ProductCard.astro';
+import ApplicationCards from './ApplicationCards.astro';
+import SectionHead from './SectionHead.astro';
+import Steps from './Steps.astro';
+import Callout from './Callout.astro';
+import Icon from './Icon.astro';
+import Pic from './Pic.astro';
+import Val from './Val.astro';
+import Fir from './Fir.astro';
+import cable from '../data/cablu.json';
+import { files, categoryImage, toneOf, fitOf, CONCEPT } from '../data/media';
+import { categories, products, categoryPath, requestPath } from '@data/site';
+const featured = products.filter(product => product.featured);
+const wide = files['hero-desktop'], tall = files['hero-mobil'];
+const set = (name: string) => files[name].widths.map(w => `/img/${name}-${w}.webp ${w}w`).join(', ');
+/* A kábelen futó fény útja az adott képhez tartozik. Új nyitóképnél a cablu.json új rajzot kap, addig a fény nem jelenik meg. */
+const path = wide.temp ? cable.ideiglenes : (cable as Record<string, string>).vegleges;
+---
+<Site title="Acasă">
+  <section class="hero on-negru">
+    <div class="scene" style={`--ratio:${wide.w / wide.h}`}>
+      <picture>
+        <source media="(min-width: 720px)" srcset={set('hero-desktop')} sizes="(max-width: 1119px) 140vw, 100vw" width={wide.w} height={wide.h} />
+        <img class="lit" src={`/img/hero-mobil-${tall.widths.at(-1)}.webp`} srcset={set('hero-mobil')} sizes="100vw" width={tall.w} height={tall.h} fetchpriority="high"
+          alt="Trei roboți, pentru livrare, ghidare și curățenie, pe o podea neagră străbătută de un cablu luminos galben. Randare de concept." />
+      </picture>
+      {path && <svg class="pulse" viewBox={`0 0 1000 ${Math.round(1000 * wide.h / wide.w)}`} fill="none" aria-hidden="true">
+        <defs><mask id="robots"><path d="M-400-10H1400V700H-400z" fill="#fff" /><path d="M500 170h135v338H500zM655 140h112v325H655zM762 300h206v226H762z" fill="#000" /></mask></defs>
+        <g mask="url(#robots)"><path d={path} stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pathLength="1000" /></g>
+      </svg>}
+      <picture aria-hidden="true">
+        <source media="(min-width: 720px)" srcset={set('hero-desktop')} sizes="(max-width: 1119px) 140vw, 100vw" />
+        <img class="cold" src={`/img/hero-mobil-${tall.widths.at(-1)}.webp`} srcset={set('hero-mobil')} sizes="100vw" alt="" />
+      </picture>
+      <span class="warm" aria-hidden="true"></span>
+    </div>
+    <div class="wrap intro">
+      <h1>Roboți pentru <em>livrare, curățenie și asistență</em></h1>
+      <p class="lead">De la transportul comenzilor într-un hotel până la inspecția unui depozit, alege un robot pentru sarcinile repetitive din echipa ta.</p>
+      <div class="actions">
+        <a class="btn" href={requestPath('oferta')}>Solicită ofertă<Icon name="right" size={18} /></a>
+        <a class="btn secondary" href="/ro/roboti/">Descoperă roboții</a>
+      </div>
+    </div>
+    <span class="concept">{CONCEPT}</span>
+    <Val to="alb" />
+  </section>
+
+  <section class="tasks">
+    <div class="wrap"><SectionHead title="Ce sarcină" rest="vrei să automatizezi?" href="/ro/roboti/" label="Vezi catalogul" /></div>
+    <div class="directions">
+      {categories.map(category => <a href={categoryPath(category.slug)} class={toneOf(category.slug)} style={`--fit:${fitOf(categoryImage(category.slug).image)}`}>
+        <span class="text"><h3>{category.name}</h3><span class="go"><Icon name="right" size={22} /></span><p>{category.description}</p></span>
+        <Pic name={categoryImage(category.slug).image} alt="" sizes="(max-width: 719px) 60vw, 420px" class="robot" />
+      </a>)}
+      {/* Két és három hasábnál ez tölti ki a hatodik helyet, a felső hivatkozás helyett. */}
+      <a class="all t-negru" href="/ro/roboti/"><span class="text"><h3>Vezi catalogul</h3><span class="go"><Icon name="right" size={22} /></span></span><span class="sign"><Fir /></span></a>
+    </div>
+  </section>
+
+  <section class="block on-gri domains">
+    <div class="wrap">
+      <SectionHead title="Aplicații" rest="pe domenii" href="/ro/aplicatii/" label="Toate aplicațiile" />
+      <div class="tiles pairs"><ApplicationCards /></div>
+    </div>
+  </section>
+
+  {featured.length > 0 && <section class="featured on-galben">
+    <div class="wrap">
+      <SectionHead title="Roboți" rest="în prim-plan" href="/ro/roboti/" label="Toți roboții" />
+      <div class="tiles pairs">{featured.map(product => <ProductCard product={product} pop />)}</div>
+    </div>
+    <Val to="alb" band="negru" flip />
+  </section>}
+  <Steps />
+  <Callout />
+</Site>
+<style>
+  .hero { position: relative; isolation: isolate; overflow: hidden; --h: clamp(640px, 51vw, 940px); height: var(--h); display: flex; align-items: center; }
+  /* Minden réteg közös dobozban ül, így a fény a kábelen marad bármilyen szélességnél. */
+  .scene { position: absolute; z-index: -1; right: 0; bottom: 0; width: max(100%, calc(var(--h) * var(--ratio))); aspect-ratio: var(--ratio); }
+  .scene img, .pulse, .warm { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+  .pulse { overflow: visible; filter: drop-shadow(0 0 5px var(--galben-viu)) drop-shadow(0 0 12px var(--galben)); }
+  .pulse path { stroke-dasharray: 16 484; animation: pulse 9s linear infinite; }
+  /* Felfűtés: a hideg, színtelen kép a kábel indulásától kifelé tűnik el. Nyugalmi állapotban nem látszik. */
+  .cold { filter: grayscale(1) brightness(.34); opacity: 0; --r: 160%; -webkit-mask-image: radial-gradient(circle at 34% 96%, transparent var(--r), #000 calc(var(--r) + 22%)); mask-image: radial-gradient(circle at 34% 96%, transparent var(--r), #000 calc(var(--r) + 22%)); }
+  .warm { opacity: 0; background: radial-gradient(circle 300px at var(--x, 70%) var(--y, 80%), rgb(253 190 2 / 34%), transparent); mix-blend-mode: screen; transition: opacity 400ms; }
+  .hero.lit-up .warm { opacity: 1; }
+  .intro { padding-block: 24px 112px; }
+  .hero h1 { max-width: 9.8em; font-size: clamp(2.5rem, 1.1rem + 3.95vw, 5.125rem); }
+  .hero h1 em { display: block; }
+  .hero .lead { margin-top: 26px; max-width: 24em; }
+  .hero .actions { margin-top: 38px; }
+  .hero .concept { z-index: 1; right: 24px; top: 24px; bottom: auto; background: var(--grafit); }
+
+  .tasks { padding-top: 40px; }
+  .directions { display: flex; height: clamp(500px, 41vw, 640px); overflow: hidden; background: var(--negru); }
+  .directions > a { position: relative; flex: 1 1 0; min-width: 0; margin-left: calc(var(--slant) * -1); clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); transition: flex-grow var(--glide); }
+  .directions > a:first-child { margin-left: 0; flex-basis: calc(max(32px, (100vw - var(--width)) / 2) - 26px); clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); }
+  .directions > a:nth-last-child(2) { clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%); }
+  .directions > .all { display: none; }
+  .sign { display: none; }
+  .t-galben { background: var(--galben); color: var(--ink); --fg2: #2b2309; --dot: var(--ink); --dot-fg: var(--galben); }
+  .t-negru { background: var(--carbune); color: var(--alb); --fg2: #d2d2d2; --dot: var(--galben); --dot-fg: var(--ink); }
+  .t-gri { background: #e9e9e9; color: var(--ink); --fg2: var(--muted); --dot: var(--ink); --dot-fg: var(--galben); }
+  .t-grafit { background: var(--grafit); color: var(--alb); --fg2: #d2d2d2; --dot: var(--galben); --dot-fg: var(--ink); }
+  .text { position: relative; z-index: 1; display: block; width: min(236px, 100% - var(--slant) - 36px); margin: 38px 0 0 calc(var(--slant) + 22px); }
+  .directions > a:first-child .text { --m: max(32px, (100vw - var(--width)) / 2); margin-left: var(--m); width: min(236px, 100% - var(--m) - var(--slant)); }
+  .directions h3 { font-size: 1.5rem; min-height: 2.5em; }
+  .directions p { margin-top: 16px; font-size: .9375rem; line-height: 1.55; color: var(--fg2); opacity: 0; transform: translateY(8px); transition: opacity var(--fast), transform var(--heat); }
+  .go { margin-top: 14px; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--dot); color: var(--dot-fg); transition: transform var(--heat); }
+  .directions :global(.robot) { position: absolute; right: calc(46% - var(--slant) / 2); bottom: 14px; margin-right: calc(var(--w) / -2); --w: calc(clamp(190px, 17.4vw, 290px) * var(--fit)); width: var(--w); height: auto; max-width: none; aspect-ratio: 1; transform-origin: 50% 95%; transition: transform var(--glide); }
+  .directions > a:first-child :global(.robot) { right: 38%; }
+  .directions > a:is(:hover, :focus-visible) { flex-grow: 1.55; }
+  .directions > a:is(:hover, :focus-visible) p { opacity: 1; transform: none; }
+  .directions > a:is(:hover, :focus-visible) .go { transform: translateX(10px); }
+  .directions > a:is(:hover, :focus-visible) :global(.robot) { transform: translateX(14%) scale(1.1); }
+  .directions > a:focus-visible { outline: none; }
+  .directions > a:focus-visible h3 { outline: 3px solid currentColor; outline-offset: 6px; border-radius: 4px; }
+
+  .domains { padding-block: calc(var(--space) + 16px); }
+  .featured { position: relative; padding-block: var(--space) calc(var(--space) + clamp(44px, 7.4vw, 112px)); }
+  .featured :global(.section-head) { margin-bottom: 12px; }
+
+  @property --r { syntax: "<percentage>"; inherits: false; initial-value: 160%; }
+  @keyframes pulse { from { stroke-dashoffset: 500; } to { stroke-dashoffset: 0; } }
+  @keyframes warm-up { 0% { opacity: 1; --r: -22%; } 14% { opacity: 1; --r: -22%; } 100% { opacity: 1; --r: 160%; } }
+  @media (prefers-reduced-motion: no-preference) { .cold { animation: warm-up 3400ms cubic-bezier(.4, 0, .6, 1); } }
+  @media (prefers-reduced-motion: reduce) { .pulse { display: none; } }
+
+  @media (max-width: 1119px) {
+    .hero { --h: clamp(520px, 66vw, 700px); }
+    .scene { right: -9vw; }
+    .hero h1 { font-size: clamp(2.375rem, 1rem + 3.7vw, 3.25rem); }
+    .hero .lead { max-width: 23em; margin-top: 18px; font-size: 1.0313rem; }
+    .hero .actions { margin-top: 26px; flex-direction: column; align-items: flex-start; }
+    .intro { padding-block: 12px 72px; }
+    /* Három oszlop, két sor: a hatodik hely a katalógusé */
+    .directions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); height: auto; }
+    .directions > a, .directions > a:first-child, .directions > a:nth-last-child(2) { margin: 0; clip-path: none; height: 330px; }
+    .directions > .all { display: block; }
+    .text, .directions > a:first-child .text { width: auto; margin: 26px 24px 0 28px; }
+    .directions h3 { font-size: 1.3125rem; }
+    .directions p { display: none; }
+    .directions h3 { min-height: 0; }
+    .directions :global(.robot), .directions > a:first-child :global(.robot) { right: 26%; --w: calc(min(20vw, 190px) * var(--fit)); }
+    .sign { display: block; position: absolute; right: 24px; bottom: 28px; }
+    .tasks :global(.more) { display: none; }
+  }
+  @media (max-width: 719px) {
+    .hero { height: auto; min-height: 0; aspect-ratio: auto; display: block; }
+    .scene { position: absolute; inset: auto 0 0 0; width: 100%; aspect-ratio: 2 / 3; }
+    .pulse, .warm { display: none; }
+    .intro { padding-block: 34px 0; min-height: 188vw; }
+    .hero h1 { font-size: clamp(2.25rem, 10.4vw, 2.875rem); }
+    .hero .lead { font-size: 1rem; margin-top: 16px; }
+    .hero .actions { margin-top: 22px; gap: 10px; flex-direction: row; }
+    .hero .btn { padding-inline: 20px; }
+    .hero .concept { top: auto; bottom: 64px; right: 12px; }
+    .tasks { padding-top: 24px; }
+    .directions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .directions > a, .directions > a:first-child, .directions > a:nth-last-child(2) { height: 62vw; }
+    .text, .directions > a:first-child .text { margin: 18px 12px 0 20px; }
+    .directions h3 { font-size: 1.0938rem; }
+    .go { width: 40px; height: 40px; margin-top: 10px; }
+    .directions :global(.robot), .directions > a:first-child :global(.robot) { right: 28%; bottom: 6px; --w: calc(24vw * var(--fit)); }
+    .sign { right: 16px; bottom: 20px; }
+  }
+</style>
+<script is:inline>
+  // A padló ott világít fel, ahol a mutató jár. Csak egérrel, és csak ha a látogató nem kért kevesebb mozgást.
+  (() => {
+    const hero = document.querySelector('.hero'), warm = hero.querySelector('.warm');
+    if (!matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) return;
+    hero.addEventListener('pointermove', event => {
+      const box = warm.getBoundingClientRect();
+      warm.style.setProperty('--x', event.clientX - box.left + 'px');
+      warm.style.setProperty('--y', event.clientY - box.top + 'px');
+      hero.classList.add('lit-up');
+    });
+    hero.addEventListener('pointerleave', () => hero.classList.remove('lit-up'));
+  })();
+</script>

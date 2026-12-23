@@ -1,0 +1,45 @@
+---
+import { languageFor } from '../../../i18n';
+import { contact, demo } from '@data/content.json';
+import Site from '../../../layouts/Site.astro';
+import Inquiry from '../../../components/Inquiry.astro';
+import Icon from '../../../components/Icon.astro';
+import Cap from '../../../components/Cap.astro';
+import Questions from '../../../components/Questions.astro';
+const hasContact = Boolean(contact.email || contact.phone || contact.address || contact.hours);
+const { t, copy, title, lead, href, locale } = languageFor(Astro.url.pathname);
+---
+<Site title={title(t('Contact'))} world="grafit">
+  <div class="on w-grafit"><div class="wrap grid page">
+    <div class="four">
+      <Cap />
+      <h1>{title(t('Contact'))}</h1>
+      <p class="lead">{lead(contact.lead)}</p>
+      {locale === 'ro' && <a class="more" href="#inquiry">Mergi la formular<Icon name="down" size={18}/></a>}
+      {hasContact && <h2>{t("Date de contact")}</h2>}
+      {contact.email && <p><a href={'mailto:' + contact.email}>{contact.email}</a></p>}
+      {contact.phone && <p><a href={'tel:' + contact.phone.replace(/[^+0-9]/g, '')}>{contact.phone}</a></p>}
+      {contact.address && <p>{contact.address}</p>}
+      {contact.hours && <p>{copy(contact.hours)}</p>}
+      {demo && !hasContact && locale === 'ro' && <div class="notice-demo"><h2>Formular de test</h2><p>Folosește date fictive. În această versiune, mesajul nu ajunge la echipa MAGNUM.</p></div>}
+      <a class="more" href={href('/ro/confidentialitate/')}>{t("Confidențialitate")}<Icon name="right" size={18} /></a>
+    </div>
+    <div class="eight"><div class="inquiry-box w-alb"><Inquiry /></div></div>
+  </div></div>
+  {locale === 'ro' && <Questions topic="contact" />}
+</Site>
+<style>
+  .page { padding-block: 84px calc(var(--space) + 24px); }
+  .four { padding-right: 8%; }
+  .four :global(.tabla) { margin-bottom: 36px; }
+  h1 { font-size: clamp(2.375rem, 1.35rem + 2.8vw, 4rem); }
+  .four p { overflow-wrap: anywhere; }
+  .four p a { color: var(--galben); text-decoration: underline; text-underline-offset: 4px; }
+  .lead { margin-top: 18px; }
+  h2 { font-size: 1.375rem; letter-spacing: -.02em; margin: 40px 0 8px; }
+  .more { margin-top: 10px; }
+  .notice-demo { border-top:1px solid var(--rule); padding-top:20px; margin-top:28px; font-size:1rem; }
+  .notice-demo h2 { font-size:1.125rem; color:var(--galben); margin-top:0; }
+  @media (max-width: 1119px) { .page > div { grid-column: 1 / -1; } .four { padding: 0; } .four :global(.tabla) { width: 240px; margin-bottom: 24px; } h2 { margin-top: 24px; } }
+  @media (max-width: 719px) { .page { padding-block: 60px 48px; } }
+</style>

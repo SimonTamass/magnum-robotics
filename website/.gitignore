@@ -1,0 +1,16 @@
+node_modules/
+.astro/
+dist/
+elozetes/
+output/
+.playwright-cli/
+.env*
+*.zip
+.local-private/
+*.csv
+*.sqlite*
+coverage/
+reports/
+*.log
+*.pem
+!.env.example

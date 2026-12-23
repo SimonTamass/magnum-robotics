@@ -1,0 +1,56 @@
+---
+import { type Product } from '@data/site';
+import { productImage, productDetail, sceneOf, CONCEPT } from '../data/media';
+import Stage from './Stage.astro';
+import Pic from './Pic.astro';
+/** Galéria JavaScript nélkül: rádiógombok és :has(). Nyílbillentyűkkel is léptethető. */
+interface Props { product: Product; id?: string; }
+const { product, id = 'galerie' } = Astro.props;
+const main = productImage(product);
+const detail = productDetail[product.slug];
+const scene = product.applications[0] ? sceneOf(product.applications[0]) : undefined;
+const slides = [
+  { key: 'ansamblu', label: 'Ansamblu', image: main.image, alt: main.alt, cut: true },
+  detail && { key: 'detaliu', label: 'Detaliu', image: detail.image, alt: detail.alt, cut: false },
+  scene && { key: 'utilizare', label: 'În utilizare', image: scene.card, alt: scene.alt, cut: false }
+].filter(item => !!item);
+---
+<fieldset class="gallery">
+  <legend class="sr">Galerie de imagini</legend>
+  <div class="view">
+    {slides.map((slide, i) => <div class={'slide s' + i}>
+      {slide.cut
+        ? <Stage image={slide.image} alt={slide.alt} sizes="(max-width: 719px) 92vw, 620px" eager />
+        : <Pic name={slide.image} alt={slide.alt} sizes="(max-width: 719px) 92vw, 620px" class="photo" />}
+    </div>)}
+    <span class="concept">{CONCEPT}</span>
+  </div>
+  <div class="thumbs">
+    {slides.map((slide, i) => <label class="thumb">
+      <input type="radio" name={id} class={'r' + i} checked={i === 0} />
+      <span class="mini">{slide.cut ? <Stage image={slide.image} alt="" sizes="200px" /> : <Pic name={slide.image} alt="" sizes="200px" class="photo" />}</span>
+      <span class="name">{slide.label}</span>
+    </label>)}
+  </div>
+</fieldset>
+<style>
+  .gallery { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .view { position: relative; aspect-ratio: 5 / 4.4; border-radius: var(--radius); overflow: hidden; background: var(--tencuiala-2); }
+  .slide { display: none; position: absolute; inset: 0; }
+  .slide :global(.stage) { height: 100%; aspect-ratio: auto; --floor: 13%; --h: 1.02; }
+  .gallery:has(.r0:checked) .s0, .gallery:has(.r1:checked) .s1, .gallery:has(.r2:checked) .s2, .gallery:not(:has(input:checked)) .s0 { display: block; animation: appear 260ms ease-out; }
+  .photo { width: 100%; height: 100%; object-fit: cover; }
+  :global(.gallery .photo) { width: 100%; height: 100%; object-fit: cover; }
+  .thumbs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+  .thumb { position: relative; cursor: pointer; }
+  .thumb input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 1; }
+  .mini { display: block; aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--radius); background: var(--tencuiala-2); }
+  .mini :global(.stage) { height: 100%; aspect-ratio: auto; }
+  .name { display: flex; align-items: center; min-height: 40px; font-size: .9375rem; font-weight: 500; color: var(--muted); }
+  .thumb:hover .name { color: var(--azurit-600); }
+  .thumb:has(:checked) .mini, .gallery:not(:has(input:checked)) .thumb:first-child .mini { outline: 3px solid var(--azurit-600); outline-offset: -3px; }
+  .thumb:has(:checked) .name, .gallery:not(:has(input:checked)) .thumb:first-child .name { color: var(--azurit-600); font-weight: 650; }
+  .thumb:has(:focus-visible) .mini { outline: 3px solid var(--focus); outline-offset: 5px; }
+  @media (max-width: 719px) { .view { aspect-ratio: 1; } .thumbs { gap: 10px; margin-top: 10px; } .name { font-size: .875rem; } }
+  @keyframes appear { from { opacity: .3; } }
+</style>

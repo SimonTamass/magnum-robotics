@@ -1,0 +1,44 @@
+---
+import { languageFor } from '../i18n';
+import { CONCEPT, isConcept } from '../data/media';
+import Pic from './Pic.astro';
+/** Kategória és katalógus nyitója: a teljes szélességű színvilág-kép bal oldalán a cím. */
+interface Props { title: string; lead: string; image: string; alt: string; }
+const { title, lead, image, alt } = Astro.props;
+const { t } = languageFor(Astro.url.pathname);
+---
+<div class:list={['lume', 'on', 'w-grafit', { grup: image === 'lume-toate' || image === 'lume-studio-toate' }]}>
+  <div class="cadru"><Pic name={image} alt={alt} sizes="(max-width: 719px) 210vw, 100vw" eager /><i class="stins" aria-hidden="true"></i></div>
+  <div class="wrap"><h1>{title}</h1><p class="lead">{lead}</p><slot /></div>
+  {isConcept(image) && <span class="concept">{t(CONCEPT)}</span>}
+</div>
+<style>
+  .lume { --crumbs: 96px; position: relative; isolation: isolate; overflow: hidden; min-height: max(624px,calc(49vw + 125px)); display: flex; align-items: center; }
+  .cadru { position: absolute; z-index: -1; inset: 0; }
+  /* A fény itt is felkapcsolódik, egyetlen lépésben. */
+  .stins { position: absolute; inset: 0; background: #121315; opacity: 0; animation: aprinde 620ms 200ms ease-out backwards; }
+  @keyframes aprinde { from { opacity: .84; } 24% { opacity: .3; } 42% { opacity: .62; } to { opacity: 0; } }
+  .cadru :global(img) { width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 100% 14%; }
+  .wrap { overflow-wrap: anywhere; padding-top: 155px; padding-bottom: 32px; }
+  h1 { max-width: min(8.6em, 39vw); }
+  .lead { margin-top: 24px; max-width: min(24em, 37vw); }
+  .grup .lead { max-width: min(21em, 35vw); } .grup h1 { max-width: 5.6em; }
+  @media(min-width:720px) {
+    .concept { left:max(var(--edge), calc((100% - var(--width)) / 2)); right:auto; font-size:.75rem; background: #0c0c0c82; color:#e4e4e4; }
+    .cadru { top:68px; mask-image:linear-gradient(transparent,black 10%); }
+    .cadru :global(img) { object-position: 100% 34%; }
+    .grup .cadru { top:46px; }
+    .grup .cadru :global(img) { object-position:100% 19%; }
+  }
+  @media (max-width: 1119px) { .lume { min-height: clamp(530px, 62vw, 690px); } h1 { font-size: clamp(2.25rem, 1rem + 3.9vw, 3.25rem); max-width: 7em; } .lead { max-width: 17em; margin-top: 16px; } .wrap { padding-top: 138px; } }
+  @media (max-width: 719px) {
+    .lume { min-height: 0; display: block; padding-bottom: 99vw; }
+    .wrap { padding-block: 138px 0; }
+    h1, .grup h1 { max-width: none; font-size: clamp(2.125rem, 10vw, 2.75rem); } .lead, .grup .lead { max-width: none; }
+    /* Telefonon a kép jobb oldala nagyítva, felül a falba olvadva látszik. */
+    .cadru { inset: auto 0 0 0; height: 100vw; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 26%); mask-image: linear-gradient(transparent, #000 26%); }
+    .cadru :global(img) { position: absolute; width: 197vw; height: auto; left: calc(50% - .753 * 197vw); top: calc(51% - .53 * 131.333vw); }
+    .grup .cadru :global(img) { width: 176vw; left: calc(50% - .725 * 176vw); top: calc(56% - .57 * 117.3vw); }
+    .concept { bottom: 12px; right: 12px; }
+  }
+</style>

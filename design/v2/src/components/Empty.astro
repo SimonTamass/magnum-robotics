@@ -1,0 +1,26 @@
+---
+/** Üres találati lista: a kábel megszakad, a két gomb a kiút. */
+---
+<div class="empty">
+  <svg viewBox="0 0 320 170" fill="none" aria-hidden="true">
+    <path d="M-10 150h54a18 18 0 0 0 18-18V54a30 30 0 0 1 60 0v62a30 30 0 0 0 60 0V84" stroke="var(--galben)" stroke-width="10" stroke-linecap="round" />
+    <path d="M182 64V52M182 32V20M202 20h12M234 20h12M266 20h12" stroke="var(--line-strong)" stroke-width="5" stroke-linecap="round" />
+    <circle cx="182" cy="84" r="13" fill="var(--ink)" />
+  </svg>
+  <div>
+    <h3>Nu am găsit produse pentru această selecție.</h3>
+    <p>Încearcă un alt cuvânt sau elimină un filtru.</p>
+    <div class="actions">
+      <button type="button" class="btn" data-reset>Resetează filtrele</button>
+      <a class="btn secondary" href="/ro/roboti/">Vezi catalogul complet</a>
+    </div>
+  </div>
+</div>
+<style>
+  .empty { overflow: hidden; display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); align-items: center; gap: 64px; padding: 56px 56px 56px 0; background: var(--gri); border-radius: var(--radius); }
+  svg { width: 100%; height: auto; }
+  h3 { font-size: 1.75rem; max-width: 20ch; }
+  p { margin-top: 10px; }
+  .actions { margin-top: 26px; }
+  @media (max-width: 719px) { .empty { grid-template-columns: 1fr; gap: 24px; padding: 24px 20px; } h3 { font-size: 1.375rem; } .btn { width: 100%; } svg { max-width: 220px; margin-left: -20px; } }
+</style>

@@ -1,0 +1,38 @@
+---
+import Site from '../../../layouts/Site.astro';
+import PageHead from '../../../components/PageHead.astro';
+import Callout from '../../../components/Callout.astro';
+import Icon from '../../../components/Icon.astro';
+import { services } from '@data/site';
+---
+<Site title="Soluții & servicii" world="pruna">
+  <PageHead title="Soluții & servicii" world="pruna" lead="Vrei să testezi un robot sau ai nevoie de ajutor cu unul pe care îl folosești deja? Alege serviciul potrivit pentru etapa în care te afli." />
+  <section class="wrap block">
+    <h2 class="sr">Servicii disponibile</h2>
+    <ul class="list">
+      {services.map((service, i) => <li><a class={'w-' + ['rosu', 'laguna', 'pruna', 'noapte', 'piersica', 'cerneala'][i % 6]} href={'/ro/servicii/' + service.slug + '/'}>
+        <h3>{service.name}</h3>
+        <p>{service.summary}</p>
+        <span class="go"><Icon name="right" size={26} /></span>
+      </a></li>)}
+    </ul>
+    {services.length === 0 && <p>Momentan nu sunt publicate servicii. Descrie-ne proiectul tău în formularul de contact.</p>}
+  </section>
+  <Callout world="pruna" />
+</Site>
+<style>
+  /* Tartalomjegyzék kártyák helyett: rámutatva a sor kapszulává színeződik. */
+  .list { list-style: none; padding: 0; }
+  .list li + li { border-top: 1px solid var(--line); }
+  a { position: relative; isolation: isolate; display: grid; grid-template-columns: 5fr 6fr 64px; align-items: center; gap: var(--gap); min-height: 132px; padding: 20px 0; color: var(--ink); --soft: var(--muted); transition: color var(--fast), padding var(--glide); }
+  a::before { content: ""; position: absolute; z-index: -1; inset: -1px -32px; border-radius: 66px; background: var(--bg); opacity: 0; transform: scaleY(.7); transition: opacity var(--fast), transform var(--fast); }
+  h3 { font-size: clamp(1.5rem, 1.1rem + 1.5vw, 2.5rem); letter-spacing: -.036em; line-height: 1.05; }
+  p { max-width: 34em; transition: color var(--fast); }
+  .go { justify-self: end; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--bg); color: var(--fg); transition: background-color var(--fast), color var(--fast); }
+  a:is(:hover, :focus-visible) { color: var(--fg); }
+  a:is(:hover, :focus-visible) p { color: var(--fg); }
+  a:is(:hover, :focus-visible)::before { opacity: 1; transform: none; }
+  a:is(:hover, :focus-visible) .go { background: var(--alb); color: var(--ink); }
+  a:focus-visible { outline-color: var(--ink); outline-offset: 0; border-radius: 40px; }
+  @media (max-width: 719px) { a { grid-template-columns: minmax(0, 1fr) 48px; gap: 4px 16px; min-height: 0; padding: 22px 0; } a::before { inset: -1px -14px; border-radius: 28px; } p { grid-column: 1; } .go { grid-area: 1 / 2 / 3 / 3; width: 48px; height: 48px; } }
+</style>

@@ -1,0 +1,11 @@
+{
+  "name": "magnum-robotics-design-v2",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "node ../../scripts/check-data.mjs && astro build && node scripts/offline.mjs",
+    "preview": "astro preview"
+  }
+}

@@ -1,0 +1,60 @@
+---
+/** Hozzájárulási panel. A két döntés azonos súlyú; a szöveg minta, a végleges a MAGNUM jogi anyaga. */
+interface Props { inline?: boolean; details?: boolean; }
+const { inline, details } = Astro.props;
+const tag = inline ? 'demo' : 'live';
+---
+<section class:list={['cookie', 'on', 'w-alb', { inline }]} aria-label="Preferințe cookie" hidden={!inline} data-cookie={inline ? undefined : ''}>
+  <h2>Alege ce cookie-uri accepți</h2>
+  <p>Cele necesare țin site-ul în funcțiune. Restul pornesc doar cu acordul tău și le poți schimba oricând din subsol.</p>
+  <div class="options" hidden={!details}>
+    <label><span><b>Necesare</b> Mereu active</span><input type="checkbox" checked disabled id={'ck-n-' + tag} /></label>
+    <label><span><b>Statistici</b> Măsoară vizitele pe pagini</span><input type="checkbox" id={'ck-s-' + tag} /></label>
+  </div>
+  <div class="buttons">
+    <button type="button" class="btn" data-cookie-close>Accept toate</button>
+    <button type="button" class="btn" data-cookie-close>Doar necesare</button>
+    <button type="button" class="more" data-cookie-more aria-expanded={details ? 'true' : 'false'}>{details ? 'Salvează alegerea' : 'Personalizează'}</button>
+  </div>
+  <a class="small policy" href="/ro/cookie/">Politica de cookie-uri</a>
+</section>
+{!inline && <script is:inline>
+  (() => {
+    const panel = document.querySelector('[data-cookie]');
+    const more = panel.querySelector('[data-cookie-more]');
+    const options = panel.querySelector('.options');
+    let opener;
+    const show = open => { panel.hidden = !open; if (!open && opener) opener.focus(); };
+    document.querySelectorAll('[data-cookie-open]').forEach(button => button.addEventListener('click', () => { opener = button; show(true); panel.querySelector('button').focus(); }));
+    panel.querySelectorAll('[data-cookie-close]').forEach(button => button.addEventListener('click', () => show(false)));
+    more.addEventListener('click', () => {
+      if (!options.hidden) return show(false);
+      options.hidden = false;
+      more.setAttribute('aria-expanded', 'true');
+      more.textContent = 'Salvează alegerea';
+    });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && !panel.hidden) show(false); });
+    // Prototípusban a láblécből nyílik. A ?cookie paraméter az első látogatás állapotát mutatja.
+    if (new URLSearchParams(location.search).has('cookie')) panel.hidden = false;
+  })();
+</script>}
+<style>
+  .cookie { position: fixed; z-index: 40; left: 24px; bottom: 24px; width: min(460px, 100% - 48px); padding: 30px; border-radius: var(--radius); box-shadow: 0 24px 70px rgb(15 4 11 / 38%); }
+  .cookie.inline { position: static; width: 100%; max-width: 460px; }
+  h2 { font-size: 1.5rem; }
+  p { margin-top: 10px; font-size: .9375rem; line-height: 1.55; }
+  .options { margin-top: 16px; }
+  label { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 62px; border-top: 1px solid var(--line); font-size: .9063rem; color: var(--muted); cursor: pointer; }
+  label b { display: block; color: var(--ink); font-weight: 600; }
+  input { appearance: none; flex: none; width: 48px; height: 26px; margin: 0; border-radius: 13px; background: var(--line-strong); position: relative; transition: background-color var(--fast); cursor: pointer; }
+  input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--alb); transition: transform var(--fast), background-color var(--fast); }
+  input:checked { background: var(--ink); }
+  input:checked::after { transform: translateX(22px); }
+  input:disabled { background: var(--muted); cursor: not-allowed; }
+  .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+  .btn { padding-inline: 12px; min-height: 50px; font-size: .9375rem; }
+  .more { justify-content: center; font-size: .9375rem; }
+  .policy { display: flex; align-items: center; justify-content: center; min-height: 44px; color: var(--muted); text-decoration: underline; text-underline-offset: 5px; }
+  .buttons + .policy { margin-top: -44px; margin-left: calc(50% + 5px); }
+  @media (max-width: 719px) { .cookie:not(.inline) { left: 12px; bottom: 12px; width: calc(100% - 24px); padding: 20px; } }
+</style>

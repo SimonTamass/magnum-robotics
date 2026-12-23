@@ -1,0 +1,120 @@
+---
+import Site from '../../../layouts/Site.astro';
+import ProductCard from '../../../components/ProductCard.astro';
+import Inquiry from '../../../components/Inquiry.astro';
+import Pic from '../../../components/Pic.astro';
+import SectionHead from '../../../components/SectionHead.astro';
+import Fir from '../../../components/Fir.astro';
+import Zid from '../../../components/Zid.astro';
+import Val from '../../../components/Val.astro';
+import Icon from '../../../components/Icon.astro';
+import { applications, products } from '@data/site';
+import { sceneOf, CONCEPT } from '../../../data/media';
+export function getStaticPaths() {
+  return applications.map(application => ({ params: { slug: application.slug }, props: { application } }));
+}
+const { application } = Astro.props;
+const relevant = products.filter(product => product.applications.includes(application.slug));
+const scene = sceneOf(application.slug);
+const rest = relevant.length % 3;
+---
+<Site title={application.name} crumbs={[{ label: 'Aplicații', href: '/ro/aplicatii/' }]}>
+  <section class="intro on-negru">
+    <Pic name={scene.wide} alt={scene.alt} sizes="100vw" eager class="photo" />
+    <span class="edge" aria-hidden="true"></span>
+    <span class="slab" aria-hidden="true"></span>
+    <div class="wrap grid">
+      <div class="five text">
+        <h1><em>{application.name}</em></h1>
+        <p class="lead">{application.summary}</p>
+        <a class="btn" href="#inquiry">Discută un proiect<Icon name="down" size={18} class="down" /></a>
+      </div>
+    </div>
+    <span class="concept">{CONCEPT}</span>
+  </section>
+
+  <section class="wrap block grid challenge">
+    <div class="seven"><h2>Provocarea</h2><Fir /><p class="problem">{application.problem}</p></div>
+    <div class="five"><h2 class="minor">Beneficii</h2><ul class="checks">{application.benefits.map(text => <li><Icon name="check" size={22} /><span>{text}</span></li>)}</ul></div>
+  </section>
+
+  {relevant.length > 0 && <section class="robots on-galben">
+    <div class="wrap">
+      <SectionHead title="Roboți" rest="pentru acest domeniu" href="/ro/roboti/" label="Vezi catalogul" />
+      <div class="tiles pairs">
+        {relevant.map(product => <ProductCard product={product} pop />)}
+        {rest > 0 && <a class:list={['open', 'on-negru', { odd: relevant.length % 2 === 1 }]} href="#inquiry" style={`--span:${3 - rest}`}>
+          <Pic name="cta-kabel" alt="" sizes="900px" class="plan" />
+          <h3>Ce vrei să automatizezi?</h3>
+          <span>Discută un proiect<b><Icon name="down" size={22} /></b></span>
+        </a>}
+      </div>
+    </div>
+    <Val to="negru" band="alb" flip />
+  </section>}
+
+  <section class="ask on-negru">
+    <Zid n={110} peak={.16} class="wall" />
+    <div class="wrap grid">
+      <div class="four">
+        <h2>Descrie <em>proiectul tău</em></h2>
+        <Fir />
+        <p>Ce activitate vrei să automatizezi? <span class="nb">Spune-ne</span> cum se desfășoară acum și ce ai vrea să schimbi.</p>
+      </div>
+      <div class="eight"><div class="inquiry-box on-alb"><Inquiry application={application.name} /></div></div>
+    </div>
+  </section>
+</Site>
+<style>
+  /* A jelenet teljes szélességű; a szöveg ferde fekete lapon ül, sárga éllel. */
+  .intro { position: relative; isolation: isolate; overflow: hidden; }
+  .intro .grid { min-height: clamp(540px, 45vw, 760px); align-items: center; }
+  .intro :global(.photo) { position: absolute; z-index: -3; right: 0; top: 0; width: 72%; max-width: none; height: 100%; object-fit: cover; object-position: 70% 50%; }
+  .slab, .edge { position: absolute; z-index: -1; inset: 0 auto 0 0; width: 52%; background: var(--negru); clip-path: polygon(0 0, 100% 0, calc(100% - 200px) 100%, 0 100%); }
+  .edge { z-index: -2; width: calc(52% + 24px); background: var(--galben); }
+  .text { padding-block: 84px 40px; }
+  .intro h1 { font-size: clamp(2.75rem, 1.4rem + 4.4vw, 5.5rem); }
+  .text .lead { margin: 22px 0 36px; max-width: 21em; }
+
+  .challenge { align-items: start; padding-block: calc(var(--space) + 16px); }
+  .problem { margin-top: 26px; font-size: clamp(1.3125rem, 1.05rem + 1vw, 1.875rem); line-height: 1.42; font-weight: 500; letter-spacing: -.02em; color: var(--ink); padding-right: 10%; }
+  .minor { font-size: 1.5rem; letter-spacing: -.02em; margin-bottom: 22px; }
+
+  .robots { position: relative; padding-block: var(--space) calc(var(--space) + clamp(44px, 7.4vw, 112px)); }
+  .robots :global(.section-head) { margin-bottom: 12px; }
+  /* Ha a kártyasor nem telik ki, a maradék helyen az érdeklődés útja folytatódik. */
+  .open { position: relative; isolation: isolate; overflow: hidden; grid-column: span var(--span); margin-top: 84px; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: 36px; border-radius: var(--radius); }
+  .open h3 { font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.75rem); max-width: 11ch; letter-spacing: -.035em; line-height: 1.08; }
+  .open :global(.plan) { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 100% 60%; opacity: .6; transition: transform var(--glide), opacity var(--glide); }
+  .open:hover :global(.plan) { transform: scale(1.05); opacity: .9; }
+  .open span { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-weight: 600; font-size: 1.0625rem; }
+  .open b { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--galben); color: var(--ink); }
+
+  .ask { position: relative; isolation: isolate; overflow: hidden; padding-block: 40px calc(var(--space) + 40px); }
+  .ask :global(.wall) { z-index: -1; left: 0; height: 46%; color: var(--grafit); }
+  .ask .four { padding-top: 24px; padding-right: 6%; }
+  .ask p { margin-top: 24px; }
+
+  @media (max-width: 1119px) {
+    .intro .grid { min-height: 460px; }
+    .slab, .edge { clip-path: polygon(0 0, 100% 0, calc(100% - 120px) 100%, 0 100%); }
+    .slab { width: 58%; } .edge { width: calc(58% + 16px); }
+    .problem { padding-right: 0; }
+    .open { grid-column: auto; padding: 28px; margin-top: 64px; } .open:not(.odd) { display: none; }
+    .ask .grid > div { grid-column: 1 / -1; }
+  }
+  @media (max-width: 719px) {
+    .open { display: none; }
+    .intro .grid { min-height: 0; display: block; }
+    .intro :global(.photo) { position: relative; margin-top: -52px; width: 100%; height: auto; aspect-ratio: 3 / 2.5; }
+    .intro { display: flex; flex-direction: column-reverse; }
+    .slab { inset: 0 0 auto 0; width: 100%; height: calc(100% - 100vw * 2.5 / 3 + 52px); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 52px), 0 100%); }
+    .edge { inset: 0 0 auto 0; width: 100%; height: calc(100% - 100vw * 2.5 / 3 + 64px); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 52px), 0 100%); }
+    .intro .text { padding-block: 60px 44px; }
+    .text .lead { margin: 14px 0 24px; }
+    .challenge { row-gap: 40px; padding-block: var(--space); }
+    .ask { padding-block: 16px 56px; }
+    .ask .four { padding: 0 0 8px; }
+    .ask p { margin-top: 18px; }
+  }
+</style>

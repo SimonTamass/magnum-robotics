@@ -1,0 +1,228 @@
+---
+import Site from '../../../layouts/Site.astro';
+import Icon from '../../../components/Icon.astro';
+import Pic from '../../../components/Pic.astro';
+import { applications, products, categoryOf, productPath, referenceCatalog } from '@data/site';
+import { guides } from '../../../data/advice';
+import { isConcept } from '../../../data/media';
+
+const options = products.map(p => ({
+  slug:p.slug, name:p.name, specs:p.specs,
+  rows: [
+    {label:'Activitate', value:Object.hasOwn(guides,p.slug) ? guides[p.slug].task : categoryOf(p).name},
+    {label:'Domenii', value:applications.filter(app => p.applications.includes(app.slug)).map(app => app.name).join(', ')},
+    {label:'Funcții', value:p.features.join(' · ')},
+    {label:'Configurații', value:p.configurations.join(' · ')},
+    {label:'Accesorii', value:p.accessories.join(' · ')},
+    {label:'De verificat', value:Object.hasOwn(guides,p.slug) ? guides[p.slug].check : ''}
+  ]
+}));
+---
+<Site title="Compară modele" crumbs={[{label:'Roboți',href:'/ro/roboti/'}]}>
+  <section class="on w-grafit heading">
+    <div class="wrap">
+      <h1>Compară modele<span>.</span></h1>
+      <p class="lead">Alege câte un model în fiecare coloană. Verifică și condițiile în care au fost măsurate valorile.</p>
+    </div>
+  </section>
+  <div class="wrap compare-wrap">
+    {options.length >= 2 ? <>
+      <noscript>Activează JavaScript pentru a compara două modele.</noscript>
+      <div id="comparator" data-products={JSON.stringify(options)}>
+        <div class="models">
+          {[0,1].map(side => <div class="column">
+            <label>
+              <span class="sr">{side === 0 ? 'Primul model' : 'Al doilea model'}</span>
+              <select>{products.map((p,i) => <option value={p.slug} selected={i === side}>{p.name}</option>)}</select>
+              <Icon name="chevron"/>
+            </label>
+            {products.map((p,i) => <div data-model={p.slug} hidden={i!==side}>
+              <a class="overview" href={productPath(p.slug)}>
+                <div class="stage"><Pic name={p.image} alt="" sizes="(max-width:719px) 140px, 220px" /></div>
+                <div class="caption">
+                  <p>{[p.identifiers.brand,p.type].filter(Boolean).join(' · ')}</p>
+                  <h2>{p.name}</h2><span>Vezi fișa<Icon name="right" size={17} /></span>
+                </div>
+              </a>
+            </div>)}
+          </div>)}
+        </div>
+        <div class="tools">
+          <button type="button" class="more" id="share"><Icon name="link" />Copiază linkul</button>
+          <button type="button" class="more" id="print"><Icon name="print" />Tipărește</button>
+          <p role="status" id="copy-status"></p>
+          <input type="text" readonly hidden id="share-url" aria-label="Linkul comparației" />
+        </div>
+        <div class="compare-details">
+          <div class="names" aria-live="polite" aria-atomic="true"><b></b><b></b></div>
+          <div class="compare-table"></div>
+        </div>
+        <div class="summary">
+          <p class="small">„—” indică o informație care lipsește din fișă. {products.some(p => isConcept(p.image)) && 'Imaginile includ randări de concept.'} {referenceCatalog && 'Modele de referință. Configurația și disponibilitatea se confirmă la cerere.'}</p>
+          <div class="actions">
+            <a class="btn" id="ask-both" href="/ro/contact/?tip=proiect">Discută cele două modele<Icon name="right" /></a>
+            <a class="btn secondary" href="/ro/roboti/#filters">Vezi catalogul</a>
+          </div>
+        </div>
+      </div>
+    </> : <p>Comparația necesită cel puțin două modele publicate.</p>}
+    <a class="more guide" href="/ro/ghid/">Cum aleg un model?<Icon name="right" /></a>
+  </div>
+</Site>
+<script>
+  type Item = {label: string; value:string};
+  type Model = {name:string; slug:string; rows:Item[]; specs:Item[]};
+  const board = document.querySelector<HTMLElement>('#comparator');
+  if (board) {
+    const models: Model[] = JSON.parse(board.dataset.products!);
+    const selects = Array.from(board.querySelectorAll('select'));
+    const table = board.querySelector<HTMLElement>('.compare-table')!;
+    const ask = board.querySelector<HTMLAnchorElement>('#ask-both')!;
+    const status = board.querySelector('#copy-status')!;
+    const shareUrl = board.querySelector<HTMLInputElement>('#share-url')!;
+    const currentUrl = () => {
+      const url = new URL(location.pathname, location.origin);
+      url.searchParams.set('a',selects[0].value);
+      url.searchParams.set('b',selects[1].value);
+      return url;
+    };
+    function element(tag: string, value: string) {
+      const node = document.createElement(tag);
+      node.textContent = value;
+      return node;
+    }
+    function row(label: string, values: string[]) {
+      if (!values.some(Boolean)) return;
+      const group = document.createElement('div');
+      group.append(element('h3',label));
+      values.forEach((value,i) => {
+        const cell = element('p',value || '—');
+        const name = element('span',selects[i].selectedOptions[0].text + ' · ');
+        name.className = 'sr';
+        cell.prepend(name);
+        group.append(cell);
+      });
+      table.append(group);
+    }
+    function draw(update = true) {
+      const pair = selects.map(select => models.find(p => p.slug === select.value)!);
+      board!.querySelectorAll('.names b').forEach((label,i) => { label.textContent = pair[i].name; });
+      selects.forEach((select,i) => {
+        for (const option of select.options) option.disabled = option.value === pair[1-i].slug;
+        select.closest('.column')!.querySelectorAll<HTMLElement>('[data-model]').forEach(item => {
+          item.hidden = item.dataset.model !== select.value;
+        });
+      });
+      table.replaceChildren();
+      pair[0].rows.forEach(({label},i) => row(label,pair.map(p => p.rows[i].value)));
+      // Compare only identical spec labels. For instance, loaded and unloaded autonomy are distinct.
+      const shared = pair[0].specs.filter(spec => pair[1].specs.some(other => spec.label === other.label));
+      if (shared.length) {
+        table.append(element('h2','Specificații comune'));
+        shared.forEach(({label}) => row(label,pair.map(p => p.specs.find(s => s.label === label)!.value)));
+      }
+      const specific = pair.map(p => p.specs.filter(s => !shared.some(other => other.label === s.label)));
+      if (specific.some(specs => specs.length)) {
+        table.append(element('h2','Alte specificații pe model'));
+        const separate = document.createElement('section');
+        specific.forEach((specs,i) => {
+          const list = document.createElement('dl');
+          list.setAttribute('aria-label', pair[i].name);
+          if (!specs.length) list.append(element('dt','Alte specificații'),element('dd','—'));
+          for (const item of specs) list.append(element('dt',item.label),element('dd',item.value));
+          separate.append(list);
+        });
+        table.append(separate);
+      }
+      ask.href = '/ro/contact/?tip=proiect&produs=' + pair[0].slug + '&alternativa=' + pair[1].slug;
+      status.textContent = '';
+      shareUrl.hidden = true;
+      if (update) history.pushState(null, '', currentUrl().href);
+    }
+    function restore() {
+      const params = new URLSearchParams(location.search);
+      const first = models.find(p => p.slug === params.get('a')) ?? models[0];
+      const rest = models.filter(p => p !== first);
+      const second = rest.find(p => p.slug === params.get('b')) ?? rest.find(p => p.specs.some(spec => first.specs.some(s => s.label === spec.label))) ?? rest[0];
+      selects[0].value = first.slug;
+      selects[1].value = second.slug;
+      draw(false);
+    }
+    selects.forEach(select => select.addEventListener('change', () => draw()));
+    window.addEventListener('popstate',restore);
+    window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+    restore();
+    board.querySelector('#print')!.addEventListener('click', () => window.print());
+    board.querySelector('#share')!.addEventListener('click', async () => {
+      const url = currentUrl().href;
+      try {
+        await navigator.clipboard.writeText(url);
+        status.textContent = 'Link copiat.';
+      } catch {
+        shareUrl.value = url;
+        shareUrl.hidden = false;
+        shareUrl.select();
+        status.textContent = 'Copiază adresa selectată.';
+      }
+    });
+  }
+</script>
+<style>
+  .heading {padding:86px 0 42px;}
+  h1 {font-size:clamp(2.2rem,4.6vw,4rem);}
+  h1 span {color:var(--galben);}
+  .lead {max-width:62ch; margin-top:16px;}
+  .compare-wrap {padding-block:36px 64px; overflow-wrap:anywhere; --columns:repeat(2,minmax(0,1fr)); --space-x:clamp(14px,4vw,60px);}
+  .models,.compare-table :global(section) {display:grid; grid-template-columns:var(--columns); gap:var(--space-x);}
+  label {position:relative;display:block;}
+  select {width:100%; min-width:0; appearance:none; padding:14px 40px 14px 16px; border:1px solid var(--line-strong); border-radius:14px; background:white; color:var(--ink); font-size:1.04rem; font-weight:600; text-overflow:ellipsis;}
+  label :global(svg) {position:absolute; top:calc(50% - 10px); right:14px; pointer-events:none;}
+  .overview {display:grid; grid-template-columns:38% auto; align-items:center; gap:7%; margin-top:22px; background:var(--gri); padding:22px 6% 0; border-radius:var(--radius); }
+  .stage { align-self:end; position:relative; aspect-ratio:1/1.12; background:var(--galben); border-radius:var(--poarta); }
+  .stage :global(img) {position:absolute; width:100%; bottom:0; filter:drop-shadow(0 6px 6px #0003);}
+  .caption {padding-bottom:18px;}
+  .caption p {font-size:.875rem;}
+  .caption h2 {font-size:clamp(1.375rem,2.1vw,2rem); margin-block:6px 14px;}
+  .caption span {display:flex; align-items:center; gap:8px; font-size:.9375rem; font-weight:600;}
+  .overview:hover span {text-decoration:underline;}
+  .tools {display:flex; flex-wrap:wrap; align-items:center; gap:8px 26px; font-size:.95rem; padding:16px 0;}
+  .tools input {width:100%; padding:8px;}
+  .names {display:grid; grid-template-columns:var(--columns); gap:var(--space-x); padding:12px 0; border-top:2px solid var(--ink); border-bottom:1px solid var(--line); position:sticky; top:96px; z-index:2; background:white;}
+  @media(max-width:1119px) {.names{top:80px;}}
+  @media(max-width:719px) {.names{top:72px;}}
+  .compare-table :global(div) {display:grid; grid-template-columns:var(--columns); gap:8px var(--space-x); padding-block:18px; border-bottom:1px solid var(--line); break-inside:avoid;}
+  .compare-table :global(h3) {grid-column:1/-1; font-size:.95rem; font-weight:550; color:var(--muted);}
+  .compare-table :global(p), .compare-table :global(dd) {color:var(--ink); font-weight:550; line-height:1.5;}
+  .compare-table :global(h2) {margin:42px 0 8px; font-size:clamp(1.4rem,2.7vw,2rem);}
+  .compare-table :global(dt) {margin-top:16px; color:var(--muted); font-size:.95rem;}
+  .summary {border-top:1px solid var(--line); margin-top:24px; padding-top:20px;}
+  .actions { margin-top:24px; } .guide {margin-top:16px;}
+  @media(max-width:719px) {
+    .heading {padding:66px 0 32px;}
+    .lead {font-size:1rem;}
+    .compare-wrap {font-size:.94rem; padding-top:22px;}
+    .overview {display:flex; flex-direction:column; padding:12px 8px; margin-top:14px; text-align:center; gap:10px;}
+    .stage {width:90%; align-self:center;}
+    .caption {padding:0;}
+    .caption h2 {font-size:1.08rem; margin-block:6px;}
+    .caption p {font-size:.78rem;}
+    .caption span {justify-content:center; font-size:.875rem;}
+    select {font-size:1rem; padding:12px 26px 12px 8px;}
+    label :global(svg) {right:5px;}
+    .tools {font-size:.875rem; gap:6px 16px;}
+    .actions a {width:100%; padding-inline:12px;}
+  }
+  @media(scripting:none){ #comparator {display:none;} }
+  @media print {
+    .names {position:static;}
+    :global(body:has(#comparator) :is(header,footer,.crumbs,.cookie,.skip)), .actions, .tools, .guide, .caption span, label, .lead { display:none!important; }
+    .heading { background:white; color:black; padding:0; }
+    h1 { font-size:18pt; }
+    .stage {width:84px;}
+    .overview {display:flex; padding:0; margin:0; gap:10px; text-align:left; flex-direction:row;}
+    .compare-wrap {font-size:10pt; padding-block:12pt;}
+    .compare-table :global(div) {padding-block:6pt; gap:2pt 18pt;}
+    .compare-table :global(dt) {break-after:avoid; margin-top:6pt;}
+    .compare-table :global(h2) {margin-top:12pt; font-size:14pt;}
+  }
+</style>

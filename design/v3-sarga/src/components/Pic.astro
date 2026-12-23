@@ -1,0 +1,11 @@
+---
+/** Reszponzív kép. A méreteket a scripts/media.mjs által írt media.json adja. */
+import sizesOf from '../data/media.json';
+interface Props { name: string; alt: string; sizes: string; eager?: boolean; class?: string; }
+const { name, alt, sizes, eager, class: cls } = Astro.props;
+const info = (sizesOf as Record<string, { w: number; h: number; widths: number[] }>)[name];
+if (!info) throw new Error('Imagine lipsă: ' + name);
+const src = (w: number) => `/img/${name}-${w}.webp`;
+---
+<img class={cls} src={src(info.widths.at(-1)!)} srcset={info.widths.map(w => `${src(w)} ${w}w`).join(', ')} sizes={sizes}
+  width={info.w} height={info.h} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined} />

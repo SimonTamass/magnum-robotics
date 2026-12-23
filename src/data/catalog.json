@@ -1,0 +1,260 @@
+{
+  "categories": [
+    {
+      "slug": "livrare",
+      "name": "Livrare și transport",
+      "subcategories": [
+        { "slug": "tavi", "name": "Roboți cu tăvi" },
+        { "slug": "platforme", "name": "Platforme mobile" }
+      ],
+      "description": "Roboți care transportă comenzi, cutii și consumabile între puncte de lucru."
+    },
+    {
+      "slug": "curatenie",
+      "name": "Curățenie",
+      "description": "Soluții pentru întreținerea pardoselilor din holuri, coridoare și spații de lucru."
+    },
+    {
+      "slug": "asistenta",
+      "name": "Asistență și orientare",
+      "description": "Roboți care întâmpină vizitatorii și îi conduc la destinație."
+    },
+    {
+      "slug": "inspectie",
+      "name": "Inspecție",
+      "description": "Platforme mobile pentru verificări vizuale pe trasee prestabilite."
+    },
+    {
+      "slug": "componente",
+      "name": "Componente",
+      "description": "Senzori și module pentru integrarea într-un sistem robotic."
+    }
+  ],
+  "products": [
+    {
+      "slug": "robot-de-livrare",
+      "name": "Robot de livrare cu tăvi modulare",
+      "category": "livrare",
+      "subcategory": "tavi",
+      "optional": {
+        "brand": { "visible": true, "value": "Marcă demonstrativă" },
+        "sku": { "visible": true, "value": "DEMO-01" },
+        "internalCode": { "visible": false, "value": "" },
+        "gtin": { "visible": false, "value": "" },
+        "installation": { "confirmed": true, "value": "Configurare la locație · exemplu" },
+        "compatibility": { "confirmed": false, "value": "" },
+        "languages": { "confirmed": false, "value": "" },
+        "availability": { "confirmed": false, "value": "" }
+      },
+      "mediaSlots": { "video": true, "pdf": true },
+      "type": "Robot de serviciu",
+      "features": ["Navigație autonomă", "Detectarea obstacolelor", "Transport pe tăvi"],
+      "applications": ["hoteluri", "clinici"],
+      "summary": "Transportă comenzi sau consumabile pe tăvi detașabile și anunță sosirea la destinație.",
+      "benefits": [
+        "Personalul poate grupa mai multe livrări pe același traseu.",
+        "Tăvile se scot separat pentru încărcare și curățare.",
+        "Destinatarul primește un semnal la sosirea robotului."
+      ],
+      "specs": [
+        { "label": "Mediu de lucru", "value": "Interior" },
+        { "label": "Sistem de transport", "value": "Tăvi detașabile" },
+        { "label": "Navigație", "value": "Autonomă, pe hartă interioară" },
+        { "label": "Semnalizare la sosire", "value": "Vizuală și sonoră" }
+      ],
+      "variants": ["Cu tăvi deschise", "Cu tăvi acoperite"],
+      "accessories": ["Covorașe antiderapante", "Set de tăvi de schimb"],
+      "configurations": ["Livrare la o singură destinație", "Traseu cu mai multe opriri"],
+      "featured": true,
+      "published": true
+    },
+    {
+      "slug": "platforma-de-transport",
+      "name": "Platformă mobilă pentru transport intern",
+      "category": "livrare",
+      "subcategory": "platforme",
+      "type": "Platformă mobilă",
+      "features": ["Navigație autonomă", "Detectarea obstacolelor", "Transport de cutii"],
+      "applications": ["logistica", "hoteluri"],
+      "summary": "Mută cutii între zona de recepție, spațiile de depozitare și punctele de lucru.",
+      "benefits": [
+        "Preia deplasările repetitive cu încărcături voluminoase.",
+        "Permite schimbarea destinației în funcție de comanda curentă."
+      ],
+      "specs": [
+        { "label": "Mediu de lucru", "value": "Interior" },
+        { "label": "Suprafață de încărcare", "value": "Platformă plană" },
+        { "label": "Preluarea încărcăturii", "value": "Manuală" }
+      ],
+      "variants": [],
+      "accessories": ["Opritoare laterale pentru cutii"],
+      "configurations": ["Traseu dus-întors", "Livrare la cerere"],
+      "featured": false,
+      "published": true
+    },
+    {
+      "slug": "robot-de-curatenie",
+      "name": "Robot pentru spălarea pardoselilor",
+      "category": "curatenie",
+      "type": "Robot de serviciu",
+      "features": ["Navigație autonomă", "Curățare umedă", "Trasee programate"],
+      "applications": ["hoteluri", "clinici", "logistica"],
+      "summary": "Spală pardoselile dure pe trasee programate în funcție de orarul fiecărei zone.",
+      "benefits": [
+        "Echipa poate programa curățarea în afara orelor aglomerate.",
+        "Zonele cu acces temporar restricționat pot fi excluse din traseu."
+      ],
+      "specs": [
+        { "label": "Suprafață", "value": "Pardoseli dure" },
+        { "label": "Metodă de curățare", "value": "Spălare și aspirarea apei" },
+        { "label": "Programare", "value": "Pe zone și intervale orare" }
+      ],
+      "variants": [],
+      "accessories": ["Perii de schimb", "Lamele de aspirare"],
+      "configurations": [],
+      "featured": true,
+      "published": true
+    },
+    {
+      "slug": "robot-de-ghidare",
+      "name": "Robot de ghidare pentru recepție",
+      "category": "asistenta",
+      "type": "Robot de serviciu",
+      "features": ["Navigație autonomă", "Ghidarea vizitatorilor", "Ecran tactil"],
+      "applications": ["clinici", "hoteluri"],
+      "summary": "Afișează destinațiile pe un ecran tactil și însoțește vizitatorii până la punctul ales.",
+      "benefits": [
+        "Vizitatorii pot alege direct sala sau zona pe care o caută.",
+        "Recepția poate modifica lista destinațiilor când se schimbă accesul în clădire."
+      ],
+      "specs": [
+        { "label": "Interfață", "value": "Ecran tactil" },
+        { "label": "Mod de ghidare", "value": "Însoțire pe traseu" },
+        { "label": "Punct de întoarcere", "value": "Recepție" }
+      ],
+      "variants": [],
+      "accessories": [],
+      "configurations": ["Punct fix de informare", "Ghidare mobilă"],
+      "featured": true,
+      "published": true
+    },
+    {
+      "slug": "robot-de-inspectie",
+      "name": "Robot de inspecție vizuală",
+      "category": "inspectie",
+      "type": "Platformă mobilă",
+      "features": ["Trasee programate", "Inspecție vizuală", "Detectarea obstacolelor"],
+      "applications": ["logistica"],
+      "summary": "Parcurge culoarele unui depozit și fotografiază punctele pe care echipa vrea să le verifice.",
+      "benefits": [
+        "Echipa poate urmări schimbările din același punct de inspecție.",
+        "Imaginile sunt grupate după traseu pentru verificarea ulterioară."
+      ],
+      "specs": [
+        { "label": "Mediu de lucru", "value": "Interior" },
+        { "label": "Tip de inspecție", "value": "Vizuală" },
+        { "label": "Înregistrare", "value": "Fotografii pe puncte de control" }
+      ],
+      "variants": [],
+      "accessories": ["Suport de cameră reglabil"],
+      "configurations": [],
+      "featured": false,
+      "published": true
+    },
+    {
+      "slug": "senzor-de-proximitate",
+      "name": "Senzor de proximitate pentru roboți",
+      "category": "componente",
+      "type": "Senzor",
+      "features": ["Detectarea obstacolelor", "Măsurarea distanței"],
+      "applications": ["logistica"],
+      "summary": "Măsoară distanța până la obiectele din apropierea unei platforme mobile.",
+      "benefits": [
+        "Permite monitorizarea unui punct ales de pe platformă.",
+        "Furnizează date de distanță pentru sistemul de control al robotului."
+      ],
+      "specs": [
+        { "label": "Mărime măsurată", "value": "Distanță" },
+        { "label": "Principiu de măsurare", "value": "Optic" }
+      ],
+      "variants": [],
+      "accessories": [],
+      "configurations": [],
+      "featured": false,
+      "published": true
+    }
+  ],
+  "applications": [
+    {
+      "slug": "hoteluri",
+      "name": "Hoteluri",
+      "summary": "Livrarea comenzilor, orientarea oaspeților și curățenia în zonele comune.",
+      "problem": "În orele aglomerate, drumurile dintre bucătărie, recepție și sălile de evenimente ocupă timpul personalului care se ocupă de oaspeți.",
+      "benefits": [
+        "Comenzile pot fi grupate pe trasee între punctele de servire.",
+        "Oaspeții pot fi însoțiți de la recepție până la intrarea în sala aleasă.",
+        "Curățarea holurilor poate fi programată după încheierea evenimentelor."
+      ]
+    },
+    {
+      "slug": "clinici",
+      "name": "Clinici",
+      "summary": "Ghidarea vizitatorilor și transportul consumabilelor între zonele de lucru.",
+      "problem": "Într-o clădire cu mai multe cabinete, personalul de la recepție răspunde frecvent la întrebări despre trasee și coordonează mutarea consumabilelor.",
+      "benefits": [
+        "Vizitatorii pot selecta o destinație direct de la intrare.",
+        "Consumabilele pot circula pe trasee definite de personal.",
+        "Programul de curățenie poate fi adaptat orelor de acces."
+      ]
+    },
+    {
+      "slug": "logistica",
+      "name": "Logistică",
+      "summary": "Transportul cutiilor și verificarea vizuală a culoarelor din depozit.",
+      "problem": "Deplasările repetate dintre recepția mărfii, rafturi și zona de expediere se suprapun adesea cu verificările de rutină ale depozitului.",
+      "benefits": [
+        "Cutiile pot fi transportate între punctele stabilite pentru fiecare tură.",
+        "Personalul poate verifica imaginile colectate pe traseul de inspecție.",
+        "Curățarea se poate programa separat pentru fiecare culoar."
+      ]
+    }
+  ],
+  "services": [
+    {
+      "slug": "consultanta",
+      "name": "Consultanță",
+      "summary": "Analiza spațiului, a traseelor și a sarcinilor care se repetă în activitatea zilnică.",
+      "enabled": true
+    },
+    {
+      "slug": "demonstratii",
+      "name": "Demonstrații",
+      "summary": "Testarea unui robot într-un scenariu apropiat de activitatea echipei tale.",
+      "enabled": true
+    },
+    {
+      "slug": "instalare",
+      "name": "Instalare",
+      "summary": "Pregătirea spațiului, configurarea hărții și verificarea traseelor de lucru.",
+      "enabled": true
+    },
+    {
+      "slug": "instruire",
+      "name": "Instruire",
+      "summary": "Exerciții practice pentru pornirea robotului, alegerea traseelor și întreținerea zilnică.",
+      "enabled": true
+    },
+    {
+      "slug": "service",
+      "name": "Service",
+      "summary": "Identificarea cauzei unei defecțiuni și planificarea intervenției tehnice.",
+      "enabled": true
+    },
+    {
+      "slug": "inchiriere",
+      "name": "Închiriere",
+      "summary": "Utilizarea unui robot pentru un eveniment, un proiect temporar sau o perioadă de testare.",
+      "enabled": true
+    }
+  ]
+}

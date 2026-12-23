@@ -1,0 +1,44 @@
+---
+import { type Product, categoryOf, requestPath, productPath } from '@data/site';
+import { productImage, worldOf } from '../data/media';
+import Poarta from './Poarta.astro';
+import Icon from './Icon.astro';
+/** light: világos díszlet, ha két azonos színű kártya kerülne egymás mellé */
+interface Props { product: Product; light?: boolean; }
+const { product, light } = Astro.props;
+const href = productPath(product.slug);
+const { image, alt } = productImage(product);
+const category = categoryOf(product);
+---
+<article class="card">
+  <a href={href} class="identity">
+    <Poarta image={image} alt={alt} world={worldOf(category.slug)} light={light} sizes="(max-width: 719px) 92vw, (max-width: 1119px) 46vw, 400px" />
+    <span class="kind"><Icon name={category.slug} size={20} />{category.name}</span>
+    <h3>{product.name}</h3>
+  </a>
+  <p>{product.summary}</p>
+  <div class="bar">
+    <a class="btn" href={requestPath('oferta', product)} aria-label={'Solicită ofertă · ' + product.name}>Solicită ofertă</a>
+    <a class="btn secondary" href={href} aria-label={'Detalii · ' + product.name}>Detalii</a>
+  </div>
+</article>
+<style>
+  .card { position: relative; display: flex; flex-direction: column; height: 100%; }
+  .identity { display: block; border-radius: var(--radius); }
+  /* Rámutatva kitárul a kapu, és a robot előrelép. */
+  .card:hover :global(.usa) { left: 17%; right: 17%; top: 8%; }
+  .card:hover :global(.robot) { transform: scale(1.07) translateY(1.5%); }
+  .kind { display: flex; align-items: center; gap: 9px; padding-top: 24px; font-size: .9688rem; font-weight: 500; color: var(--soft); }
+  h3 { margin-top: 8px; font-size: 1.5rem; max-width: 15em; }
+  .identity:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  p { padding: 12px 12% 24px 0; font-size: 1rem; }
+  .bar { margin-top: auto; display: flex; flex-wrap: wrap; gap: 10px; }
+  .bar .btn { min-height: 52px; padding-inline: 24px; font-size: 1rem; }
+  /* Tableten a páratlan utolsó kártya a teljes sort kitölti, fekvő elrendezéssel. */
+  @media (min-width: 720px) and (max-width: 1119px) {
+    :global(.pairs) > .card:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 380px; padding: 32px 0 0 calc(50% + var(--gap) / 2 + 12px); }
+    :global(.pairs) > .card:last-child:nth-child(odd) :global(.poarta) { position: absolute; inset: 0 calc(50% + var(--gap) / 2) 0 0; aspect-ratio: auto; }
+    :global(.pairs) > .card:last-child:nth-child(odd) .bar { margin-top: 0; }
+  }
+  @media (max-width: 719px) { .kind { padding-top: 18px; } h3 { font-size: 1.375rem; } p { padding: 8px 0 18px; } .bar .btn:first-child { flex: 1; } }
+</style>

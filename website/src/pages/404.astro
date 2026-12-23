@@ -1,0 +1,17 @@
+---
+import Site from '../layouts/Site.astro';
+import PageHead from '../components/PageHead.astro';
+import Icon from '../components/Icon.astro';
+---
+<Site title="Pagină negăsită" world="grafit" notFound>
+  <PageHead title="Pagina nu a fost găsită" lead="Verifică adresa sau începe din catalogul de roboți." mood="trist">
+    <div class="actions">
+      <a class="btn" href="/ro/roboti/">Vezi catalogul<Icon name="right" size={18} /></a>
+      <a class="more" href="/ro/ghid/">Ghid de alegere</a>
+      <a class="more" href="/ro/">Acasă</a>
+    </div>
+  </PageHead>
+</Site>
+<style>
+  .actions { margin-top: 28px; gap: 12px 24px; }
+</style>

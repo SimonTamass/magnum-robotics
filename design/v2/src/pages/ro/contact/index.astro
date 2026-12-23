@@ -1,0 +1,30 @@
+---
+import Site from '../../../layouts/Site.astro';
+import Inquiry from '../../../components/Inquiry.astro';
+import Icon from '../../../components/Icon.astro';
+import Zid from '../../../components/Zid.astro';
+import Fir from '../../../components/Fir.astro';
+---
+<Site title="Contact" surface="on-galben">
+  <div class="on-galben room"><Zid n={110} peak={.16} class="wall" /><div class="wrap grid page">
+    <div class="four">
+      <h1>Contact</h1><Fir />
+      <p class="lead">Alege tipul solicitării. Poți selecta și un robot sau o aplicație din catalog.</p>
+      <h2>Date de contact</h2>
+      <p>Telefonul, adresa de e-mail și sediul vor fi afișate aici după confirmarea lor de către MAGNUM.</p>
+      <a class="more" href="/ro/confidentialitate/">Confidențialitate<Icon name="right" size={18} /></a>
+    </div>
+    <div class="eight"><div class="inquiry-box on-alb"><Inquiry /></div></div>
+  </div></div>
+</Site>
+<style>
+  .room { position: relative; isolation: isolate; overflow: hidden; }
+  .room :global(.wall) { z-index: -1; left: 0; height: 46%; color: #efb000; }
+  .page { padding-block: 92px calc(var(--space) + 24px); }
+  .four { padding-right: 6%; }
+  .lead { margin-top: 22px; }
+  h2 { font-size: 1.375rem; letter-spacing: -.02em; margin: 44px 0 8px; }
+  .more { margin-top: 10px; }
+  @media (max-width: 1119px) { .page > div { grid-column: 1 / -1; } h2 { margin-top: 24px; } }
+  @media (max-width: 719px) { .page { padding-block: 60px 44px; } }
+</style>

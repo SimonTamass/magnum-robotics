@@ -1,0 +1,4034 @@
+[
+  {
+    "name": "@astrojs/astro2tsx",
+    "version": "0.1.6",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@astrojs/astro2tsx"
+  },
+  {
+    "name": "@astrojs/check",
+    "version": "0.9.12",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": true,
+    "path": "node_modules/@astrojs/check"
+  },
+  {
+    "name": "@astrojs/compiler-binding",
+    "version": "0.6.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@astrojs/compiler-binding"
+  },
+  {
+    "name": "@astrojs/compiler-binding-android-arm64",
+    "version": "0.6.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@astrojs/compiler-binding-android-arm64"
+  },
+  {
+    "name": "@astrojs/compiler-binding-darwin-arm64",
+    "version": "0.6.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@astrojs/compiler-binding-darwin-arm64"
+  },
+  {
+    "name": "@astrojs/compiler-binding-darwin-x64",
+    "version": "0.6.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@astrojs/compiler-binding-darwin-x64"
+  },
+  {
+    "name": "@astrojs/compiler-binding-linux-arm64-gnu",
+    "version": "0.6.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@astrojs/compiler-binding-linux-arm64-gnu"
+  },
+  {
+    "name": "@astrojs/compiler-binding-linux-arm64-musl",
+    "version": "0.6.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@astrojs/compiler-binding-linux-arm64-musl"
+  },
+  {
+    "name": "@astrojs/compiler-binding-linux-x64-gnu",
+    "version": "0.6.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@astrojs/compiler-binding-linux-x64-gnu"
+  },
+  {
+    "name": "@astrojs/compiler-binding-linux-x64-musl",
+    "version": "0.6.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@astrojs/compiler-binding-linux-x64-musl"
+  },
+  {
+    "name": "@astrojs/compiler-binding-wasm32-wasi",
+    "version": "0.6.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@astrojs/compiler-binding-wasm32-wasi"
+  },
+  {
+    "name": "@napi-rs/wasm-runtime",
+    "version": "1.3.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@astrojs/compiler-binding-wasm32-wasi/node_modules/@napi-rs/wasm-runtime"
+  },
+  {
+    "name": "@astrojs/compiler-binding-win32-arm64-msvc",
+    "version": "0.6.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@astrojs/compiler-binding-win32-arm64-msvc"
+  },
+  {
+    "name": "@astrojs/compiler-binding-win32-x64-msvc",
+    "version": "0.6.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@astrojs/compiler-binding-win32-x64-msvc"
+  },
+  {
+    "name": "@astrojs/compiler-rs",
+    "version": "0.6.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@astrojs/compiler-rs"
+  },
+  {
+    "name": "@astrojs/internal-helpers",
+    "version": "0.14.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@astrojs/internal-helpers"
+  },
+  {
+    "name": "@astrojs/language-server",
+    "version": "2.17.5",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@astrojs/language-server"
+  },
+  {
+    "name": "@astrojs/markdown-satteri",
+    "version": "0.5.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@astrojs/markdown-satteri"
+  },
+  {
+    "name": "@astrojs/prism",
+    "version": "4.1.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@astrojs/prism"
+  },
+  {
+    "name": "@astrojs/runtime",
+    "version": "0.1.5",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@astrojs/runtime"
+  },
+  {
+    "name": "@astrojs/telemetry",
+    "version": "3.4.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@astrojs/telemetry"
+  },
+  {
+    "name": "@astrojs/vite-plugin-astro",
+    "version": "0.1.8",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@astrojs/vite-plugin-astro"
+  },
+  {
+    "name": "@astrojs/yaml2ts",
+    "version": "0.2.4",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@astrojs/yaml2ts"
+  },
+  {
+    "name": "@axe-core/playwright",
+    "version": "4.14.1",
+    "license": "MPL-2.0",
+    "scope": "build și test",
+    "optional": false,
+    "direct": true,
+    "path": "node_modules/@axe-core/playwright"
+  },
+  {
+    "name": "@babel/helper-string-parser",
+    "version": "7.29.20",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@babel/helper-string-parser"
+  },
+  {
+    "name": "@babel/helper-validator-identifier",
+    "version": "7.29.20",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@babel/helper-validator-identifier"
+  },
+  {
+    "name": "@babel/parser",
+    "version": "7.29.21",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@babel/parser"
+  },
+  {
+    "name": "@babel/types",
+    "version": "7.29.20",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@babel/types"
+  },
+  {
+    "name": "@bruits/satteri-android-arm64",
+    "version": "0.11.7",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@bruits/satteri-android-arm64"
+  },
+  {
+    "name": "@bruits/satteri-darwin-arm64",
+    "version": "0.11.7",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@bruits/satteri-darwin-arm64"
+  },
+  {
+    "name": "@bruits/satteri-darwin-x64",
+    "version": "0.11.7",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@bruits/satteri-darwin-x64"
+  },
+  {
+    "name": "@bruits/satteri-freebsd-x64",
+    "version": "0.11.7",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@bruits/satteri-freebsd-x64"
+  },
+  {
+    "name": "@bruits/satteri-linux-arm64-gnu",
+    "version": "0.11.7",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@bruits/satteri-linux-arm64-gnu"
+  },
+  {
+    "name": "@bruits/satteri-linux-arm64-musl",
+    "version": "0.11.7",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@bruits/satteri-linux-arm64-musl"
+  },
+  {
+    "name": "@bruits/satteri-linux-x64-gnu",
+    "version": "0.11.7",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@bruits/satteri-linux-x64-gnu"
+  },
+  {
+    "name": "@bruits/satteri-linux-x64-musl",
+    "version": "0.11.7",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@bruits/satteri-linux-x64-musl"
+  },
+  {
+    "name": "@bruits/satteri-wasm32-wasi",
+    "version": "0.11.7",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@bruits/satteri-wasm32-wasi"
+  },
+  {
+    "name": "@emnapi/core",
+    "version": "1.11.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@bruits/satteri-wasm32-wasi/node_modules/@emnapi/core"
+  },
+  {
+    "name": "@emnapi/runtime",
+    "version": "1.11.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@bruits/satteri-wasm32-wasi/node_modules/@emnapi/runtime"
+  },
+  {
+    "name": "@emnapi/wasi-threads",
+    "version": "1.2.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@bruits/satteri-wasm32-wasi/node_modules/@emnapi/wasi-threads"
+  },
+  {
+    "name": "@bruits/satteri-win32-arm64-msvc",
+    "version": "0.11.7",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@bruits/satteri-win32-arm64-msvc"
+  },
+  {
+    "name": "@bruits/satteri-win32-x64-msvc",
+    "version": "0.11.7",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@bruits/satteri-win32-x64-msvc"
+  },
+  {
+    "name": "@capsizecss/unpack",
+    "version": "4.0.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@capsizecss/unpack"
+  },
+  {
+    "name": "@clack/core",
+    "version": "1.6.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@clack/core"
+  },
+  {
+    "name": "@clack/prompts",
+    "version": "1.9.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@clack/prompts"
+  },
+  {
+    "name": "@emmetio/abbreviation",
+    "version": "2.3.3",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@emmetio/abbreviation"
+  },
+  {
+    "name": "@emmetio/css-abbreviation",
+    "version": "2.1.8",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@emmetio/css-abbreviation"
+  },
+  {
+    "name": "@emmetio/css-parser",
+    "version": "0.4.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@emmetio/css-parser"
+  },
+  {
+    "name": "@emmetio/html-matcher",
+    "version": "1.3.0",
+    "license": "ISC",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@emmetio/html-matcher"
+  },
+  {
+    "name": "@emmetio/scanner",
+    "version": "1.0.4",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@emmetio/scanner"
+  },
+  {
+    "name": "@emmetio/stream-reader",
+    "version": "2.2.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@emmetio/stream-reader"
+  },
+  {
+    "name": "@emmetio/stream-reader-utils",
+    "version": "0.1.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@emmetio/stream-reader-utils"
+  },
+  {
+    "name": "@emnapi/core",
+    "version": "2.0.0-beta.3",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@emnapi/core"
+  },
+  {
+    "name": "@emnapi/runtime",
+    "version": "2.0.0-beta.3",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@emnapi/runtime"
+  },
+  {
+    "name": "@emnapi/wasi-threads",
+    "version": "2.2.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@emnapi/wasi-threads"
+  },
+  {
+    "name": "@esbuild/aix-ppc64",
+    "version": "0.28.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@esbuild/aix-ppc64"
+  },
+  {
+    "name": "@esbuild/android-arm",
+    "version": "0.28.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@esbuild/android-arm"
+  },
+  {
+    "name": "@esbuild/android-arm64",
+    "version": "0.28.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@esbuild/android-arm64"
+  },
+  {
+    "name": "@esbuild/android-x64",
+    "version": "0.28.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@esbuild/android-x64"
+  },
+  {
+    "name": "@esbuild/darwin-arm64",
+    "version": "0.28.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@esbuild/darwin-arm64"
+  },
+  {
+    "name": "@esbuild/darwin-x64",
+    "version": "0.28.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@esbuild/darwin-x64"
+  },
+  {
+    "name": "@esbuild/freebsd-arm64",
+    "version": "0.28.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@esbuild/freebsd-arm64"
+  },
+  {
+    "name": "@esbuild/freebsd-x64",
+    "version": "0.28.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@esbuild/freebsd-x64"
+  },
+  {
+    "name": "@esbuild/linux-arm",
+    "version": "0.28.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@esbuild/linux-arm"
+  },
+  {
+    "name": "@esbuild/linux-arm64",
+    "version": "0.28.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@esbuild/linux-arm64"
+  },
+  {
+    "name": "@esbuild/linux-ia32",
+    "version": "0.28.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@esbuild/linux-ia32"
+  },
+  {
+    "name": "@esbuild/linux-loong64",
+    "version": "0.28.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@esbuild/linux-loong64"
+  },
+  {
+    "name": "@esbuild/linux-mips64el",
+    "version": "0.28.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@esbuild/linux-mips64el"
+  },
+  {
+    "name": "@esbuild/linux-ppc64",
+    "version": "0.28.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@esbuild/linux-ppc64"
+  },
+  {
+    "name": "@esbuild/linux-riscv64",
+    "version": "0.28.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@esbuild/linux-riscv64"
+  },
+  {
+    "name": "@esbuild/linux-s390x",
+    "version": "0.28.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@esbuild/linux-s390x"
+  },
+  {
+    "name": "@esbuild/linux-x64",
+    "version": "0.28.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@esbuild/linux-x64"
+  },
+  {
+    "name": "@esbuild/netbsd-arm64",
+    "version": "0.28.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@esbuild/netbsd-arm64"
+  },
+  {
+    "name": "@esbuild/netbsd-x64",
+    "version": "0.28.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@esbuild/netbsd-x64"
+  },
+  {
+    "name": "@esbuild/openbsd-arm64",
+    "version": "0.28.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@esbuild/openbsd-arm64"
+  },
+  {
+    "name": "@esbuild/openbsd-x64",
+    "version": "0.28.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@esbuild/openbsd-x64"
+  },
+  {
+    "name": "@esbuild/openharmony-arm64",
+    "version": "0.28.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@esbuild/openharmony-arm64"
+  },
+  {
+    "name": "@esbuild/sunos-x64",
+    "version": "0.28.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@esbuild/sunos-x64"
+  },
+  {
+    "name": "@esbuild/win32-arm64",
+    "version": "0.28.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@esbuild/win32-arm64"
+  },
+  {
+    "name": "@esbuild/win32-ia32",
+    "version": "0.28.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@esbuild/win32-ia32"
+  },
+  {
+    "name": "@esbuild/win32-x64",
+    "version": "0.28.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@esbuild/win32-x64"
+  },
+  {
+    "name": "@fontsource-variable/hubot-sans",
+    "version": "5.3.1",
+    "license": "OFL-1.1",
+    "scope": "build și test",
+    "optional": false,
+    "direct": true,
+    "path": "node_modules/@fontsource-variable/hubot-sans"
+  },
+  {
+    "name": "@fontsource-variable/mona-sans",
+    "version": "5.3.1",
+    "license": "OFL-1.1",
+    "scope": "build și test",
+    "optional": false,
+    "direct": true,
+    "path": "node_modules/@fontsource-variable/mona-sans"
+  },
+  {
+    "name": "@formatjs/fast-memoize",
+    "version": "3.1.8",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@formatjs/fast-memoize"
+  },
+  {
+    "name": "@formatjs/icu-messageformat-parser",
+    "version": "3.5.23",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@formatjs/icu-messageformat-parser"
+  },
+  {
+    "name": "@formatjs/icu-skeleton-parser",
+    "version": "2.1.13",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@formatjs/icu-skeleton-parser"
+  },
+  {
+    "name": "@img/colour",
+    "version": "1.1.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@img/colour"
+  },
+  {
+    "name": "@img/sharp-darwin-arm64",
+    "version": "0.35.6",
+    "license": "Apache-2.0",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@img/sharp-darwin-arm64"
+  },
+  {
+    "name": "@img/sharp-darwin-x64",
+    "version": "0.35.6",
+    "license": "Apache-2.0",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@img/sharp-darwin-x64"
+  },
+  {
+    "name": "@img/sharp-freebsd-wasm32",
+    "version": "0.35.6",
+    "license": "Apache-2.0",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@img/sharp-freebsd-wasm32"
+  },
+  {
+    "name": "@img/sharp-libvips-darwin-arm64",
+    "version": "1.3.5",
+    "license": "LGPL-3.0-or-later",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@img/sharp-libvips-darwin-arm64"
+  },
+  {
+    "name": "@img/sharp-libvips-darwin-x64",
+    "version": "1.3.5",
+    "license": "LGPL-3.0-or-later",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@img/sharp-libvips-darwin-x64"
+  },
+  {
+    "name": "@img/sharp-libvips-linux-arm",
+    "version": "1.3.5",
+    "license": "LGPL-3.0-or-later",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@img/sharp-libvips-linux-arm"
+  },
+  {
+    "name": "@img/sharp-libvips-linux-arm64",
+    "version": "1.3.5",
+    "license": "LGPL-3.0-or-later",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@img/sharp-libvips-linux-arm64"
+  },
+  {
+    "name": "@img/sharp-libvips-linux-ppc64",
+    "version": "1.3.5",
+    "license": "LGPL-3.0-or-later",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@img/sharp-libvips-linux-ppc64"
+  },
+  {
+    "name": "@img/sharp-libvips-linux-riscv64",
+    "version": "1.3.5",
+    "license": "LGPL-3.0-or-later",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@img/sharp-libvips-linux-riscv64"
+  },
+  {
+    "name": "@img/sharp-libvips-linux-s390x",
+    "version": "1.3.5",
+    "license": "LGPL-3.0-or-later",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@img/sharp-libvips-linux-s390x"
+  },
+  {
+    "name": "@img/sharp-libvips-linux-x64",
+    "version": "1.3.5",
+    "license": "LGPL-3.0-or-later",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@img/sharp-libvips-linux-x64"
+  },
+  {
+    "name": "@img/sharp-libvips-linuxmusl-arm64",
+    "version": "1.3.5",
+    "license": "LGPL-3.0-or-later",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@img/sharp-libvips-linuxmusl-arm64"
+  },
+  {
+    "name": "@img/sharp-libvips-linuxmusl-x64",
+    "version": "1.3.5",
+    "license": "LGPL-3.0-or-later",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@img/sharp-libvips-linuxmusl-x64"
+  },
+  {
+    "name": "@img/sharp-linux-arm",
+    "version": "0.35.6",
+    "license": "Apache-2.0",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@img/sharp-linux-arm"
+  },
+  {
+    "name": "@img/sharp-linux-arm64",
+    "version": "0.35.6",
+    "license": "Apache-2.0",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@img/sharp-linux-arm64"
+  },
+  {
+    "name": "@img/sharp-linux-ppc64",
+    "version": "0.35.6",
+    "license": "Apache-2.0",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@img/sharp-linux-ppc64"
+  },
+  {
+    "name": "@img/sharp-linux-riscv64",
+    "version": "0.35.6",
+    "license": "Apache-2.0",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@img/sharp-linux-riscv64"
+  },
+  {
+    "name": "@img/sharp-linux-s390x",
+    "version": "0.35.6",
+    "license": "Apache-2.0",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@img/sharp-linux-s390x"
+  },
+  {
+    "name": "@img/sharp-linux-x64",
+    "version": "0.35.6",
+    "license": "Apache-2.0",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@img/sharp-linux-x64"
+  },
+  {
+    "name": "@img/sharp-linuxmusl-arm64",
+    "version": "0.35.6",
+    "license": "Apache-2.0",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@img/sharp-linuxmusl-arm64"
+  },
+  {
+    "name": "@img/sharp-linuxmusl-x64",
+    "version": "0.35.6",
+    "license": "Apache-2.0",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@img/sharp-linuxmusl-x64"
+  },
+  {
+    "name": "@img/sharp-wasm32",
+    "version": "0.35.6",
+    "license": "Apache-2.0 AND LGPL-3.0-or-later AND MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@img/sharp-wasm32"
+  },
+  {
+    "name": "@emnapi/runtime",
+    "version": "1.11.3",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@img/sharp-wasm32/node_modules/@emnapi/runtime"
+  },
+  {
+    "name": "@img/sharp-webcontainers-wasm32",
+    "version": "0.35.6",
+    "license": "Apache-2.0",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@img/sharp-webcontainers-wasm32"
+  },
+  {
+    "name": "@img/sharp-win32-arm64",
+    "version": "0.35.6",
+    "license": "Apache-2.0 AND LGPL-3.0-or-later",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@img/sharp-win32-arm64"
+  },
+  {
+    "name": "@img/sharp-win32-ia32",
+    "version": "0.35.6",
+    "license": "Apache-2.0 AND LGPL-3.0-or-later",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@img/sharp-win32-ia32"
+  },
+  {
+    "name": "@img/sharp-win32-x64",
+    "version": "0.35.6",
+    "license": "Apache-2.0 AND LGPL-3.0-or-later",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@img/sharp-win32-x64"
+  },
+  {
+    "name": "@jridgewell/sourcemap-codec",
+    "version": "1.6.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@jridgewell/sourcemap-codec"
+  },
+  {
+    "name": "@napi-rs/wasm-runtime",
+    "version": "1.2.7",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@napi-rs/wasm-runtime"
+  },
+  {
+    "name": "@oslojs/encoding",
+    "version": "1.1.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@oslojs/encoding"
+  },
+  {
+    "name": "@oxc-project/types",
+    "version": "0.163.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@oxc-project/types"
+  },
+  {
+    "name": "@paulirish/trace_engine",
+    "version": "0.0.72",
+    "license": "BSD-3-Clause",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@paulirish/trace_engine"
+  },
+  {
+    "name": "@puppeteer/browsers",
+    "version": "3.3.3",
+    "license": "Apache-2.0",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@puppeteer/browsers"
+  },
+  {
+    "name": "@rolldown/binding-android-arm-eabi",
+    "version": "1.5.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@rolldown/binding-android-arm-eabi"
+  },
+  {
+    "name": "@rolldown/binding-android-arm64",
+    "version": "1.5.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@rolldown/binding-android-arm64"
+  },
+  {
+    "name": "@rolldown/binding-darwin-arm64",
+    "version": "1.5.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@rolldown/binding-darwin-arm64"
+  },
+  {
+    "name": "@rolldown/binding-darwin-x64",
+    "version": "1.5.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@rolldown/binding-darwin-x64"
+  },
+  {
+    "name": "@rolldown/binding-freebsd-x64",
+    "version": "1.5.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@rolldown/binding-freebsd-x64"
+  },
+  {
+    "name": "@rolldown/binding-linux-arm-gnueabihf",
+    "version": "1.5.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@rolldown/binding-linux-arm-gnueabihf"
+  },
+  {
+    "name": "@rolldown/binding-linux-arm64-gnu",
+    "version": "1.5.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@rolldown/binding-linux-arm64-gnu"
+  },
+  {
+    "name": "@rolldown/binding-linux-arm64-musl",
+    "version": "1.5.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@rolldown/binding-linux-arm64-musl"
+  },
+  {
+    "name": "@rolldown/binding-linux-ppc64-gnu",
+    "version": "1.5.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@rolldown/binding-linux-ppc64-gnu"
+  },
+  {
+    "name": "@rolldown/binding-linux-s390x-gnu",
+    "version": "1.5.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@rolldown/binding-linux-s390x-gnu"
+  },
+  {
+    "name": "@rolldown/binding-linux-x64-gnu",
+    "version": "1.5.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@rolldown/binding-linux-x64-gnu"
+  },
+  {
+    "name": "@rolldown/binding-linux-x64-musl",
+    "version": "1.5.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@rolldown/binding-linux-x64-musl"
+  },
+  {
+    "name": "@rolldown/binding-openharmony-arm64",
+    "version": "1.5.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@rolldown/binding-openharmony-arm64"
+  },
+  {
+    "name": "@rolldown/binding-wasm32-wasi",
+    "version": "1.5.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@rolldown/binding-wasm32-wasi"
+  },
+  {
+    "name": "@rolldown/binding-win32-arm64-msvc",
+    "version": "1.5.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@rolldown/binding-win32-arm64-msvc"
+  },
+  {
+    "name": "@rolldown/binding-win32-x64-msvc",
+    "version": "1.5.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/@rolldown/binding-win32-x64-msvc"
+  },
+  {
+    "name": "@rolldown/pluginutils",
+    "version": "1.1.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@rolldown/pluginutils"
+  },
+  {
+    "name": "@shikijs/core",
+    "version": "4.8.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@shikijs/core"
+  },
+  {
+    "name": "@shikijs/engine-javascript",
+    "version": "4.8.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@shikijs/engine-javascript"
+  },
+  {
+    "name": "@shikijs/engine-oniguruma",
+    "version": "4.8.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@shikijs/engine-oniguruma"
+  },
+  {
+    "name": "@shikijs/langs",
+    "version": "4.8.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@shikijs/langs"
+  },
+  {
+    "name": "@shikijs/primitive",
+    "version": "4.8.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@shikijs/primitive"
+  },
+  {
+    "name": "@shikijs/themes",
+    "version": "4.8.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@shikijs/themes"
+  },
+  {
+    "name": "@shikijs/types",
+    "version": "4.8.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@shikijs/types"
+  },
+  {
+    "name": "@shikijs/vscode-textmate",
+    "version": "10.1.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@shikijs/vscode-textmate"
+  },
+  {
+    "name": "@tybys/wasm-util",
+    "version": "0.10.5",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@tybys/wasm-util"
+  },
+  {
+    "name": "@types/estree",
+    "version": "1.0.11",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@types/estree"
+  },
+  {
+    "name": "@types/estree-jsx",
+    "version": "1.0.5",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@types/estree-jsx"
+  },
+  {
+    "name": "@types/hast",
+    "version": "3.0.5",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@types/hast"
+  },
+  {
+    "name": "@types/mdast",
+    "version": "4.0.4",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@types/mdast"
+  },
+  {
+    "name": "@types/nlcst",
+    "version": "2.0.3",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@types/nlcst"
+  },
+  {
+    "name": "@types/node",
+    "version": "24.19.5",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": true,
+    "path": "node_modules/@types/node"
+  },
+  {
+    "name": "@types/unist",
+    "version": "3.0.3",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@types/unist"
+  },
+  {
+    "name": "@ungap/structured-clone",
+    "version": "1.4.0",
+    "license": "ISC",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@ungap/structured-clone"
+  },
+  {
+    "name": "@volar/kit",
+    "version": "2.4.36",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@volar/kit"
+  },
+  {
+    "name": "@volar/language-core",
+    "version": "2.4.36",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@volar/language-core"
+  },
+  {
+    "name": "@volar/language-server",
+    "version": "2.4.36",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@volar/language-server"
+  },
+  {
+    "name": "@volar/language-service",
+    "version": "2.4.36",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@volar/language-service"
+  },
+  {
+    "name": "@volar/source-map",
+    "version": "2.4.36",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@volar/source-map"
+  },
+  {
+    "name": "@volar/typescript",
+    "version": "2.4.36",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@volar/typescript"
+  },
+  {
+    "name": "@vscode/emmet-helper",
+    "version": "2.11.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@vscode/emmet-helper"
+  },
+  {
+    "name": "jsonc-parser",
+    "version": "2.3.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@vscode/emmet-helper/node_modules/jsonc-parser"
+  },
+  {
+    "name": "@vscode/l10n",
+    "version": "0.0.18",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/@vscode/l10n"
+  },
+  {
+    "name": "ajv",
+    "version": "8.20.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/ajv"
+  },
+  {
+    "name": "ajv-draft-04",
+    "version": "1.0.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/ajv-draft-04"
+  },
+  {
+    "name": "ajv-i18n",
+    "version": "4.2.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/ajv-i18n"
+  },
+  {
+    "name": "am-i-vibing",
+    "version": "0.5.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/am-i-vibing"
+  },
+  {
+    "name": "ansi-colors",
+    "version": "4.1.3",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/ansi-colors"
+  },
+  {
+    "name": "ansi-regex",
+    "version": "5.0.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/ansi-regex"
+  },
+  {
+    "name": "ansi-styles",
+    "version": "6.2.3",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/ansi-styles"
+  },
+  {
+    "name": "anymatch",
+    "version": "3.1.3",
+    "license": "ISC",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/anymatch"
+  },
+  {
+    "name": "picomatch",
+    "version": "2.3.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/anymatch/node_modules/picomatch"
+  },
+  {
+    "name": "aria-query",
+    "version": "5.3.2",
+    "license": "Apache-2.0",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/aria-query"
+  },
+  {
+    "name": "astro",
+    "version": "7.5.3",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": true,
+    "path": "node_modules/astro"
+  },
+  {
+    "name": "atomically",
+    "version": "2.1.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/atomically"
+  },
+  {
+    "name": "axe-core",
+    "version": "4.14.1",
+    "license": "MPL-2.0",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/axe-core"
+  },
+  {
+    "name": "axobject-query",
+    "version": "4.1.0",
+    "license": "Apache-2.0",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/axobject-query"
+  },
+  {
+    "name": "bail",
+    "version": "2.0.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/bail"
+  },
+  {
+    "name": "boolbase",
+    "version": "2.0.0",
+    "license": "ISC",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/boolbase"
+  },
+  {
+    "name": "ccount",
+    "version": "2.0.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/ccount"
+  },
+  {
+    "name": "character-entities-html4",
+    "version": "2.1.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/character-entities-html4"
+  },
+  {
+    "name": "character-entities-legacy",
+    "version": "3.0.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/character-entities-legacy"
+  },
+  {
+    "name": "chokidar",
+    "version": "5.0.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/chokidar"
+  },
+  {
+    "name": "chrome-launcher",
+    "version": "1.2.3",
+    "license": "Apache-2.0",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/chrome-launcher"
+  },
+  {
+    "name": "escape-string-regexp",
+    "version": "4.0.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/chrome-launcher/node_modules/escape-string-regexp"
+  },
+  {
+    "name": "is-docker",
+    "version": "2.2.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/chrome-launcher/node_modules/is-docker"
+  },
+  {
+    "name": "is-wsl",
+    "version": "2.2.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/chrome-launcher/node_modules/is-wsl"
+  },
+  {
+    "name": "chromium-bidi",
+    "version": "157.0.8090-0",
+    "license": "Apache-2.0",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/chromium-bidi"
+  },
+  {
+    "name": "ci-info",
+    "version": "4.5.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/ci-info"
+  },
+  {
+    "name": "cliui",
+    "version": "9.0.1",
+    "license": "ISC",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/cliui"
+  },
+  {
+    "name": "ansi-regex",
+    "version": "6.6.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/cliui/node_modules/ansi-regex"
+  },
+  {
+    "name": "emoji-regex",
+    "version": "10.6.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/cliui/node_modules/emoji-regex"
+  },
+  {
+    "name": "string-width",
+    "version": "7.2.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/cliui/node_modules/string-width"
+  },
+  {
+    "name": "strip-ansi",
+    "version": "7.2.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/cliui/node_modules/strip-ansi"
+  },
+  {
+    "name": "clsx",
+    "version": "2.1.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/clsx"
+  },
+  {
+    "name": "comma-separated-tokens",
+    "version": "2.0.3",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/comma-separated-tokens"
+  },
+  {
+    "name": "commander",
+    "version": "11.1.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/commander"
+  },
+  {
+    "name": "common-ancestor-path",
+    "version": "2.0.0",
+    "license": "BlueOak-1.0.0",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/common-ancestor-path"
+  },
+  {
+    "name": "configstore",
+    "version": "8.0.0",
+    "license": "BSD-2-Clause",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/configstore"
+  },
+  {
+    "name": "cookie",
+    "version": "2.0.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/cookie"
+  },
+  {
+    "name": "cookie-es",
+    "version": "1.2.3",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/cookie-es"
+  },
+  {
+    "name": "crossws",
+    "version": "0.3.5",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/crossws"
+  },
+  {
+    "name": "csp_evaluator",
+    "version": "1.1.8",
+    "license": "Apache-2.0",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/csp_evaluator"
+  },
+  {
+    "name": "css-select",
+    "version": "7.0.0",
+    "license": "BSD-2-Clause",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/css-select"
+  },
+  {
+    "name": "css-tree",
+    "version": "3.2.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/css-tree"
+  },
+  {
+    "name": "css-what",
+    "version": "8.1.0",
+    "license": "BSD-2-Clause",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/css-what"
+  },
+  {
+    "name": "csso",
+    "version": "5.0.5",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/csso"
+  },
+  {
+    "name": "css-tree",
+    "version": "2.2.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/csso/node_modules/css-tree"
+  },
+  {
+    "name": "mdn-data",
+    "version": "2.0.28",
+    "license": "CC0-1.0",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/csso/node_modules/mdn-data"
+  },
+  {
+    "name": "debug",
+    "version": "4.4.3",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/debug"
+  },
+  {
+    "name": "defu",
+    "version": "6.1.7",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/defu"
+  },
+  {
+    "name": "dequal",
+    "version": "2.0.3",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/dequal"
+  },
+  {
+    "name": "destr",
+    "version": "2.0.5",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/destr"
+  },
+  {
+    "name": "detect-libc",
+    "version": "2.1.2",
+    "license": "Apache-2.0",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/detect-libc"
+  },
+  {
+    "name": "devalue",
+    "version": "6.0.4",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/devalue"
+  },
+  {
+    "name": "devlop",
+    "version": "1.1.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/devlop"
+  },
+  {
+    "name": "devtools-protocol",
+    "version": "0.0.1774225",
+    "license": "BSD-3-Clause",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/devtools-protocol"
+  },
+  {
+    "name": "diff",
+    "version": "9.0.0",
+    "license": "BSD-3-Clause",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/diff"
+  },
+  {
+    "name": "dom-serializer",
+    "version": "3.2.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/dom-serializer"
+  },
+  {
+    "name": "domelementtype",
+    "version": "3.0.0",
+    "license": "BSD-2-Clause",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/domelementtype"
+  },
+  {
+    "name": "domhandler",
+    "version": "6.0.1",
+    "license": "BSD-2-Clause",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/domhandler"
+  },
+  {
+    "name": "domutils",
+    "version": "4.1.2",
+    "license": "BSD-2-Clause",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/domutils"
+  },
+  {
+    "name": "dot-prop",
+    "version": "10.2.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/dot-prop"
+  },
+  {
+    "name": "dset",
+    "version": "3.1.4",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/dset"
+  },
+  {
+    "name": "emmet",
+    "version": "2.4.11",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/emmet"
+  },
+  {
+    "name": "enquirer",
+    "version": "2.4.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/enquirer"
+  },
+  {
+    "name": "entities",
+    "version": "9.0.0",
+    "license": "BSD-2-Clause",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/entities"
+  },
+  {
+    "name": "es-module-lexer",
+    "version": "3.0.6",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/es-module-lexer"
+  },
+  {
+    "name": "esbuild",
+    "version": "0.28.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/esbuild"
+  },
+  {
+    "name": "escalade",
+    "version": "3.2.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/escalade"
+  },
+  {
+    "name": "esrap",
+    "version": "2.4.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/esrap"
+  },
+  {
+    "name": "extend",
+    "version": "3.0.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/extend"
+  },
+  {
+    "name": "fast-deep-equal",
+    "version": "3.1.3",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/fast-deep-equal"
+  },
+  {
+    "name": "fast-string-truncated-width",
+    "version": "3.0.3",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/fast-string-truncated-width"
+  },
+  {
+    "name": "fast-string-width",
+    "version": "3.0.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/fast-string-width"
+  },
+  {
+    "name": "fast-uri",
+    "version": "3.1.9",
+    "license": "BSD-3-Clause",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/fast-uri"
+  },
+  {
+    "name": "fast-wrap-ansi",
+    "version": "0.2.4",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/fast-wrap-ansi"
+  },
+  {
+    "name": "fdir",
+    "version": "6.5.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/fdir"
+  },
+  {
+    "name": "flattie",
+    "version": "1.1.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/flattie"
+  },
+  {
+    "name": "fnv1a-64",
+    "version": "0.1.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/fnv1a-64"
+  },
+  {
+    "name": "fontace",
+    "version": "0.4.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/fontace"
+  },
+  {
+    "name": "fontkitten",
+    "version": "1.0.3",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/fontkitten"
+  },
+  {
+    "name": "fsevents",
+    "version": "2.3.3",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/fsevents"
+  },
+  {
+    "name": "get-caller-file",
+    "version": "2.0.5",
+    "license": "ISC",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/get-caller-file"
+  },
+  {
+    "name": "get-east-asian-width",
+    "version": "1.7.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/get-east-asian-width"
+  },
+  {
+    "name": "get-tsconfig",
+    "version": "5.0.0-beta.7",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/get-tsconfig"
+  },
+  {
+    "name": "github-slugger",
+    "version": "2.0.0",
+    "license": "ISC",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/github-slugger"
+  },
+  {
+    "name": "graceful-fs",
+    "version": "4.2.12",
+    "license": "BlueOak-1.0.0",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/graceful-fs"
+  },
+  {
+    "name": "h3",
+    "version": "1.15.11",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/h3"
+  },
+  {
+    "name": "hast-util-to-html",
+    "version": "9.0.7",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/hast-util-to-html"
+  },
+  {
+    "name": "hast-util-whitespace",
+    "version": "3.0.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/hast-util-whitespace"
+  },
+  {
+    "name": "html-escaper",
+    "version": "3.0.3",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/html-escaper"
+  },
+  {
+    "name": "html-void-elements",
+    "version": "3.0.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/html-void-elements"
+  },
+  {
+    "name": "http-cache-semantics",
+    "version": "4.3.0",
+    "license": "BSD-2-Clause",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/http-cache-semantics"
+  },
+  {
+    "name": "http-link-header",
+    "version": "1.1.4",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/http-link-header"
+  },
+  {
+    "name": "image-ssim",
+    "version": "0.2.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/image-ssim"
+  },
+  {
+    "name": "intl-messageformat",
+    "version": "12.2.2",
+    "license": "BSD-3-Clause",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/intl-messageformat"
+  },
+  {
+    "name": "iron-webcrypto",
+    "version": "1.2.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/iron-webcrypto"
+  },
+  {
+    "name": "is-docker",
+    "version": "4.0.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/is-docker"
+  },
+  {
+    "name": "is-plain-obj",
+    "version": "4.1.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/is-plain-obj"
+  },
+  {
+    "name": "is-safe-filename",
+    "version": "0.1.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/is-safe-filename"
+  },
+  {
+    "name": "jpeg-js",
+    "version": "0.4.4",
+    "license": "BSD-3-Clause",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/jpeg-js"
+  },
+  {
+    "name": "js-library-detector",
+    "version": "6.7.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/js-library-detector"
+  },
+  {
+    "name": "json-schema-traverse",
+    "version": "1.0.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/json-schema-traverse"
+  },
+  {
+    "name": "jsonc-parser",
+    "version": "3.3.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/jsonc-parser"
+  },
+  {
+    "name": "kleur",
+    "version": "4.1.5",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/kleur"
+  },
+  {
+    "name": "lighthouse",
+    "version": "13.9.1",
+    "license": "Apache-2.0",
+    "scope": "build și test",
+    "optional": false,
+    "direct": true,
+    "path": "node_modules/lighthouse"
+  },
+  {
+    "name": "lighthouse-logger",
+    "version": "2.0.2",
+    "license": "Apache-2.0",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/lighthouse-logger"
+  },
+  {
+    "name": "lighthouse-stack-packs",
+    "version": "1.12.3",
+    "license": "Apache-2.0",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/lighthouse-stack-packs"
+  },
+  {
+    "name": "yargs-parser",
+    "version": "22.0.0",
+    "license": "ISC",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/lighthouse/node_modules/yargs-parser"
+  },
+  {
+    "name": "lightningcss",
+    "version": "1.33.0",
+    "license": "MPL-2.0",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/lightningcss"
+  },
+  {
+    "name": "lightningcss-android-arm64",
+    "version": "1.33.0",
+    "license": "MPL-2.0",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/lightningcss-android-arm64"
+  },
+  {
+    "name": "lightningcss-darwin-arm64",
+    "version": "1.33.0",
+    "license": "MPL-2.0",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/lightningcss-darwin-arm64"
+  },
+  {
+    "name": "lightningcss-darwin-x64",
+    "version": "1.33.0",
+    "license": "MPL-2.0",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/lightningcss-darwin-x64"
+  },
+  {
+    "name": "lightningcss-freebsd-x64",
+    "version": "1.33.0",
+    "license": "MPL-2.0",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/lightningcss-freebsd-x64"
+  },
+  {
+    "name": "lightningcss-linux-arm-gnueabihf",
+    "version": "1.33.0",
+    "license": "MPL-2.0",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/lightningcss-linux-arm-gnueabihf"
+  },
+  {
+    "name": "lightningcss-linux-arm64-gnu",
+    "version": "1.33.0",
+    "license": "MPL-2.0",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/lightningcss-linux-arm64-gnu"
+  },
+  {
+    "name": "lightningcss-linux-arm64-musl",
+    "version": "1.33.0",
+    "license": "MPL-2.0",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/lightningcss-linux-arm64-musl"
+  },
+  {
+    "name": "lightningcss-linux-x64-gnu",
+    "version": "1.33.0",
+    "license": "MPL-2.0",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/lightningcss-linux-x64-gnu"
+  },
+  {
+    "name": "lightningcss-linux-x64-musl",
+    "version": "1.33.0",
+    "license": "MPL-2.0",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/lightningcss-linux-x64-musl"
+  },
+  {
+    "name": "lightningcss-win32-arm64-msvc",
+    "version": "1.33.0",
+    "license": "MPL-2.0",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/lightningcss-win32-arm64-msvc"
+  },
+  {
+    "name": "lightningcss-win32-x64-msvc",
+    "version": "1.33.0",
+    "license": "MPL-2.0",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/lightningcss-win32-x64-msvc"
+  },
+  {
+    "name": "lru-cache",
+    "version": "11.6.6",
+    "license": "BlueOak-1.0.0",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/lru-cache"
+  },
+  {
+    "name": "magic-string",
+    "version": "1.5.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/magic-string"
+  },
+  {
+    "name": "magicast",
+    "version": "0.5.5",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/magicast"
+  },
+  {
+    "name": "marky",
+    "version": "1.3.0",
+    "license": "Apache-2.0",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/marky"
+  },
+  {
+    "name": "mdast-util-to-hast",
+    "version": "13.2.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/mdast-util-to-hast"
+  },
+  {
+    "name": "mdn-data",
+    "version": "2.27.1",
+    "license": "CC0-1.0",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/mdn-data"
+  },
+  {
+    "name": "micromark-util-character",
+    "version": "2.1.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/micromark-util-character"
+  },
+  {
+    "name": "micromark-util-encode",
+    "version": "2.0.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/micromark-util-encode"
+  },
+  {
+    "name": "micromark-util-sanitize-uri",
+    "version": "2.0.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/micromark-util-sanitize-uri"
+  },
+  {
+    "name": "micromark-util-symbol",
+    "version": "2.0.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/micromark-util-symbol"
+  },
+  {
+    "name": "micromark-util-types",
+    "version": "2.0.3",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/micromark-util-types"
+  },
+  {
+    "name": "mitt",
+    "version": "3.0.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/mitt"
+  },
+  {
+    "name": "modern-tar",
+    "version": "0.8.7",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/modern-tar"
+  },
+  {
+    "name": "mri",
+    "version": "1.2.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/mri"
+  },
+  {
+    "name": "mrmime",
+    "version": "2.0.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/mrmime"
+  },
+  {
+    "name": "ms",
+    "version": "2.1.3",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/ms"
+  },
+  {
+    "name": "muggle-string",
+    "version": "1.0.6",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/muggle-string"
+  },
+  {
+    "name": "nanoid",
+    "version": "3.3.20",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/nanoid"
+  },
+  {
+    "name": "napi-windows-process-start-time",
+    "version": "0.1.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/napi-windows-process-start-time"
+  },
+  {
+    "name": "neotraverse",
+    "version": "1.0.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/neotraverse"
+  },
+  {
+    "name": "nlcst-to-string",
+    "version": "4.0.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/nlcst-to-string"
+  },
+  {
+    "name": "node-fetch-native",
+    "version": "1.6.7",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/node-fetch-native"
+  },
+  {
+    "name": "node-mock-http",
+    "version": "1.0.5",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/node-mock-http"
+  },
+  {
+    "name": "nodemailer",
+    "version": "11.0.2",
+    "license": "MIT-0",
+    "scope": "runtime",
+    "optional": false,
+    "direct": true,
+    "path": "node_modules/nodemailer"
+  },
+  {
+    "name": "normalize-path",
+    "version": "3.0.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/normalize-path"
+  },
+  {
+    "name": "nth-check",
+    "version": "3.0.1",
+    "license": "BSD-2-Clause",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/nth-check"
+  },
+  {
+    "name": "obug",
+    "version": "3.0.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/obug"
+  },
+  {
+    "name": "ofetch",
+    "version": "1.5.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/ofetch"
+  },
+  {
+    "name": "oniguruma-parser",
+    "version": "0.12.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/oniguruma-parser"
+  },
+  {
+    "name": "oniguruma-to-es",
+    "version": "4.3.6",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/oniguruma-to-es"
+  },
+  {
+    "name": "p-limit",
+    "version": "7.3.3",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/p-limit"
+  },
+  {
+    "name": "p-queue",
+    "version": "10.0.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/p-queue"
+  },
+  {
+    "name": "package-manager-detector",
+    "version": "1.10.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/package-manager-detector"
+  },
+  {
+    "name": "parse5",
+    "version": "8.1.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": true,
+    "path": "node_modules/parse5"
+  },
+  {
+    "name": "path-browserify",
+    "version": "1.0.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/path-browserify"
+  },
+  {
+    "name": "pg",
+    "version": "8.23.1",
+    "license": "MIT",
+    "scope": "runtime",
+    "optional": false,
+    "direct": true,
+    "path": "node_modules/pg"
+  },
+  {
+    "name": "pg-cloudflare",
+    "version": "1.4.1",
+    "license": "MIT",
+    "scope": "runtime",
+    "optional": true,
+    "direct": false,
+    "path": "node_modules/pg-cloudflare"
+  },
+  {
+    "name": "pg-connection-string",
+    "version": "2.14.1",
+    "license": "MIT",
+    "scope": "runtime",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/pg-connection-string"
+  },
+  {
+    "name": "pg-int8",
+    "version": "1.0.1",
+    "license": "ISC",
+    "scope": "runtime",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/pg-int8"
+  },
+  {
+    "name": "pg-pool",
+    "version": "3.14.0",
+    "license": "MIT",
+    "scope": "runtime",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/pg-pool"
+  },
+  {
+    "name": "pg-protocol",
+    "version": "1.16.1",
+    "license": "MIT",
+    "scope": "runtime",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/pg-protocol"
+  },
+  {
+    "name": "pg-types",
+    "version": "2.2.0",
+    "license": "MIT",
+    "scope": "runtime",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/pg-types"
+  },
+  {
+    "name": "pgpass",
+    "version": "1.0.5",
+    "license": "MIT",
+    "scope": "runtime",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/pgpass"
+  },
+  {
+    "name": "piccolore",
+    "version": "0.1.3",
+    "license": "ISC",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/piccolore"
+  },
+  {
+    "name": "picocolors",
+    "version": "1.1.1",
+    "license": "ISC",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/picocolors"
+  },
+  {
+    "name": "picomatch",
+    "version": "4.0.7",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/picomatch"
+  },
+  {
+    "name": "playwright",
+    "version": "1.66.1",
+    "license": "Apache-2.0",
+    "scope": "build și test",
+    "optional": false,
+    "direct": true,
+    "path": "node_modules/playwright"
+  },
+  {
+    "name": "playwright-core",
+    "version": "1.66.1",
+    "license": "Apache-2.0",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/playwright-core"
+  },
+  {
+    "name": "postcss",
+    "version": "8.5.35",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/postcss"
+  },
+  {
+    "name": "postgres-array",
+    "version": "2.0.0",
+    "license": "MIT",
+    "scope": "runtime",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/postgres-array"
+  },
+  {
+    "name": "postgres-bytea",
+    "version": "1.0.1",
+    "license": "MIT",
+    "scope": "runtime",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/postgres-bytea"
+  },
+  {
+    "name": "postgres-date",
+    "version": "1.0.7",
+    "license": "MIT",
+    "scope": "runtime",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/postgres-date"
+  },
+  {
+    "name": "postgres-interval",
+    "version": "1.2.0",
+    "license": "MIT",
+    "scope": "runtime",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/postgres-interval"
+  },
+  {
+    "name": "prettier",
+    "version": "3.10.3",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/prettier"
+  },
+  {
+    "name": "prismjs",
+    "version": "1.30.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/prismjs"
+  },
+  {
+    "name": "process-ancestry",
+    "version": "0.1.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/process-ancestry"
+  },
+  {
+    "name": "property-information",
+    "version": "7.2.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/property-information"
+  },
+  {
+    "name": "puppeteer-core",
+    "version": "26.3.0",
+    "license": "Apache-2.0",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/puppeteer-core"
+  },
+  {
+    "name": "devtools-protocol",
+    "version": "0.0.1756183",
+    "license": "BSD-3-Clause",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/puppeteer-core/node_modules/devtools-protocol"
+  },
+  {
+    "name": "radix3",
+    "version": "1.1.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/radix3"
+  },
+  {
+    "name": "readdirp",
+    "version": "5.1.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/readdirp"
+  },
+  {
+    "name": "regex",
+    "version": "6.1.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/regex"
+  },
+  {
+    "name": "regex-recursion",
+    "version": "6.0.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/regex-recursion"
+  },
+  {
+    "name": "regex-utilities",
+    "version": "2.3.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/regex-utilities"
+  },
+  {
+    "name": "request-light",
+    "version": "0.7.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/request-light"
+  },
+  {
+    "name": "require-from-string",
+    "version": "2.0.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/require-from-string"
+  },
+  {
+    "name": "resolve-pkg-maps",
+    "version": "1.0.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/resolve-pkg-maps"
+  },
+  {
+    "name": "retext-smartypants",
+    "version": "6.2.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/retext-smartypants"
+  },
+  {
+    "name": "robots-parser",
+    "version": "3.0.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/robots-parser"
+  },
+  {
+    "name": "rolldown",
+    "version": "1.5.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/rolldown"
+  },
+  {
+    "name": "satteri",
+    "version": "0.11.7",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/satteri"
+  },
+  {
+    "name": "sax",
+    "version": "1.6.1",
+    "license": "BlueOak-1.0.0",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/sax"
+  },
+  {
+    "name": "semver",
+    "version": "7.8.6",
+    "license": "ISC",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/semver"
+  },
+  {
+    "name": "sharp",
+    "version": "0.35.6",
+    "license": "Apache-2.0",
+    "scope": "build și test",
+    "optional": false,
+    "direct": true,
+    "path": "node_modules/sharp"
+  },
+  {
+    "name": "shiki",
+    "version": "4.8.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/shiki"
+  },
+  {
+    "name": "sisteransi",
+    "version": "2.0.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/sisteransi"
+  },
+  {
+    "name": "smol-toml",
+    "version": "1.9.1",
+    "license": "BSD-3-Clause",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/smol-toml"
+  },
+  {
+    "name": "source-map-js",
+    "version": "1.3.0",
+    "license": "BSD-3-Clause",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/source-map-js"
+  },
+  {
+    "name": "space-separated-tokens",
+    "version": "2.0.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/space-separated-tokens"
+  },
+  {
+    "name": "speedline-core",
+    "version": "1.5.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/speedline-core"
+  },
+  {
+    "name": "split2",
+    "version": "4.2.0",
+    "license": "ISC",
+    "scope": "runtime",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/split2"
+  },
+  {
+    "name": "string-width",
+    "version": "8.3.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/string-width"
+  },
+  {
+    "name": "ansi-regex",
+    "version": "6.6.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/string-width/node_modules/ansi-regex"
+  },
+  {
+    "name": "strip-ansi",
+    "version": "7.2.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/string-width/node_modules/strip-ansi"
+  },
+  {
+    "name": "stringify-entities",
+    "version": "4.0.5",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/stringify-entities"
+  },
+  {
+    "name": "strip-ansi",
+    "version": "6.0.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/strip-ansi"
+  },
+  {
+    "name": "stubborn-fs",
+    "version": "2.0.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/stubborn-fs"
+  },
+  {
+    "name": "stubborn-utils",
+    "version": "1.0.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/stubborn-utils"
+  },
+  {
+    "name": "svgo",
+    "version": "4.1.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/svgo"
+  },
+  {
+    "name": "tagged-tag",
+    "version": "1.0.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/tagged-tag"
+  },
+  {
+    "name": "third-party-web",
+    "version": "0.30.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/third-party-web"
+  },
+  {
+    "name": "tiny-inflate",
+    "version": "1.0.3",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/tiny-inflate"
+  },
+  {
+    "name": "tinyclip",
+    "version": "1.0.4",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/tinyclip"
+  },
+  {
+    "name": "tinyexec",
+    "version": "1.6.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/tinyexec"
+  },
+  {
+    "name": "tinyglobby",
+    "version": "0.2.17",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/tinyglobby"
+  },
+  {
+    "name": "tinyps",
+    "version": "0.5.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/tinyps"
+  },
+  {
+    "name": "tldts-core",
+    "version": "7.6.10",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/tldts-core"
+  },
+  {
+    "name": "tldts-icann",
+    "version": "7.6.10",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/tldts-icann"
+  },
+  {
+    "name": "trim-lines",
+    "version": "3.0.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/trim-lines"
+  },
+  {
+    "name": "trough",
+    "version": "2.2.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/trough"
+  },
+  {
+    "name": "tslib",
+    "version": "2.9.1",
+    "license": "0BSD",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/tslib"
+  },
+  {
+    "name": "type-fest",
+    "version": "5.10.0",
+    "license": "(MIT OR CC0-1.0)",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/type-fest"
+  },
+  {
+    "name": "typed-query-selector",
+    "version": "2.12.4",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/typed-query-selector"
+  },
+  {
+    "name": "typesafe-path",
+    "version": "0.2.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/typesafe-path"
+  },
+  {
+    "name": "typescript",
+    "version": "5.9.3",
+    "license": "Apache-2.0",
+    "scope": "build și test",
+    "optional": false,
+    "direct": true,
+    "path": "node_modules/typescript"
+  },
+  {
+    "name": "typescript-auto-import-cache",
+    "version": "0.3.6",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/typescript-auto-import-cache"
+  },
+  {
+    "name": "ufo",
+    "version": "1.6.4",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/ufo"
+  },
+  {
+    "name": "ultrahtml",
+    "version": "1.7.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/ultrahtml"
+  },
+  {
+    "name": "uncrypto",
+    "version": "0.1.3",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/uncrypto"
+  },
+  {
+    "name": "undici",
+    "version": "8.14.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/undici"
+  },
+  {
+    "name": "undici-types",
+    "version": "7.24.6",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/undici-types"
+  },
+  {
+    "name": "unified",
+    "version": "11.0.5",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/unified"
+  },
+  {
+    "name": "unifont",
+    "version": "1.1.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/unifont"
+  },
+  {
+    "name": "unist-util-is",
+    "version": "6.0.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/unist-util-is"
+  },
+  {
+    "name": "unist-util-position",
+    "version": "5.0.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/unist-util-position"
+  },
+  {
+    "name": "unist-util-stringify-position",
+    "version": "4.0.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/unist-util-stringify-position"
+  },
+  {
+    "name": "unist-util-visit",
+    "version": "5.2.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/unist-util-visit"
+  },
+  {
+    "name": "unist-util-visit-parents",
+    "version": "6.1.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/unist-util-visit-parents"
+  },
+  {
+    "name": "unstorage",
+    "version": "1.17.6",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/unstorage"
+  },
+  {
+    "name": "verkit",
+    "version": "0.5.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/verkit"
+  },
+  {
+    "name": "vfile",
+    "version": "6.0.3",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/vfile"
+  },
+  {
+    "name": "vfile-message",
+    "version": "4.0.4",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/vfile-message"
+  },
+  {
+    "name": "vite",
+    "version": "8.4.5",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/vite"
+  },
+  {
+    "name": "vitefu",
+    "version": "1.1.4",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/vitefu"
+  },
+  {
+    "name": "volar-service-css",
+    "version": "0.0.72",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/volar-service-css"
+  },
+  {
+    "name": "volar-service-emmet",
+    "version": "0.0.72",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/volar-service-emmet"
+  },
+  {
+    "name": "volar-service-html",
+    "version": "0.0.72",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/volar-service-html"
+  },
+  {
+    "name": "volar-service-prettier",
+    "version": "0.0.72",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/volar-service-prettier"
+  },
+  {
+    "name": "volar-service-typescript",
+    "version": "0.0.72",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/volar-service-typescript"
+  },
+  {
+    "name": "volar-service-typescript-twoslash-queries",
+    "version": "0.0.72",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/volar-service-typescript-twoslash-queries"
+  },
+  {
+    "name": "volar-service-yaml",
+    "version": "0.0.72",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/volar-service-yaml"
+  },
+  {
+    "name": "vscode-css-languageservice",
+    "version": "6.3.10",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/vscode-css-languageservice"
+  },
+  {
+    "name": "vscode-languageserver-types",
+    "version": "3.17.5",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/vscode-css-languageservice/node_modules/vscode-languageserver-types"
+  },
+  {
+    "name": "vscode-html-languageservice",
+    "version": "5.6.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/vscode-html-languageservice"
+  },
+  {
+    "name": "vscode-jsonrpc",
+    "version": "10.0.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/vscode-jsonrpc"
+  },
+  {
+    "name": "vscode-languageserver",
+    "version": "9.0.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/vscode-languageserver"
+  },
+  {
+    "name": "vscode-languageserver-protocol",
+    "version": "3.18.7",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/vscode-languageserver-protocol"
+  },
+  {
+    "name": "vscode-languageserver-textdocument",
+    "version": "1.0.16",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/vscode-languageserver-textdocument"
+  },
+  {
+    "name": "vscode-languageserver-types",
+    "version": "3.18.6",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/vscode-languageserver-types"
+  },
+  {
+    "name": "vscode-jsonrpc",
+    "version": "8.2.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/vscode-languageserver/node_modules/vscode-jsonrpc"
+  },
+  {
+    "name": "vscode-languageserver-protocol",
+    "version": "3.17.5",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/vscode-languageserver/node_modules/vscode-languageserver-protocol"
+  },
+  {
+    "name": "vscode-languageserver-types",
+    "version": "3.17.5",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/vscode-languageserver/node_modules/vscode-languageserver-types"
+  },
+  {
+    "name": "vscode-nls",
+    "version": "5.2.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/vscode-nls"
+  },
+  {
+    "name": "vscode-uri",
+    "version": "3.2.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/vscode-uri"
+  },
+  {
+    "name": "webdriver-bidi-protocol",
+    "version": "1.0.2",
+    "license": "Apache-2.0",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/webdriver-bidi-protocol"
+  },
+  {
+    "name": "when-exit",
+    "version": "2.1.5",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/when-exit"
+  },
+  {
+    "name": "wrap-ansi",
+    "version": "9.0.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/wrap-ansi"
+  },
+  {
+    "name": "ansi-regex",
+    "version": "6.6.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/wrap-ansi/node_modules/ansi-regex"
+  },
+  {
+    "name": "emoji-regex",
+    "version": "10.6.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/wrap-ansi/node_modules/emoji-regex"
+  },
+  {
+    "name": "string-width",
+    "version": "7.2.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/wrap-ansi/node_modules/string-width"
+  },
+  {
+    "name": "strip-ansi",
+    "version": "7.2.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/wrap-ansi/node_modules/strip-ansi"
+  },
+  {
+    "name": "ws",
+    "version": "8.23.4",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/ws"
+  },
+  {
+    "name": "xdg-basedir",
+    "version": "5.1.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/xdg-basedir"
+  },
+  {
+    "name": "xtend",
+    "version": "4.0.2",
+    "license": "MIT",
+    "scope": "runtime",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/xtend"
+  },
+  {
+    "name": "xxhash-wasm",
+    "version": "1.1.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/xxhash-wasm"
+  },
+  {
+    "name": "y18n",
+    "version": "5.0.8",
+    "license": "ISC",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/y18n"
+  },
+  {
+    "name": "yaml",
+    "version": "2.9.1",
+    "license": "ISC",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/yaml"
+  },
+  {
+    "name": "yaml-language-server",
+    "version": "1.24.0",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/yaml-language-server"
+  },
+  {
+    "name": "request-light",
+    "version": "0.5.8",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/yaml-language-server/node_modules/request-light"
+  },
+  {
+    "name": "vscode-languageserver-types",
+    "version": "3.17.5",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/yaml-language-server/node_modules/vscode-languageserver-types"
+  },
+  {
+    "name": "yaml",
+    "version": "2.8.3",
+    "license": "ISC",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/yaml-language-server/node_modules/yaml"
+  },
+  {
+    "name": "yargs",
+    "version": "18.2.1",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/yargs"
+  },
+  {
+    "name": "yargs-parser",
+    "version": "22.0.1",
+    "license": "ISC",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/yargs-parser"
+  },
+  {
+    "name": "yocto-queue",
+    "version": "1.2.2",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/yocto-queue"
+  },
+  {
+    "name": "zod",
+    "version": "4.6.7",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/zod"
+  },
+  {
+    "name": "zwitch",
+    "version": "2.0.4",
+    "license": "MIT",
+    "scope": "build și test",
+    "optional": false,
+    "direct": false,
+    "path": "node_modules/zwitch"
+  }
+]

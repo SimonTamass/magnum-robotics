@@ -1,0 +1,113 @@
+---
+import Site from '../../../layouts/Site.astro';
+import ProductCard from '../../../components/ProductCard.astro';
+import Inquiry from '../../../components/Inquiry.astro';
+import Pic from '../../../components/Pic.astro';
+import SectionHead from '../../../components/SectionHead.astro';
+import Fata from '../../../components/Fata.astro';
+import Icon from '../../../components/Icon.astro';
+import { applications, products } from '@data/site';
+import { sceneOf, CONCEPT } from '../../../data/media';
+export function getStaticPaths() {
+  return applications.map(application => ({ params: { slug: application.slug }, props: { application } }));
+}
+const { application } = Astro.props;
+const relevant = products.filter(product => product.applications.includes(application.slug));
+const scene = sceneOf(application.slug);
+const rest = relevant.length % 3;
+---
+<Site title={application.name} crumbs={[{ label: 'Aplicații', href: '/ro/aplicatii/' }]} world="cerneala">
+  <section class="on w-cerneala intro">
+    <div class="wrap grid">
+      <div class="five text">
+        <h1>{application.name}</h1>
+        <p class="lead">{application.summary}</p>
+        <a class="btn" href="#inquiry">Discută un proiect<Icon name="down" size={18} /></a>
+      </div>
+      <figure class="seven portal">
+        <Pic name={scene.wide} alt={scene.alt} sizes="(max-width: 719px) 140vw, (max-width: 1119px) 74vw, 840px" eager />
+        <figcaption class="concept">{CONCEPT}</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="wrap block grid challenge">
+    <div class="seven">
+      <h2>Provocarea</h2>
+      <p class="problem">{application.problem}</p>
+    </div>
+    <div class="five">
+      <h2 class="minor">Beneficii</h2>
+      <ul class="checks">{application.benefits.map(text => <li><Icon name="check" size={22} /><span>{text}</span></li>)}</ul>
+    </div>
+  </section>
+
+  {relevant.length > 0 && <section class="block tint">
+    <div class="wrap">
+      <SectionHead title="Roboți pentru acest domeniu" href="/ro/roboti/" label="Vezi catalogul" />
+      <div class="tiles pairs">
+        {relevant.map(product => <ProductCard product={product} />)}
+        {rest > 0 && <a class:list={['open', 'on', 'w-cerneala', { odd: relevant.length % 2 === 1 }]} href="#inquiry" style={'--span:' + (3 - rest)}>
+          <Fata mood="cauta" track />
+          <h3>Ce vrei să automatizezi?</h3>
+          <span>Discută un proiect<b><Icon name="down" size={22} /></b></span>
+        </a>}
+      </div>
+    </div>
+  </section>}
+
+  <section class="ask on w-rosu block">
+    <div class="wrap grid">
+      <div class="four">
+        <Fata screen track face class="ecran" />
+        <h2>Descrie proiectul tău</h2>
+        <p>Ce activitate vrei să automatizezi? <span class="nb">Spune-ne</span> cum se desfășoară acum și ce ai vrea să schimbi.</p>
+      </div>
+      <div class="eight"><div class="inquiry-box w-alb"><Inquiry application={application.name} /></div></div>
+    </div>
+  </section>
+</Site>
+<style>
+  .intro { padding-top: 84px; }
+  .intro .grid { align-items: center; }
+  .text { padding-bottom: var(--space); }
+  h1 { font-size: clamp(2.875rem, 1.4rem + 4.8vw, 5.875rem); color: var(--galben); }
+  .lead { margin: 22px 0 36px; max-width: 21em; }
+  .intro .btn:hover :global(.icon) { transform: translateY(4px); }
+  .portal { position: relative; align-self: end; justify-self: center; width: min(100%, 536px); aspect-ratio: 1 / 1.05; background: var(--galben); border-radius: var(--poarta); padding: clamp(9px, 1.15vw, 18px) clamp(9px, 1.15vw, 18px) 0; }
+  .portal :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: right center; border-radius: var(--poarta); }
+  .portal .concept { right: 50%; translate: 50% 0; white-space: nowrap; }
+
+  .problem { margin-top: 26px; font-size: clamp(1.3125rem, 1.05rem + 1vw, 1.875rem); line-height: 1.42; font-weight: 500; letter-spacing: -.02em; color: var(--ink); padding-right: 10%; }
+  .minor { font-size: 1.5rem; letter-spacing: -.02em; margin-bottom: 22px; }
+
+  .open { grid-column: span var(--span); min-height: 420px; display: flex; flex-direction: column; justify-content: space-between; gap: 36px; padding: clamp(32px, 4vw, 64px); border-radius: var(--radius); }
+  .open :global(.fata) { --e: clamp(24px, 2.8vw, 44px); align-self: start; color: var(--galben); }
+  .open h3 { font-size: clamp(2rem, 1.2rem + 2.4vw, 4rem); max-width: 12ch; letter-spacing: -.04em; line-height: 1.04; }
+  .open > span { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-weight: 600; }
+  .open b { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--galben); color: var(--ink); transition: transform var(--fast); }
+  .open:is(:hover, :focus-visible) b { transform: translateY(6px); }
+
+  .ask .four { padding-right: 8%; }
+  .ask .four :global(.ecran) { --e: 26px; aspect-ratio: 16 / 9.4; margin-bottom: 36px; }
+  .ask p { margin-top: 22px; }
+
+  @media (max-width: 1119px) {
+    .problem { padding-right: 0; }
+    .open { grid-column: auto; padding: 28px; }
+    .open:not(.odd) { display: none; }
+    .open h3 { font-size: 2rem; }
+    .ask .grid > div { grid-column: 1 / -1; padding: 0; }
+    .ask .four :global(.ecran) { --e: 18px; width: 190px; aspect-ratio: 16 / 10; margin-bottom: 24px; border-radius: 24px; }
+    .ask p { max-width: 48ch; margin-block: 16px; }
+  }
+  @media (max-width: 719px) {
+    .intro { padding-top: 76px; }
+    .text { padding-bottom: 20px; }
+    .lead { margin: 14px 0 24px; }
+    .portal { max-width: 430px; }
+    .challenge { row-gap: 40px; }
+    .problem { margin-top: 18px; }
+    .open { display: none; }
+  }
+</style>

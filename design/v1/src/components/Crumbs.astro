@@ -1,0 +1,24 @@
+---
+interface Props { items: { label: string; href: string }[]; current: string; }
+const { items, current } = Astro.props;
+---
+<nav class="crumbs" aria-label="Parcurs">
+  <ol class="wrap">
+    <li><a href="/ro/">Acasă</a></li>
+    {items.map(item => <li><a href={item.href}>{item.label}</a></li>)}
+    <li><span aria-current="page">{current}</span></li>
+  </ol>
+</nav>
+<style>
+  /* A morzsa az útvonal kicsiben: vonal a megállók között, okker pont a jelenlegi oldalnál */
+  .crumbs { background: var(--tencuiala); }
+  ol { list-style: none; padding: 0; display: flex; flex-wrap: wrap; align-items: center; padding-block: 18px 0; font-size: .9063rem; }
+  li { display: flex; align-items: center; min-height: 32px; }
+  li + li::before { content: ""; width: 20px; height: 2px; margin-inline: 10px; background: var(--azurit-200); }
+  li:last-child::before { background: linear-gradient(var(--azurit-600), var(--azurit-600)); }
+  a { color: var(--azurit-600); }
+  a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  span { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 550; }
+  span::before { content: ""; flex: none; width: 16px; height: 16px; margin-left: -10px; border-radius: 50%; background: var(--ocru); border: 3px solid var(--azurit-600); }
+  @media (max-width: 719px) { ol { padding-top: 12px; font-size: .875rem; } li + li::before { width: 12px; margin-inline: 7px; } span::before { margin-left: -7px; } }
+</style>

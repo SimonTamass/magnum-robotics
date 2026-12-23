@@ -1,0 +1,53 @@
+/* MAGNUM ROBOTICS · design v3 · tokenek
+   Minden feladat saját színvilágot kap. A fal, a kapu és a padló egyetlen szín árnyalatai, előttük áll a fehér robot. */
+:root {
+  /* Cinóber · márkaszín, elsődleges művelet, szállítás */
+  --rosu: #dc3417;       --rosu-adanc: #8a1208;     --rosu-podea: #c42a10;     --rosu-lumina: #f4583a;     --rosu-50: #ffece6;
+  /* Lagúna · takarítás, klinikák */
+  --laguna: #0b6b73;     --laguna-adanc: #043a41;   --laguna-podea: #095c63;   --laguna-lumina: #2b8b93;   --laguna-50: #def0ef;
+  /* Szilva · fogadás, szállodák */
+  --pruna: #74214f;      --pruna-adanc: #3b0a28;    --pruna-podea: #641a43;    --pruna-lumina: #96426f;    --pruna-50: #f8e6ef;
+  /* Éjkék · ellenőrzés, logisztika */
+  --noapte: #1b3558;     --noapte-adanc: #0a182c;   --noapte-podea: #162c4b;   --noapte-lumina: #38587f;   --noapte-50: #e3eaf4;
+  /* Barack · komponensek, kiemelt szakaszok */
+  --piersica: #ffbfa8;   --piersica-adanc: #ee8f72; --piersica-podea: #fbb096; --piersica-lumina: #ffd9ca; --piersica-50: #fff1eb;
+  /* Tinta · képernyők, lábléc, szöveg */
+  --cerneala: #1e0b18;   --cerneala-adanc: #0f040b; --cerneala-podea: #170812; --cerneala-lumina: #3a2433;
+  --alb: #ffffff;
+  --ink: var(--cerneala);
+  --muted: #62505c;
+  --line: #e3d8de;
+  --line-strong: #8a7682;
+  /* Visszajelzés */
+  --succes: #1a6b50;     --succes-50: #e2f1eb;
+  --eroare: #b3261e;     --eroare-50: #fbecea;
+
+  --font: "Mona Sans", "Segoe UI", Arial, sans-serif;
+
+  /* 12/8/4 oszlopos rács · értékek az OLDALTERV 2. pontja szerint */
+  --cols: 12;
+  --gap: 24px;
+  --edge: 48px;
+  --space: 72px;
+  --width: 1248px;
+
+  --radius: 32px;
+  --radius-m: 20px;
+  --radius-s: 14px;
+  --poarta: 999px 999px 0 0;
+  --fast: 180ms cubic-bezier(.2, .7, .3, 1);
+  --glide: 620ms cubic-bezier(.2, .8, .2, 1);
+}
+@media (max-width: 1119px) { :root { --cols: 8; --gap: 20px; --edge: 32px; --space: 54px; --radius: 28px; } }
+@media (max-width: 719px) { :root { --cols: 4; --gap: 16px; --edge: 20px; --space: 40px; --radius: 24px; } }
+@media (max-width: 370px) { :root { --edge: 14px; } }
+
+/* Felületek. A w-… osztály csak a változókat állítja, az .on festi ki. Új kategória: egy új sor itt és egy a data/media.ts-ben. */
+:root, .w-alb { --bg: var(--alb); --deep: #efe6eb; --floor: #f3ecf0; --lit: #fff; --tint: #f7f1f4; --fg: var(--ink); --soft: var(--muted); --rule: var(--line); --accent: var(--rosu); --focus: var(--ink); --btn: var(--rosu); --btn-fg: var(--alb); --btn-hot: var(--ink); --btn-hot-fg: var(--alb); }
+.w-rosu, .w-laguna, .w-pruna, .w-noapte, .w-cerneala { --fg: var(--alb); --accent: var(--alb); --focus: var(--alb); --btn: var(--alb); --btn-fg: var(--ink); --btn-hot: var(--ink); --btn-hot-fg: var(--alb); }
+.w-rosu { --bg: var(--rosu); --deep: var(--rosu-adanc); --floor: var(--rosu-podea); --lit: var(--rosu-lumina); --tint: var(--rosu-50); --soft: #fff; --rule: rgb(255 255 255 / 42%); }
+.w-laguna { --bg: var(--laguna); --deep: var(--laguna-adanc); --floor: var(--laguna-podea); --lit: var(--laguna-lumina); --tint: var(--laguna-50); --soft: #e2f3f2; --rule: rgb(255 255 255 / 34%); }
+.w-pruna { --bg: var(--pruna); --deep: var(--pruna-adanc); --floor: var(--pruna-podea); --lit: var(--pruna-lumina); --tint: var(--pruna-50); --soft: #f7e3ed; --rule: rgb(255 255 255 / 32%); }
+.w-noapte { --bg: var(--noapte); --deep: var(--noapte-adanc); --floor: var(--noapte-podea); --lit: var(--noapte-lumina); --tint: var(--noapte-50); --soft: #dde6f2; --rule: rgb(255 255 255 / 28%); }
+.w-cerneala { --bg: var(--cerneala); --deep: var(--cerneala-adanc); --floor: var(--cerneala-podea); --lit: var(--cerneala-lumina); --tint: #f3edf1; --soft: #dccfd7; --rule: rgb(255 255 255 / 24%); --btn-hot: var(--rosu); }
+.w-piersica { --bg: var(--piersica); --deep: var(--piersica-adanc); --floor: var(--piersica-podea); --lit: var(--piersica-lumina); --tint: var(--piersica-50); --fg: var(--ink); --soft: #4a2a33; --rule: rgb(30 11 24 / 28%); --accent: var(--ink); --focus: var(--ink); --btn: var(--ink); --btn-fg: var(--alb); --btn-hot: var(--rosu); --btn-hot-fg: var(--alb); }

@@ -1,0 +1,94 @@
+---
+import { scenarios } from '../data/advice';
+import Icon from './Icon.astro';
+interface Props { application: keyof typeof scenarios; }
+const { application } = Astro.props;
+const scenario = scenarios[application];
+const inputs = [
+  ['Activități pe zi', 10000],
+  ['Minute pe activitate', 1440],
+  ['Zile pe lună', 31]
+] as const;
+---
+<section class="block on w-grafit workload">
+  <div class="wrap grid">
+    <div class="five">
+      <h2>Cât timp ocupă această activitate?</h2>
+      <p>{scenario.metric}</p>
+      <p class="small">Exemplu de calcul. Înlocuiește valorile cu media unei zile obișnuite. Rezultatul arată timpul de lucru actual. Economiile se pot evalua după o probă.</p>
+    </div>
+    <form class="seven" id="workload">
+      <div class="fields">
+        {inputs.map(([name, max], i) => <label>{name}
+          <input type="number" min="1" max={max} inputmode="numeric" step="1" value={scenario.example[i]} required />
+        </label>)}
+      </div>
+      <p class="small error" role="alert" hidden></p>
+      <div class="result">
+        <output></output>
+        <button type="reset"><Icon name="reset" size={17} />Refă exemplul</button>
+      </div>
+      <a class="btn" href="#inquiry">Discută rezultatul<Icon name="down" size={17} /></a>
+      <p class="small">Poți adăuga calculul în mesaj înainte de trimitere.</p>
+    </form>
+  </div>
+</section>
+<script>
+  const calculator = document.querySelector<HTMLFormElement>('#workload');
+  if (calculator) {
+    const fields = Array.from(calculator.querySelectorAll('input'));
+    const output = calculator.querySelector('output')!;
+    const error = calculator.querySelector<HTMLElement>('.error')!;
+    const include = document.querySelector<HTMLButtonElement>('#add-estimate');
+    const message = document.querySelector<HTMLTextAreaElement>('#inquiry-message')!;
+    const note = document.querySelector<HTMLElement>('#estimate-note')!;
+    function calculate() {
+      const bad = fields.find(field => !field.validity.valid);
+      fields.forEach(field => field.setAttribute('aria-invalid', String(!field.validity.valid)));
+      error.hidden = !bad;
+      error.textContent = bad ? 'Introdu un număr întreg între 1 și ' + bad.max + ' pentru câmpul marcat.' : '';
+      const [count, minutes, days] = fields.map(field => field.valueAsNumber);
+      const total = count * minutes * days;
+      const duration = [Math.floor(total / 60) ? Math.floor(total / 60).toLocaleString('ro-RO') + ' h' : '', total % 60 ? total % 60 + ' min' : ''].filter(Boolean).join(' ');
+      output.textContent = bad ? '—' : duration + ' pe lună';
+      const link = calculator!.querySelector('a')!;
+      link.hidden = !!bad;
+      if (include) {
+        include.hidden = !!bad;
+        include.textContent = 'Adaugă calculul în mesaj · ' + output.textContent;
+        include.dataset.calculation = 'Activitatea actuală ocupă ' + output.textContent + ' (' + count + ' activități/zi × ' + minutes + ' min × ' + days + ' zile).';
+        note.textContent = '';
+      }
+    }
+    calculator.addEventListener('submit', event => event.preventDefault());
+    calculator.addEventListener('input', calculate);
+    calculator.addEventListener('reset', () => setTimeout(calculate, 0));
+    include?.addEventListener('click', () => {
+      const line = include.dataset.calculation!;
+      if (message.value.includes(line)) { note.textContent = 'Calculul este deja în mesaj.'; return; }
+      const next = [message.value, line].filter(Boolean).join('\n');
+      if (next.length > message.maxLength) { note.textContent = 'Scurtează mesajul pentru a adăuga calculul.'; return; }
+      message.value = next;
+      message.dispatchEvent(new Event('input'));
+      note.textContent = 'Calcul adăugat.';
+      message.focus();
+    });
+    calculate();
+  }
+</script>
+<style>
+  .grid { align-items:center; row-gap:30px; }
+  .five { padding-right:8%; }
+  p { margin-top:16px; }
+  form { background:var(--grafit); border-radius:var(--radius); padding:clamp(20px,3vw,44px); }
+  .fields { display:grid; grid-template-columns:repeat(3,1fr); align-items:end; gap:14px; font-size:.9375rem; font-weight:550; }
+  label { min-width:0; line-height:1.35; }
+  input { display:block; margin-top:10px; padding:12px; color:white; background:var(--carbune); border:1px solid #999; border-radius:12px; width:100%; min-width:0; font-size:1.125rem; }
+  [aria-invalid=true] {border-color:#ffaba5;} .error {color:#ffaba5;}
+  .result { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; border-top:1px solid #555; margin-block:28px 20px; padding-top:18px; }
+  output {font-size:clamp(1.625rem,2.4vw,2.4rem); color:var(--galben); line-height:1.25; font-weight:650;}
+  button {display:inline-flex; gap:7px; align-items:center; min-height:44px; font-size:.94rem;}
+  button:hover {text-decoration:underline;}
+  @media(max-width:1119px) { .fields { grid-template-columns:1fr; } label { display:grid; grid-template-columns:1fr 40%; align-items:center; gap:6px; } input {margin-top:0;} }
+  @media(scripting:none){.workload{display:none;}}
+</style>

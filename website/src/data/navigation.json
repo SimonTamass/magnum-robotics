@@ -1,0 +1,59 @@
+{
+  "links": [
+    {
+      "href": "/ro/",
+      "label": "Acasă"
+    },
+    {
+      "href": "/ro/roboti/",
+      "label": "Roboți"
+    },
+    {
+      "href": "/ro/aplicatii/",
+      "label": "Aplicații"
+    },
+    {
+      "href": "/ro/servicii/",
+      "label": "Soluții & servicii"
+    },
+    {
+      "href": "/ro/despre-noi/",
+      "label": "Despre noi"
+    },
+    {
+      "href": "/ro/contact/",
+      "label": "Contact"
+    }
+  ],
+  "legal": [
+    {
+      "slug": "confidentialitate",
+      "name": "Confidențialitate",
+      "scope": "Operatorul, scopurile prelucrării, destinatarii, termenele de păstrare și exercitarea drepturilor."
+    },
+    {
+      "slug": "cookie",
+      "name": "Cookie-uri",
+      "scope": "Serviciile folosite, categoriile, durata și modificarea preferințelor de consimțământ."
+    },
+    {
+      "slug": "date-legale",
+      "name": "Date legale",
+      "scope": "Denumirea legală, sediul, datele de înregistrare și contactele oficiale ale societății."
+    }
+  ],
+  "steps": [
+    {
+      "name": "Analizăm activitatea",
+      "text": "Descrie-ne spațiul, traseele și sarcinile pe care vrei să le automatizezi."
+    },
+    {
+      "name": "Alegem și testăm",
+      "text": "Identificăm configurația potrivită și stabilim ce verificăm la demonstrație."
+    },
+    {
+      "name": "Pregătim instalarea",
+      "text": "Planificăm integrarea, instruirea echipei și asistența tehnică."
+    }
+  ]
+}

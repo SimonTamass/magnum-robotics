@@ -1,0 +1,15 @@
+---
+import Site from '../../../layouts/Site.astro';
+import PageHead from '../../../components/PageHead.astro';
+import HeroLume from '../../../components/HeroLume.astro';
+import ApplicationCards from '../../../components/ApplicationCards.astro';
+import Callout from '../../../components/Callout.astro';
+import { files } from '../../../data/media';
+const lead = 'Alege domeniul tău de activitate și vezi ce sarcini pot prelua roboții.';
+const photo = !!files['lume-aplicatii'];
+---
+<Site title="Aplicații" world="grafit" over={photo}>
+  {photo ? <HeroLume title="Aplicații" lead={lead} image="lume-aplicatii" alt="Un robot de livrare iese dintr-o arcadă; prin cele trei arcade se văd un hotel, o clinică și un depozit. Randare de concept." /> : <PageHead title="Aplicații" lead={lead} />}
+  <section class="wrap block"><h2 class="sr">Domenii</h2><div class="tiles pairs"><ApplicationCards /></div></section>
+  <Callout galben />
+</Site>

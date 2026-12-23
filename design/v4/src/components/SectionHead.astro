@@ -1,0 +1,10 @@
+---
+import Icon from './Icon.astro';
+/** Szakaszcím, jobb oldalt opcionális hivatkozással. */
+interface Props { title: string; href?: string; label?: string; id?: string; }
+const { title, href, label, id } = Astro.props;
+---
+<div class="section-head">
+  <h2 id={id}>{title}</h2>
+  {href && <a class="more" href={href}>{label}<Icon name="right" size={20} /></a>}
+</div>

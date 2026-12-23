@@ -1,0 +1,11 @@
+---
+import Icon from './Icon.astro';
+import Fir from './Fir.astro';
+/** Szakaszcím: kétszínű cím, alatta kábelhurok, jobb oldalt opcionális hivatkozás. */
+interface Props { title: string; rest?: string; href?: string; label?: string; id?: string; }
+const { title, rest, href, label, id } = Astro.props;
+---
+<div class="section-head">
+  <div><h2 id={id}>{title}{rest && <>{' '}<em>{rest}</em></>}</h2><Fir /></div>
+  {href && <a class="more" href={href}>{label}<Icon name="right" size={20} /></a>}
+</div>

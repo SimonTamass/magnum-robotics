@@ -1,0 +1,208 @@
+---
+import { languageFor } from '../../../i18n';
+import Site from '../../../layouts/Site.astro';
+import ProductCard from '../../../components/ProductCard.astro';
+import Inquiry from '../../../components/Inquiry.astro';
+import Cap from '../../../components/Cap.astro';
+import SectionHead from '../../../components/SectionHead.astro';
+import Fata from '../../../components/Fata.astro';
+import Pic from '../../../components/Pic.astro';
+import Icon from '../../../components/Icon.astro';
+import { applications, products } from '@data/site';
+import { scenarios } from '../../../data/advice';
+import Practical from '../../../components/Practical.astro';
+import Workload from '../../../components/Workload.astro';
+import { CONCEPT, files, imageUrl, isConcept, sceneOf } from '../../../data/media';
+export function getStaticPaths() {
+  return applications.map(application => ({ params: { slug: application.slug }, props: { application } }));
+}
+interface Props { application: (typeof applications)[number] }
+const { application } = Astro.props;
+const relevant = products.filter(product => product.applications.includes(application.slug));
+const scene = sceneOf(application.slug);
+const rest = relevant.length % 3;
+const card = files[scene.card];
+const sources = card.widths.map(w => `${imageUrl(scene.card, w)} ${w}w`).join(', ');
+const conceptWide = isConcept(scene.wide);
+const conceptCard = isConcept(scene.card);
+const { t, copy, title, lead, href, locale } = languageFor(Astro.url.pathname);
+const scenario = locale === 'ro' && Object.hasOwn(scenarios, application.slug) ? scenarios[application.slug] : undefined;
+---
+<Site title={title(copy(application.name))} crumbs={[{ label: t('Aplicații'), href: '/ro/aplicatii/' }]} world="grafit" over="opaque">
+  {/* Belépés a kapun: görgetésre a sárga keretű nyílás kitárul, és a helyszín betölti a képernyőt. */}
+  <section class="trecere on w-grafit">
+    <div class="prag">
+      <span class="rama" aria-hidden="true"></span>
+      <div class="loc" style={'view-transition-name:aplicatie-' + application.slug}>
+        <picture>
+          <source media="(max-width: 719px)" srcset={sources} sizes="100vw" width={card.w} height={card.h} />
+          <Pic name={scene.wide} alt={copy(scene.alt)} sizes="100vw" eager />
+        </picture>
+      </div>
+      <div class="wrap"><div class="text">
+        <h1>{title(copy(application.name))}</h1>
+        <p class="lead">{lead(application.summary)}</p>
+        <a class="btn" href="#inquiry" tabindex="0">{t("Discută un proiect")}<Icon name="down" size={18} /></a>
+      </div></div>
+      {(conceptWide || conceptCard) && <span class:list={['concept', { mobile: !conceptWide, desktop: !conceptCard }]}>{t(CONCEPT)}</span>}
+    </div>
+  </section>
+
+  <section class="wrap block grid challenge">
+    <div class="seven">
+      <h2>{t("Provocarea")}</h2>
+      <p class="problem">{copy(application.problem)}</p>
+      {/* A koordináták a teljes fekvő képre vonatkoznak. A nyitókép vágása görgetés közben változik. */}
+      {scene.labels.length > 0 && <div class="scene">
+        <Pic name={scene.wide} alt={copy(scene.alt)} sizes="(max-width: 719px) 100vw, (max-width: 1119px) 48vw, 780px" />
+        <ul aria-label={t("Puncte pe traseu")}>
+          {scene.labels.map(({ text, side, x, y }) => (
+            <li class:list={[side ?? (x < 25 ? 'right' : x > 75 ? 'left' : ''), { below: y < 28 }]}
+                style={`--x:${x}%;--y:${y}%`}>{copy(text)}</li>
+          ))}
+        </ul>
+        {conceptWide && <span class="concept">{t(CONCEPT)}</span>}
+      </div>}
+    </div>
+    <div class="five">
+      <h2 class="minor">{t("Beneficii")}</h2>
+      <ul class="checks">{application.benefits.map(text => <li><Icon name="check" size={22} /><span>{copy(text)}</span></li>)}</ul>
+    </div>
+  </section>
+
+  {scenario && <>
+    <Practical title={scenario.heading} labels={['Pregătire', 'Pe traseu', 'La destinație']} items={scenario.steps} />
+    <Workload application={application.slug} />
+  </>}
+  {relevant.length > 0 && <section class="block tint">
+    <div class="wrap">
+      <SectionHead title={t("Roboți pentru acest domeniu")} href={href('/ro/roboti/?domeniu=' + application.slug + '#filters')} label={t("Vezi catalogul")} />
+      <div class="tiles pairs">
+        {relevant.map(product => <ProductCard product={product} application={application.slug} />)}
+        {rest > 0 && <a class:list={['open', 'on', 'w-grafit', { odd: relevant.length % 2 === 1 }]} href="#inquiry" style={'--span:' + (3 - rest)}>
+          <Fata mood="cauta" track />
+          <h3>{t("Ce vrei să automatizezi?")}</h3>
+          <span>{t("Discută un proiect")}<b><Icon name="down" size={22} /></b></span>
+        </a>}
+      </div>
+    </div>
+  </section>}
+
+  <section class="ask on w-galben block">
+    <div class="wrap grid">
+      <div class="four">
+        <Cap />
+        <h2>{t("Descrie proiectul tău")}</h2>
+        <p>{locale === "ro" ? <>Ce activitate vrei să automatizezi? <span class="nb">Spune-ne</span> cum se desfășoară acum și ce ai vrea să schimbi.</> : t("Ce activitate vrei să automatizezi? Spune-ne cum se desfășoară acum și ce ai vrea să schimbi.")}</p>
+      </div>
+      <div class="eight"><div class="inquiry-box w-alb"><Inquiry application={application.slug} /></div></div>
+    </div>
+  </section>
+</Site>
+<style>
+  .trecere, .challenge, .open { overflow-wrap: anywhere; }
+  .trecere { --sus: 132px; --st: 51vw; --dr: 7vw; --rama: clamp(10px, 1.1vw, 18px); view-timeline: --trecere block; }
+  .prag { position: relative; isolation: isolate; overflow: clip; height: clamp(640px, 57vw, 1000px); max-height: max(640px, 100vh); display: flex; align-items: center; }
+  .loc, .rama { position: absolute; inset: 0; }
+  .loc { z-index: -1; clip-path: inset(var(--sus) var(--dr) 0 var(--st) round 50vw 50vw 0 0); }
+  .rama { z-index: -2; background: var(--galben); clip-path: inset(calc(var(--sus) - var(--rama)) calc(var(--dr) - var(--rama)) 0 calc(var(--st) - var(--rama)) round 50vw 50vw 0 0); }
+  .loc :global(img) { width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 80% 60%; transform: scale(.86); transform-origin: 72% 100%; }
+  .text { width: min(40vw, var(--width) / 2 - 48px); padding-top: 96px; }
+  h1 { font-size: clamp(2.875rem, 1.4rem + 5vw, 6.5rem); color: var(--galben); }
+  .lead { margin: 22px 0 36px; max-width: 21em; }
+  .text .btn:hover :global(.icon) { transform: translateY(4px); }
+  .trecere .concept { right: calc(var(--dr) + 16px); }
+  @media (min-width: 720px) {
+    .trecere .mobile { display: none; }
+    /* A két robot helyigénye a kép magasságával nő. A kapu közepe 72%-nál marad. */
+    .prag {
+      container-type: size;
+      min-height: 56vw;
+      --half: max(21vw, 30cqh);
+      --st: calc(72vw - var(--half));
+      --dr: calc(28vw - var(--half));
+    }
+    @container (max-aspect-ratio: 5/4) {
+      .loc :global(img) { object-position: 88% 60%; transform-origin: 86% 100%; }
+      .text { width: 37vw; }
+    }
+  }
+  @supports (animation-timeline: view()) {
+    @media (min-width: 720px) and (prefers-reduced-motion: no-preference) {
+      /* A portrait screen keeps the original doorway proportions and opens as the section scrolls out. */
+      .trecere { --phase: exit; view-timeline-inset: 0px; }
+      @media (min-aspect-ratio: 5/4) and (min-height: 600px) {
+        .trecere { --phase: contain; height: calc(max(100vh, 56vw) + 85vh); }
+        .trecere .prag { --sus: max(var(--arch-top, 132px), 14vh); position: sticky; top: min(0px, 50vh - 28vw); height: 100vh; max-height: none; }
+      }
+      .loc { animation-name: intra; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --trecere; animation-range: var(--phase) 4% var(--phase) 78%; }
+      .loc :global(img) { animation-name: apropie; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --trecere; animation-range: var(--phase) 4% var(--phase) 78%; }
+      .rama { animation-name: intra; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --trecere; animation-range: var(--phase) 0% var(--phase) 62%; }
+      .text { animation-name: pleaca; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --trecere; animation-range: var(--phase) 6% var(--phase) 34%; }
+      /* Billentyűzettel a gomb akkor is látszik, ha a kapu már kinyílt. */
+      .prag:has(.btn:focus-visible) :is(.text, .loc, .rama),
+      .prag:has(.btn:focus-visible) .loc :global(img) { animation: none; }
+    }
+  }
+  @keyframes intra { to { clip-path: inset(0 0 0 0 round 0 0 0 0); } }
+  @keyframes apropie { to { transform: none; } }
+  @keyframes pleaca {
+    90% { pointer-events: auto; }
+    to { opacity: 0; transform: translateX(-60px); pointer-events: none; }
+  }
+
+  .problem { margin-top: 26px; font-size: clamp(1.3125rem, 1.05rem + 1vw, 1.875rem); line-height: 1.42; font-weight: 500; letter-spacing: -.02em; color: var(--ink); padding-right: 10%; }
+  .minor { font-size: 1.5rem; letter-spacing: -.02em; margin-bottom: 22px; }
+
+  .scene { position: relative; margin-top: 28px; }
+  .scene :global(img) { width: 100%; border-radius: var(--radius); }
+  .scene ul { list-style: none; padding: 0; }
+  .scene li { padding: 6px 12px; border-radius: var(--radius-s); background: var(--galben); color: var(--ink); font-size: .9375rem; font-weight: 600; line-height: 1.3; }
+  @media (min-width: 1120px) {
+    .scene li { --pin: 50%; position: absolute; left: var(--x); top: var(--y); transform: translate(calc(-1 * var(--pin)), calc(-100% - 16px)); width: max-content; max-width: 45%; }
+    .scene li::after { content: ""; position: absolute; left: var(--pin); top: 100%; width: 2px; height: 16px; background: var(--galben); }
+    .scene li.left { --pin: calc(100% - 14px); }
+    .scene li.right { --pin: 14px; }
+    .scene li.below { transform: translate(calc(-1 * var(--pin)), 16px); }
+    .scene li.below::after { top: auto; bottom: 100%; }
+  }
+
+  .open { grid-column: span var(--span); min-height: 420px; display: flex; flex-direction: column; justify-content: space-between; gap: 36px; padding: clamp(32px, 4vw, 64px); border-radius: var(--radius); }
+  .open :global(.fata) { --e: clamp(24px, 2.8vw, 44px); align-self: start; color: var(--galben); }
+  .open h3 { font-size: clamp(2rem, 1.2rem + 2.4vw, 4rem); max-width: 12ch; letter-spacing: -.04em; line-height: 1.04; }
+  .open > span { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-weight: 600; }
+  .open b { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--galben); color: var(--ink); transition: transform var(--fast); }
+  .open:is(:hover, :focus-visible) b { transform: translateY(6px); }
+
+  .ask .four { padding-right: 8%; }
+  .ask .four :global(.tabla) { margin-bottom: 36px; }
+  .ask p { margin-top: 22px; }
+
+  @media (max-width: 1119px) {
+    .problem { padding-right: 0; }
+    .scene :global(img), .scene .concept { display: none; }
+    .scene ul { display: flex; flex-wrap: wrap; gap: 8px; }
+    .open { grid-column: auto; padding: 28px; }
+    .open:not(.odd) { display: none; }
+    .open h3 { font-size: 2rem; }
+    .ask .grid > div { grid-column: 1 / -1; padding: 0; }
+    .ask .four :global(.tabla) { width: 240px; margin-bottom: 24px; }
+    .trecere { --sus: 104px; --arch-top: 104px; }
+    .prag { height: 620px; max-height: none; --half: max(22.5vw, 30cqh); }
+    .ask p { max-width: 48ch; margin-block: 16px; }
+  }
+  @media (max-width: 719px) {
+    .prag { flex-direction: column; align-items: stretch; height: auto; padding: 132px 0 0; }
+    .prag .wrap { order: 1; padding-bottom: 32px; }
+    .trecere .desktop { display: none; }
+    .text { width: auto; padding: 0; }
+    .lead { margin: 14px 0 24px; max-width: none; }
+    .loc { position: relative; inset: auto; z-index: 0; order: 2; width: calc(100% - 40px); margin: 0 auto; aspect-ratio: 1 / 1.14; clip-path: none; overflow: hidden; border-width: 10px 10px 0; border-style: solid; border-color: var(--galben); border-radius: var(--poarta); }
+    .loc :global(img) { object-position: 50% 70%; transform: none; }
+    .rama { display: none; }
+    .trecere .concept { right: 50%; translate: 50% 0; bottom: 12px; white-space: nowrap; }
+    .challenge { row-gap: 40px; }
+    .problem { margin-top: 18px; }
+    .open { display: none; }
+  }
+</style>

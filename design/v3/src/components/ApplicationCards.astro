@@ -1,0 +1,43 @@
+---
+import { applications, applicationPath } from '@data/site';
+import { sceneOf, worldOf } from '../data/media';
+import Pic from './Pic.astro';
+import Icon from './Icon.astro';
+interface Props { selected?: string[]; }
+const { selected } = Astro.props;
+const items = applications.filter(item => !selected || selected.includes(item.slug));
+---
+{items.map(item => {
+  const scene = sceneOf(item.slug);
+  return <a class:list={['domain', 'on', 'w-' + worldOf(item.slug)]} href={applicationPath(item.slug)}>
+    <span class="view"><Pic name={scene.wide} alt={scene.alt} sizes="(max-width: 719px) 130vw, 900px" /></span>
+    <span class="panel">
+      <span><h3>{item.name}</h3><p>{item.summary}</p></span>
+      <span class="go"><Icon name="right" size={24} /></span>
+    </span>
+  </a>;
+})}
+<style>
+  /* Fotó, alatta a terület színe. Az .evantai sorban a kiválasztott panel kinyílik. */
+  .domain { position: relative; display: flex; flex-direction: column; border-radius: var(--radius); overflow: hidden; min-width: 0; }
+  .view { position: relative; flex: 1; min-height: 340px; overflow: hidden; }
+  .view :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 74% 50%; transition: transform var(--glide); }
+  .domain:hover :global(img) { transform: scale(1.04); }
+  .panel { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; min-height: 176px; padding: 26px 26px 28px 30px; }
+  h3 { font-size: clamp(1.625rem, 1.3rem + 1vw, 2.125rem); letter-spacing: -.034em; line-height: 1.05; }
+  p { margin-top: 10px; font-size: 1rem; line-height: 1.5; max-width: 19em; }
+  .go { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: var(--alb); color: var(--ink); transition: transform var(--fast); }
+  .domain:is(:hover, :focus-visible) .go { transform: translateX(6px); }
+  .domain:focus-visible { border-radius: var(--radius); }
+  @media (min-width: 1120px) {
+    :global(.evantai) { display: flex; gap: 16px; height: 640px; }
+    :global(.evantai) > .domain { flex: 1 1 0; transition: flex-grow var(--glide); }
+    :global(.evantai) > .domain:is(:hover, :focus-visible) { flex-grow: 1.7; }
+    :global(.evantai) .view :global(img) { width: max(100%, 760px); inset: 0 auto 0 50%; translate: -50% 0; }
+  }
+  @media (min-width: 720px) and (max-width: 1119px) {
+    :global(.pairs) > .domain:last-child:nth-child(odd) { grid-column: 1 / -1; flex-direction: row-reverse; }
+    :global(.pairs) > .domain:last-child:nth-child(odd) .panel { flex: 0 0 calc(50% - var(--gap) / 2); }
+  }
+  @media (max-width: 719px) { .view { min-height: 270px; } .panel { min-height: 0; padding: 20px 18px 24px 22px; } .go { width: 48px; height: 48px; } p { margin-top: 6px; } }
+</style>

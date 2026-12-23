@@ -1,0 +1,210 @@
+---
+import '../styles/tokens.css';
+import '../styles/base.css';
+import type { Product } from '@data/site';
+import { links, legal, products, categories, applications, requestPath, productPath, categoryPath, applicationPath } from '@data/site';
+import Icon from '../components/Icon.astro';
+import Logo from '../components/Logo.astro';
+import Crumbs from '../components/Crumbs.astro';
+import Cookie from '../components/Cookie.astro';
+interface Props {
+  title: string;
+  product?: Product;
+  crumbs?: { label: string; href: string }[];
+}
+const { title, crumbs = [], product } = Astro.props;
+const path = Astro.url.pathname === '/' ? '/ro/' : Astro.url.pathname;
+const pages = [
+  { label: 'Acasă', href: '/ro/' },
+  { label: 'Catalog', href: '/ro/roboti/' },
+  ...categories.map(item => ({ label: 'Categorie · ' + item.name, href: categoryPath(item.slug) })),
+  ...products.map(item => ({ label: 'Produs · ' + item.name, href: productPath(item.slug) })),
+  ...applications.map(item => ({ label: 'Aplicație · ' + item.name, href: applicationPath(item.slug) })),
+  ...links.slice(2),
+  { label: 'Sistem de design', href: '/sistem/' }
+];
+const active = (href: string) => path === href || (href !== '/ro/' && path.startsWith(href));
+---
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#1b45a6" />
+    <link rel="icon" href="data:," />
+    <title>{title} — MAGNUM ROBOTICS · Design v1</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,400..800&family=Mona+Sans:wght@400..700&display=swap" />
+    <script is:inline>if (new URLSearchParams(location.search).has('curat')) document.documentElement.classList.add('curat');</script>
+  </head>
+  <body>
+    <a class="skip btn" href="#continut">Mergi la conținut</a>
+    <aside class="tools" aria-label="Instrumente pentru evaluarea machetei">
+      <div class="wrap tools-inner">
+        <span class="sample">Design v1 · date demonstrative</span>
+        <select id="jump" aria-label="Deschide o altă machetă">
+          {!pages.some(p => path === p.href) && <option selected disabled>{title}</option>}
+          {pages.map(page => <option value={page.href} selected={page.href === path}>{page.label}</option>)}
+        </select>
+        <button id="grid-button" aria-pressed="false" aria-label="Afișează grila de coloane">Grilă <b class="cols" aria-hidden="true"></b></button>
+      </div>
+    </aside>
+    <div id="overlay" class="wrap grid" aria-hidden="true" hidden>
+      {Array.from({ length: 12 }, () => <i></i>)}
+    </div>
+
+    <header class="site-head">
+      <div class="wrap nav-row">
+        <Logo />
+        <button id="menu-button" aria-expanded="false" aria-controls="navigation">
+          <span>Meniu</span><Icon name="menu" size={22} class="open-icon" /><Icon name="close" size={22} class="close-icon" />
+        </button>
+        <nav id="navigation" aria-label="Navigare principală">
+          <ul>
+            {links.map(({ href, label }) => <li><a href={href} aria-current={path === href ? 'page' : active(href) ? 'location' : undefined}><span>{label}</span></a></li>)}
+          </ul>
+        </nav>
+        <a class="btn quote" href={requestPath('oferta', product)}>Solicită ofertă</a>
+      </div>
+    </header>
+
+    <main id="continut" tabindex="-1">
+      {path !== '/ro/' && <Crumbs items={crumbs} current={title} />}
+      <slot />
+    </main>
+
+    <footer>
+      <div class="wrap grid foot">
+        <div class="foot-brand"><Logo label="MAGNUM ROBOTICS" /><a class="btn" href={requestPath('oferta', product)}>Solicită ofertă</a></div>
+        <nav aria-label="Hartă site"><ul>{links.slice(1).map(link => <li><a href={link.href}>{link.label}</a></li>)}</ul></nav>
+        <nav aria-label="Categorii de roboți"><ul>{categories.map(item => <li><a href={categoryPath(item.slug)}>{item.name}</a></li>)}</ul></nav>
+        <nav aria-label="Informații legale"><ul>
+          {legal.map(item => <li><a href={'/ro/' + item.slug + '/'}>{item.name}</a></li>)}
+          <li><button type="button" data-cookie-open>Preferințe cookie</button></li>
+        </ul></nav>
+      </div>
+    </footer>
+    <Cookie />
+
+    <script is:inline>
+      const gridButton = document.querySelector('#grid-button');
+      const overlay = document.querySelector('#overlay');
+      function setGrid(state) { overlay.hidden = !state; gridButton.setAttribute('aria-pressed', String(state)); }
+      try { setGrid(sessionStorage.getItem('v1-grid') === 'true'); } catch {}
+      gridButton.addEventListener('click', () => {
+        setGrid(overlay.hidden);
+        try { sessionStorage.setItem('v1-grid', String(!overlay.hidden)); } catch {}
+      });
+      document.querySelector('#jump').addEventListener('change', event => location.assign(event.target.value));
+
+      const menuButton = document.querySelector('#menu-button');
+      const navigation = document.querySelector('#navigation');
+      const siteHead = document.querySelector('.site-head');
+      function menu(open) {
+        navigation.style.setProperty('--menu-top', siteHead.getBoundingClientRect().bottom + 'px');
+        menuButton.setAttribute('aria-expanded', String(open));
+        siteHead.classList.toggle('open', open);
+        document.documentElement.classList.toggle('menu-open', open);
+        // A menü mögötti tartalom billentyűzettel se legyen elérhető.
+        for (const part of document.querySelectorAll('main, footer, .tools')) part.inert = open;
+      }
+      menuButton.addEventListener('click', () => menu(menuButton.getAttribute('aria-expanded') !== 'true'));
+      navigation.addEventListener('click', event => { if (event.target.closest('a')) menu(false); });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && menuButton.getAttribute('aria-expanded') === 'true') { menu(false); menuButton.focus(); }
+      });
+      matchMedia('(min-width: 1120px)').addEventListener('change', event => { if (event.matches) menu(false); });
+    </script>
+  </body>
+</html>
+<style>
+  .skip { position: fixed; top: -120px; left: 16px; z-index: 60; }
+  .skip:focus { top: 12px; }
+
+  /* Értékelő eszközsáv: nem része a honlapnak */
+  .tools { color: #fff; background: #20252d; font-size: .8125rem; --focus: #fff; }
+  .tools-inner { display: flex; min-height: 44px; gap: 16px; align-items: center; }
+  .sample { margin-right: auto; }
+  .tools select { background: #20252d; border: 1px solid #7d8794; border-radius: 3px; height: 32px; padding: 0 6px; width: min(38vw, 270px); }
+  #grid-button { min-height: 40px; }
+  #grid-button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 4px; }
+  .cols::before { content: "12"; }
+  :global(.curat) .tools { display: none; }
+  #overlay { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
+  #overlay i { background: rgb(27 69 166 / 10%); border-inline: 1px solid rgb(27 69 166 / 28%); }
+
+  /* Fejléc: az alsó vonal az útvonal, az okker pont az aktuális oldal */
+  .site-head { position: sticky; top: 0; z-index: 30; background: var(--var); border-bottom: 1px solid var(--line); }
+  .nav-row { display: flex; align-items: center; gap: 24px; height: 80px; }
+  #navigation { margin-inline: auto; height: 100%; }
+  #navigation ul { list-style: none; padding: 0; display: flex; height: 100%; gap: clamp(18px, 2.1vw, 34px); }
+  #navigation a { position: relative; display: flex; align-items: center; height: 100%; font-size: 1rem; font-weight: 500; transition: color var(--fast); }
+  #navigation a:hover { color: var(--azurit-600); }
+  #navigation a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--azurit-600); transform: scaleX(0); transition: transform var(--fast); }
+  #navigation a:hover::after, #navigation [aria-current]::after { transform: scaleX(1); }
+  #navigation [aria-current] { font-weight: 650; color: var(--azurit-600); }
+  #navigation [aria-current]::before { content: ""; position: absolute; z-index: 1; left: 50%; bottom: -9px; width: 19px; height: 19px; margin-left: -9.5px; border-radius: 50%; background: var(--ocru); border: 4px solid var(--azurit-600); box-shadow: 0 0 0 2px var(--var); }
+  .quote { min-height: 48px; padding-inline: 22px; }
+  #menu-button { display: none; }
+
+  footer { background: var(--azurit-950); color: var(--azurit-100); --focus: #fff; }
+  .foot { padding-block: 64px 72px; }
+  .foot > * { grid-column: span 2; }
+  .foot > .foot-brand { grid-column: span 6; display: flex; flex-direction: column; align-items: flex-start; gap: 28px; }
+  footer :global(.logo), footer :global(.logo svg) { color: var(--var); }
+  footer :global(.logo svg) { color: var(--var) !important; }
+  .foot-brand .btn { background: transparent; border-color: var(--azurit-400); }
+  .foot-brand .btn:hover { background: var(--var); border-color: var(--var); color: var(--azurit-900); }
+  .foot ul { list-style: none; padding: 0; }
+  .foot nav :is(a, button) { display: inline-flex; align-items: center; min-height: 40px; font-size: .9688rem; text-align: left; }
+  .foot nav :is(a, button):hover { color: var(--var); text-decoration: underline; text-underline-offset: 5px; }
+
+  @media (max-width: 1119px) {
+    .cols::before { content: "8"; }
+    #overlay i:nth-child(n+9) { display: none; }
+    .nav-row { height: 72px; gap: 12px; }
+    .nav-row > :global(.logo) { margin-right: auto; }
+    #menu-button { order: 3; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding-inline: 10px 0; font-weight: 600; font-size: .9688rem; }
+    #menu-button :global(.close-icon), .open #menu-button :global(.open-icon) { display: none; }
+    .open #menu-button :global(.close-icon) { display: block; }
+    /* Mobilmenü: teljes képernyő, az útvonal függőlegesen fut végig */
+    #navigation { position: absolute; top: 100%; left: 0; right: 0; height: calc(100dvh - var(--menu-top, 64px) + 1px); display: none; background: var(--azurit-600); color: var(--var); --focus: #fff; overflow-y: auto; margin: 0; }
+    .open #navigation { display: block; animation: menu-in 220ms cubic-bezier(.2, .7, .2, 1); }
+    #navigation ul { flex-direction: column; gap: 0; height: auto; width: min(var(--width), 100% - var(--edge) * 2); margin-inline: auto; padding-block: 28px; }
+    #navigation a { height: auto; min-height: 64px; padding-left: 40px; font: 600 1.625rem/1.2 var(--display); letter-spacing: -.015em; }
+    #navigation li { position: relative; }
+    #navigation li:not(:last-child)::before { content: ""; position: absolute; left: 9px; top: 50%; height: 100%; width: 2px; background: var(--azurit-400); }
+    #navigation a::after, #navigation a:hover::after { left: 2px; right: auto; bottom: auto; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; background: var(--azurit-600); border: 2px solid var(--azurit-200); transform: none; }
+    #navigation a:hover, #navigation [aria-current] { color: var(--var); }
+    #navigation [aria-current]::before { left: 0; bottom: auto; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -1px; border: 5px solid var(--var); box-shadow: none; }
+    #navigation [aria-current]::after { opacity: 0; }
+    .site-head.open { border-color: transparent; }
+    :global(.menu-open), :global(.menu-open body) { overflow: hidden; }
+    .foot > * { grid-column: span 2; }
+    .foot > .foot-brand { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; }
+    .foot > nav:last-child { grid-column: span 3; }
+    .foot > nav:nth-last-child(2) { grid-column: span 3; }
+  }
+  @media (max-width: 719px) {
+    .cols::before { content: "4"; }
+    #overlay i:nth-child(n+5) { display: none; }
+    .tools-inner { gap: 10px; font-size: .75rem; }
+    .sample { max-width: 110px; line-height: 1.25; }
+    .nav-row { height: 64px; gap: 8px; }
+    .quote { min-height: 44px; padding: 8px 14px; font-size: .875rem; }
+    #menu-button { min-height: 44px; gap: 6px; padding-left: 6px; font-size: .875rem; }
+    .foot { padding-block: 40px 48px; row-gap: 28px; }
+    .foot > *, .foot > nav:last-child { grid-column: 1 / -1; }
+    .foot > .foot-brand { flex-wrap: wrap; }
+    .foot > nav:nth-child(2), .foot > nav:nth-last-child(2) { grid-column: span 2; }
+    .foot nav :is(a, button) { min-height: 44px; }
+  }
+  @media (max-width: 370px) {
+    .quote { padding-inline: 10px; font-size: .8125rem; }
+    #menu-button span { display: none; }
+    #menu-button { min-width: 44px; justify-content: center; }
+  }
+  @keyframes menu-in { from { opacity: 0; translate: 0 -8px; } }
+</style>

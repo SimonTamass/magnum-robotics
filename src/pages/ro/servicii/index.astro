@@ -1,0 +1,25 @@
+---
+import Site from '../../../layouts/Site.astro';
+import Callout from '../../../components/Callout.astro';
+import { services } from '../../../data/site';
+---
+
+<Site title="Soluții & servicii">
+  <div class="wrap page-title stack">
+    <h1>Soluții & servicii</h1>
+    <p class="lead">Vrei să testezi un robot sau ai nevoie de ajutor cu unul pe care îl folosești deja? Alege serviciul potrivit pentru etapa în care te afli.</p>
+  </div>
+  <section class="wrap block">
+    <div class="section-head"><h2>Servicii disponibile</h2></div>
+    <div class="tiles">
+      {services.map(service => (
+        <a class="tile" href={'/ro/servicii/' + service.slug + '/'}>
+          <h3>{service.name}<span aria-hidden="true">→</span></h3>
+          <p>{service.summary}</p>
+        </a>
+      ))}
+    </div>
+    {services.length === 0 && <p>Momentan nu sunt publicate servicii. Descrie-ne proiectul tău în formularul de contact.</p>}
+  </section>
+  <Callout />
+</Site>

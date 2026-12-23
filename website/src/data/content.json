@@ -1,0 +1,77 @@
+{
+  "demo": true,
+  "home": {
+    "title": "Roboți pentru\nlivrare, curățenie\nși asistență.",
+    "lead": "Alege o sarcină din hotel, clinică sau depozit. Compară roboții și pregătește o demonstrație pe traseul tău.",
+    "directions": "Ce sarcină vrei să automatizezi?",
+    "domains": "Aplicații pe domenii",
+    "featured": "Roboți în prim-plan"
+  },
+  "applications": "Vezi cum arată un tur de servire, o însoțire la recepție sau un transport în depozit. Calculează timpul pe care îl dedică echipa fiecărei activități.",
+  "services": "Vrei să testezi un robot sau ai nevoie de ajutor cu unul pe care îl folosești deja? Alege serviciul potrivit pentru etapa în care te afli.",
+  "serviceQuestions": {
+    "consultanta": [
+      "Ce activitate se repetă cel mai des?",
+      "În ce spațiu se desfășoară?",
+      "Ce rezultat ai vrea să obții prin automatizare?"
+    ],
+    "demonstratii": [
+      "Ce robot sau tip de activitate vrei să testezi?",
+      "Cum arată un traseu obișnuit?",
+      "Ce rezultat vrei să verifici la demonstrație?"
+    ],
+    "instalare": [
+      "Ce model de robot urmează să instalezi?",
+      "Care sunt punctele de plecare și de oprire?",
+      "Există praguri, uși sau alte obstacole pe traseu?"
+    ],
+    "instruire": [
+      "Cu ce model de robot va lucra echipa?",
+      "Câte persoane vor participa?",
+      "Ce operațiuni vrei să exerseze echipa?"
+    ],
+    "service": [
+      "Ce model de robot folosești?",
+      "Ce se întâmplă și în ce moment apare problema?",
+      "Ce mesaj de eroare apare pe ecran, dacă există unul?"
+    ],
+    "inchiriere": [
+      "Pentru ce activitate ai nevoie de robot?",
+      "În ce tip de spațiu va fi folosit?",
+      "Ce perioadă ai în vedere?"
+    ]
+  },
+  "about": {
+    "lead": "La MAGNUM ROBOTICS ajutăm echipele din hoteluri, clinici și depozite să aleagă roboți pentru sarcinile pe care le repetă zilnic.",
+    "body": "Pornim de la un traseu real, cum ar fi drumul dintre bucătărie și sală. Împreună cu oamenii care îl parcurg, stabilim ce poate prelua robotul, unde intervine un coleg și cum vom verifica rezultatul la demonstrație.",
+    "photo": "detaliu-studio-greetingbot-mini",
+    "photoAlt": "Ecranul cu ochi albaștri și grila difuzorului unui robot de ghidare."
+  },
+  "contact": {
+    "lead": "Ai un model în minte? Cere o ofertă sau o demonstrație. Dacă încă explorezi opțiunile, alege „Proiect” și descrie activitatea echipei.",
+    "email": "",
+    "phone": "",
+    "address": "",
+    "hours": ""
+  },
+  "legal": {
+    "confidentialitate": {
+      "approved": false,
+      "updated": "",
+      "intro": "",
+      "sections": []
+    },
+    "cookie": {
+      "approved": false,
+      "updated": "",
+      "intro": "",
+      "sections": []
+    },
+    "date-legale": {
+      "approved": false,
+      "updated": "",
+      "intro": "",
+      "sections": []
+    }
+  }
+}

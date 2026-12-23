@@ -1,0 +1,27 @@
+---
+import Site from '../../../layouts/Site.astro';
+import Pic from '../../../components/Pic.astro';
+import Icon from '../../../components/Icon.astro';
+import Steps from '../../../components/Steps.astro';
+import Callout from '../../../components/Callout.astro';
+---
+<Site title="Despre noi">
+  <section class="wrap block grid about">
+    <div class="five">
+      <h1>Despre noi</h1>
+      <p class="lead">La MAGNUM ROBOTICS, pornim de la o sarcină concretă. Ce trebuie să transporte, să livreze sau să curețe robotul într-o zi de lucru?</p>
+      <p>Descrierea spațiului și a traseelor ne ajută să alegem împreună un model și să pregătim o demonstrație relevantă pentru echipa ta.</p>
+      <a class="more" href="/ro/aplicatii/">Vezi exemple de utilizare<Icon name="right" size={18} /></a>
+    </div>
+    <div class="seven photo"><Pic name="video" alt="" sizes="(max-width: 719px) 92vw, 720px" /><span>Loc pentru fotografie · Echipa la o demonstrație</span></div>
+  </section>
+  <Steps />
+  <Callout />
+</Site>
+<style>
+  .about { align-items: center; }
+  .lead { margin: 18px 0 16px; }
+  .more { margin-top: 12px; }
+  .photo { position: relative; border-radius: var(--radius); overflow: hidden; }
+  .photo span { position: absolute; left: 16px; bottom: 16px; padding: 7px 12px; border-radius: var(--radius); background: var(--var); font-size: .875rem; font-weight: 550; }
+</style>

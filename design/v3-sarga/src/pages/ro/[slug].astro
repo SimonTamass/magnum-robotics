@@ -1,0 +1,31 @@
+---
+import Site from '../../layouts/Site.astro';
+import PageHead from '../../components/PageHead.astro';
+import Icon from '../../components/Icon.astro';
+import { legal } from '@data/site';
+
+export function getStaticPaths() {
+  return legal.map(page => ({ params: { slug: page.slug }, props: { page } }));
+}
+
+interface Props { page: (typeof legal)[number] }
+const { page } = Astro.props;
+---
+
+<Site title={page.name} world="cerneala">
+  <PageHead title={page.name} world="cerneala" face={false} lead="Document în pregătire. Textul va fi publicat aici după aprobarea MAGNUM." />
+  <div class="wrap block grid">
+    <article class="eight">
+      <h2>Informații de completat</h2>
+      <p class="lead">{page.scope}</p>
+    </article>
+    <nav class="four" aria-label="Alte informații legale">
+      <h2>Alte informații</h2>
+      {legal.filter(item => item.slug !== page.slug).map(item => <a class="more" href={'/ro/' + item.slug + '/'}>{item.name}<Icon name="right" size={18} /></a>)}
+    </nav>
+  </div>
+</Site>
+<style>
+  h2 { font-size: 1.75rem; margin-bottom: 14px; }
+  nav .more { display: flex; }
+</style>

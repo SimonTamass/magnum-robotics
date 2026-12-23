@@ -1,0 +1,25 @@
+---
+import { type Product, categoryOf, modelFor, requestPath, productPath } from '../data/site';
+import Frame from './Frame.astro';
+interface Props { product: Product; }
+const { product } = Astro.props;
+const href = productPath(product.slug);
+---
+<article class="robot">
+  <a href={href} class="identity">
+    <Frame model={modelFor(product)} />
+    <span class="label">{categoryOf(product).name}</span>
+    <h3>{product.name}</h3>
+  </a>
+  <p>{product.summary}</p>
+  <div class="actions">
+    <a class="btn secondary" href={href} aria-label={'Detalii · ' + product.name}>Detalii</a>
+    <a class="more" href={requestPath('oferta', product)} aria-label={'Solicită ofertă · ' + product.name}>Solicită ofertă ↗</a>
+  </div>
+</article>
+<style>
+  .robot { display: flex; flex-direction: column; gap: 12px; height: 100%; }
+  .identity { display: grid; gap: 10px; }
+  .label { margin-top: 8px; }
+  .actions { margin-top: auto; gap: 4px 20px; padding-top: 6px; }
+</style>

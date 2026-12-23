@@ -1,0 +1,44 @@
+---
+import { type Product, categoryOf, requestPath, productPath } from '@data/site';
+import { productImage } from '../data/media';
+import Stage from './Stage.astro';
+import Icon from './Icon.astro';
+interface Props { product: Product; }
+const { product } = Astro.props;
+const href = productPath(product.slug);
+const { image, alt } = productImage(product);
+const category = categoryOf(product);
+---
+<article class="card">
+  <a href={href} class="identity">
+    <Stage image={image} alt={alt} sizes="(max-width: 719px) 92vw, (max-width: 1119px) 46vw, 400px" />
+    <span class="kind"><Icon name={category.slug} size={20} />{category.name}</span>
+    <h3>{product.name}</h3>
+  </a>
+  <p>{product.summary}</p>
+  <div class="bar">
+    <a class="btn secondary" href={href} aria-label={'Detalii · ' + product.name}>Detalii</a>
+    <a class="btn" href={requestPath('oferta', product)} aria-label={'Solicită ofertă · ' + product.name}>Solicită ofertă</a>
+  </div>
+</article>
+<style>
+  .card { display: flex; flex-direction: column; height: 100%; background: var(--var); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; transition: border-color var(--fast); }
+  .card:hover { border-color: var(--azurit-600); }
+  .card:hover :global(.robot) { transform: translateX(5%); }
+  .identity { display: block; }
+  .identity:focus-visible { outline-offset: -6px; }
+  .kind { display: flex; align-items: center; gap: 8px; padding: 20px 24px 0; color: var(--azurit-600); font-size: .9063rem; font-weight: 550; }
+  h3 { padding: 8px 24px 0; font-size: 1.375rem; }
+  .identity:hover h3 { color: var(--azurit-600); }
+  p { padding: 10px 24px 24px; font-size: 1rem; line-height: 1.55; }
+  .bar { margin-top: auto; display: grid; grid-template-columns: auto 1fr; gap: 10px; padding: 0 24px 24px; }
+  .bar .btn { min-height: 48px; padding-inline: 18px; }
+  /* Tableten a páratlan utolsó kártya a teljes sort kitölti, fekvő elrendezéssel. */
+  @media (min-width: 720px) and (max-width: 1119px) {
+    :global(.pairs) > .card:last-child:nth-child(odd) { position: relative; grid-column: 1 / -1; min-height: 320px; padding: 20px 0 0 50%; }
+    :global(.pairs) > .card:last-child:nth-child(odd) :global(.stage) { position: absolute; inset: 0 50% 0 0; aspect-ratio: auto; }
+  }
+  @media (max-width: 719px) {
+    .kind { padding: 16px 18px 0; } h3 { padding-inline: 18px; } p { padding: 8px 18px 20px; } .bar { padding: 0 18px 18px; }
+  }
+</style>

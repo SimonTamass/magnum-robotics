@@ -1,0 +1,18 @@
+---
+import eyes from '../data/ochi.json';
+import { files } from '../data/media';
+import Pic from './Pic.astro';
+import Privire from './Privire.astro';
+/** Az űrlapok melletti robotfej. A kivágást a szemek helyéből számolja, így képcsere után is a képernyő kerül középre.
+    A szeme az űrlap állapotát mutatja: vár, hibás, kész. */
+const [a, b] = (eyes as Record<string, { x: number; y: number }[][]>)['cap-robot'][0];
+const { w, h } = files['cap-robot'];
+const k = 17 / (b.x - a.x);
+const cx = (a.x + b.x) / 200, cy = (a.y + b.y) / 200;
+---
+<div class="tabla"><div class="in" style={`--k:${k.toFixed(3)};--cx:${cx.toFixed(4)};--cy:${cy.toFixed(4)};--ar:${(w / h).toFixed(4)}`}><Pic name="cap-robot" alt="" sizes="800px" /><Privire image="cap-robot" mood /></div></div>
+<style>
+  .tabla { position: relative; container-type: inline-size; overflow: hidden; aspect-ratio: 16 / 10; border-radius: var(--radius); background: #131416; }
+  .in { position: absolute; width: calc(var(--k) * 100%); aspect-ratio: var(--ar); left: calc(50% - var(--cx) * var(--k) * 100%); top: calc(33cqw - var(--cy) * var(--k) * 100cqw / var(--ar)); container-type: inline-size; }
+  .in :global(img) { width: 100%; height: 100%; max-width: none; }
+</style>

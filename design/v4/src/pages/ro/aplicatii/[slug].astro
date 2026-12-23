@@ -1,0 +1,143 @@
+---
+import Site from '../../../layouts/Site.astro';
+import ProductCard from '../../../components/ProductCard.astro';
+import Inquiry from '../../../components/Inquiry.astro';
+import Cap from '../../../components/Cap.astro';
+import SectionHead from '../../../components/SectionHead.astro';
+import Fata from '../../../components/Fata.astro';
+import Icon from '../../../components/Icon.astro';
+import { applications, products } from '@data/site';
+import { sceneOf, files, CONCEPT } from '../../../data/media';
+export function getStaticPaths() {
+  return applications.map(application => ({ params: { slug: application.slug }, props: { application } }));
+}
+const { application } = Astro.props;
+const relevant = products.filter(product => product.applications.includes(application.slug));
+const scene = sceneOf(application.slug);
+const rest = relevant.length % 3;
+const set = (name: string) => files[name].widths.map(w => `/img/${name}-${w}.webp ${w}w`).join(', ');
+---
+<Site title={application.name} crumbs={[{ label: 'Aplicații', href: '/ro/aplicatii/' }]} world="grafit" over>
+  {/* Belépés a kapun: görgetésre a sárga keretű nyílás kitárul, és a helyszín betölti a képernyőt. */}
+  <section class="trecere on w-grafit">
+    <div class="prag">
+      <span class="rama" aria-hidden="true"></span>
+      <div class="loc" style={'view-transition-name:aplicatie-' + application.slug}>
+        <picture>
+          <source media="(max-width: 719px)" srcset={set(scene.card)} sizes="100vw" width={files[scene.card].w} height={files[scene.card].h} />
+          <img src={`/img/${scene.wide}-${files[scene.wide].widths.at(-1)}.webp`} srcset={set(scene.wide)} sizes="100vw" width={files[scene.wide].w} height={files[scene.wide].h} alt={scene.alt} fetchpriority="high" />
+        </picture>
+      </div>
+      <div class="wrap"><div class="text">
+        <h1>{application.name}</h1>
+        <p class="lead">{application.summary}</p>
+        <a class="btn" href="#inquiry">Discută un proiect<Icon name="down" size={18} /></a>
+      </div></div>
+      <span class="concept">{CONCEPT}</span>
+    </div>
+  </section>
+
+  <section class="wrap block grid challenge">
+    <div class="seven">
+      <h2>Provocarea</h2>
+      <p class="problem">{application.problem}</p>
+    </div>
+    <div class="five">
+      <h2 class="minor">Beneficii</h2>
+      <ul class="checks">{application.benefits.map(text => <li><Icon name="check" size={22} /><span>{text}</span></li>)}</ul>
+    </div>
+  </section>
+
+  {relevant.length > 0 && <section class="block tint">
+    <div class="wrap">
+      <SectionHead title="Roboți pentru acest domeniu" href="/ro/roboti/" label="Vezi catalogul" />
+      <div class="tiles pairs">
+        {relevant.map(product => <ProductCard product={product} />)}
+        {rest > 0 && <a class:list={['open', 'on', 'w-grafit', { odd: relevant.length % 2 === 1 }]} href="#inquiry" style={'--span:' + (3 - rest)}>
+          <Fata mood="cauta" track />
+          <h3>Ce vrei să automatizezi?</h3>
+          <span>Discută un proiect<b><Icon name="down" size={22} /></b></span>
+        </a>}
+      </div>
+    </div>
+  </section>}
+
+  <section class="ask on w-galben block">
+    <div class="wrap grid">
+      <div class="four">
+        <Cap />
+        <h2>Descrie proiectul tău</h2>
+        <p>Ce activitate vrei să automatizezi? <span class="nb">Spune-ne</span> cum se desfășoară acum și ce ai vrea să schimbi.</p>
+      </div>
+      <div class="eight"><div class="inquiry-box w-alb"><Inquiry application={application.name} /></div></div>
+    </div>
+  </section>
+</Site>
+<style>
+  .trecere { --sus: 132px; --st: 51vw; --dr: 7vw; --rama: clamp(10px, 1.1vw, 18px); view-timeline: --trecere block; }
+  .prag { position: relative; isolation: isolate; overflow: clip; height: clamp(640px, 57vw, 1000px); max-height: max(640px, 100vh); display: flex; align-items: center; }
+  .loc, .rama { position: absolute; inset: 0; }
+  .loc { z-index: -1; clip-path: inset(var(--sus) var(--dr) 0 var(--st) round 50vw 50vw 0 0); }
+  .rama { z-index: -2; background: var(--galben); clip-path: inset(calc(var(--sus) - var(--rama)) calc(var(--dr) - var(--rama)) 0 calc(var(--st) - var(--rama)) round 50vw 50vw 0 0); }
+  .loc img { width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 100% 60%; transform: scale(.86); transform-origin: 72% 100%; }
+  .text { width: 40vw; padding-top: 96px; }
+  h1 { font-size: clamp(2.875rem, 1.4rem + 5vw, 6.5rem); color: var(--galben); }
+  .lead { margin: 22px 0 36px; max-width: 21em; }
+  .text .btn:hover :global(.icon) { transform: translateY(4px); }
+  .trecere .concept { right: calc(var(--dr) + 16px); }
+  @supports (animation-timeline: view()) {
+    @media (min-width: 720px) and (prefers-reduced-motion: no-preference) {
+      .trecere { height: 185vh; }
+      .prag { position: sticky; top: 0; height: 100vh; min-height: 600px; max-height: none; }
+      .loc { animation: intra linear both; animation-timeline: --trecere; animation-range: contain 4% contain 78%; }
+      .loc img { animation: apropie linear both; animation-timeline: --trecere; animation-range: contain 4% contain 78%; }
+      .rama { animation: intra linear both; animation-timeline: --trecere; animation-range: contain 0% contain 62%; }
+      .text { animation: pleaca linear both; animation-timeline: --trecere; animation-range: contain 6% contain 34%; }
+      /* Billentyűzettel a gomb akkor is látszik, ha a kapu már kinyílt. */
+      .text:focus-within { animation: none; }
+    }
+  }
+  @keyframes intra { to { clip-path: inset(0 0 0 0 round 0 0 0 0); } }
+  @keyframes apropie { to { transform: none; } }
+  @keyframes pleaca { to { opacity: 0; transform: translateX(-60px); visibility: hidden; } }
+
+  .problem { margin-top: 26px; font-size: clamp(1.3125rem, 1.05rem + 1vw, 1.875rem); line-height: 1.42; font-weight: 500; letter-spacing: -.02em; color: var(--ink); padding-right: 10%; }
+  .minor { font-size: 1.5rem; letter-spacing: -.02em; margin-bottom: 22px; }
+
+  .open { grid-column: span var(--span); min-height: 420px; display: flex; flex-direction: column; justify-content: space-between; gap: 36px; padding: clamp(32px, 4vw, 64px); border-radius: var(--radius); }
+  .open :global(.fata) { --e: clamp(24px, 2.8vw, 44px); align-self: start; color: var(--galben); }
+  .open h3 { font-size: clamp(2rem, 1.2rem + 2.4vw, 4rem); max-width: 12ch; letter-spacing: -.04em; line-height: 1.04; }
+  .open > span { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-weight: 600; }
+  .open b { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--galben); color: var(--ink); transition: transform var(--fast); }
+  .open:is(:hover, :focus-visible) b { transform: translateY(6px); }
+
+  .ask .four { padding-right: 8%; }
+  .ask .four :global(.tabla) { margin-bottom: 36px; }
+  .ask p { margin-top: 22px; }
+
+  @media (max-width: 1119px) {
+    .problem { padding-right: 0; }
+    .open { grid-column: auto; padding: 28px; }
+    .open:not(.odd) { display: none; }
+    .open h3 { font-size: 2rem; }
+    .ask .grid > div { grid-column: 1 / -1; padding: 0; }
+    .ask .four :global(.tabla) { width: 240px; margin-bottom: 24px; }
+    .trecere { --sus: 104px; --st: 50vw; --dr: 5vw; }
+    .prag { height: 620px; max-height: none; }
+    .ask p { max-width: 48ch; margin-block: 16px; }
+  }
+  @media (max-width: 719px) {
+    .prag { flex-direction: column; align-items: stretch; height: auto; padding: 132px 0 0; }
+    .prag .wrap { order: 1; }
+    .prag .wrap { padding-bottom: 32px; }
+    .text { width: auto; padding: 0; }
+    .lead { margin: 14px 0 24px; max-width: none; }
+    .loc { position: relative; inset: auto; z-index: 0; order: 2; width: calc(100% - 40px); margin: 0 auto; aspect-ratio: 1 / 1.14; clip-path: none; overflow: hidden; border-width: 10px 10px 0; border-style: solid; border-color: var(--galben); border-radius: var(--poarta); }
+    .loc img { object-position: 50% 62%; transform: none; }
+    .rama { display: none; }
+    .trecere .concept { right: 50%; translate: 50% 0; bottom: 12px; white-space: nowrap; }
+    .challenge { row-gap: 40px; }
+    .problem { margin-top: 18px; }
+    .open { display: none; }
+  }
+</style>

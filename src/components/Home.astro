@@ -1,0 +1,58 @@
+---
+import Site from '../layouts/Site.astro';
+import Frame from './Frame.astro';
+import ProductCard from './ProductCard.astro';
+import ApplicationCards from './ApplicationCards.astro';
+import Steps from './Steps.astro';
+import Callout from './Callout.astro';
+import { categories, products, categoryPath, requestPath } from '../data/site';
+const featured = products.filter(product => product.featured);
+---
+<Site title="Acasă">
+  <section class="wrap block grid intro">
+    <div class="half stack">
+      <span class="label">MAGNUM Robotics</span>
+      <h1>Roboți pentru livrare, curățenie și asistență</h1>
+      <p class="lead">De la transportul comenzilor într-un hotel până la inspecția unui depozit, alege un robot pentru sarcinile repetitive din echipa ta.</p>
+      <div class="actions">
+        <a class="btn secondary" href="/ro/roboti/">Descoperă roboții <span aria-hidden="true">→</span></a>
+        <a class="btn" href={requestPath('oferta')}>Solicită ofertă <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <div class="half"><Frame model="livrare" wide caption="Imagine / video de prezentare" /></div>
+  </section>
+  <section class="wrap block">
+    <div class="section-head"><h2>Ce sarcină vrei să automatizezi?</h2><a class="more" href="/ro/roboti/">Vezi catalogul →</a></div>
+    <div class="directions">
+      {categories.map(category => <a href={categoryPath(category.slug)}>
+        <Frame model={category.slug} />
+        <h3>{category.name} <span aria-hidden="true">→</span></h3>
+      </a>)}
+    </div>
+  </section>
+  <section class="wrap block">
+    <div class="section-head"><h2>Aplicații pe domenii</h2><a class="more" href="/ro/aplicatii/">Toate aplicațiile →</a></div>
+    <ApplicationCards />
+  </section>
+  {featured.length > 0 && <section class="wrap block">
+    <div class="section-head"><h2>Roboți în prim-plan</h2><a class="more" href="/ro/roboti/">Toți roboții →</a></div>
+    <div class="tiles">{featured.map(product => <ProductCard product={product} />)}</div>
+  </section>}
+  <Steps />
+  <Callout />
+</Site>
+<style>
+  .intro { align-items: center; }
+  .intro .stack { gap: clamp(16px,1.65vw,24px); padding-right: 4%; }
+  .directions { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 24px var(--gap); }
+  .directions h3 { margin-top: 14px; display: flex; justify-content: space-between; gap: 8px; font-size: 1.12rem; }
+  @media(max-width:1119px) { .directions { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+  @media(max-width:719px) {
+    .intro { row-gap: 28px; }
+    .intro .stack { padding-right: 0; }
+    .intro .btn { padding-inline: 12px; gap: 8px; font-size: .88rem; }
+    .directions { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .directions h3 { font-size: 1rem; }
+  }
+  @media(max-width:374px) { .intro .actions, .intro .btn { width: 100%; } }
+</style>

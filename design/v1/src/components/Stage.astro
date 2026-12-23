@@ -1,0 +1,17 @@
+---
+import Pic from './Pic.astro';
+import { CONCEPT } from '../data/media';
+/** Színpad egy kivágott robotnak: világos vakolat, padlóvonal, a robot mindig ugyanazon a vonalon áll. */
+interface Props { image: string; alt: string; sizes: string; eager?: boolean; note?: boolean; class?: string; }
+const { image, alt, sizes, eager, note, class: cls } = Astro.props;
+---
+<div class:list={['stage', cls]}>
+  <Pic name={image} alt={alt} sizes={sizes} eager={eager} class="robot" />
+  {note && <span class="concept">{CONCEPT}</span>}
+</div>
+<style>
+  .stage { position: relative; overflow: hidden; background: var(--tencuiala-2); aspect-ratio: 4 / 3; --floor: 16%; --h: .96; }
+  .stage::before { content: ""; position: absolute; inset-inline: 0; bottom: var(--floor); height: 2px; background: var(--azurit-600); opacity: .55; }
+  /* A kép talpvonala 86%-nál van, ezért a robot pontosan a padlóvonalon áll. */
+  .stage :global(.robot) { position: absolute; left: 50%; bottom: calc(var(--floor) - var(--h) * 14%); height: calc(var(--h) * 100%); width: auto; max-width: none; aspect-ratio: 1; translate: -50% 0; transition: transform var(--glide); }
+</style>

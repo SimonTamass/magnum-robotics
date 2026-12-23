@@ -1,0 +1,186 @@
+---
+import Site from '../../../layouts/Site.astro';
+import Icon from '../../../components/Icon.astro';
+import Pic from '../../../components/Pic.astro';
+import Questions from '../../../components/Questions.astro';
+import { applications, products, categoryOf, productPath, requestPath, referenceCatalog } from '@data/site';
+import { guides } from '../../../data/advice';
+import { CONCEPT, isConcept } from '../../../data/media';
+const choices = products.map(product => ({
+  product, category: categoryOf(product),
+  info: Object.hasOwn(guides, product.slug) ? guides[product.slug] : undefined
+}));
+---
+<Site title="Ghid de alegere">
+  <div class="on w-grafit heading">
+    <div class="wrap"><h1>Ce robot ți se potrivește<span>?</span></h1>
+      <p class="lead">Alege locul și activitatea. Vezi ce model poți testa și ce merită să măsori înainte de o demonstrație.</p>
+    </div>
+  </div>
+  <div class="wrap block board">
+    {choices.length > 0 && <>
+      <noscript><p>Activează JavaScript pentru recomandări sau <a class="more" href="/ro/roboti/">vezi catalogul</a>.</p></noscript>
+      <div id="finder" class="grid">
+        <div class="five">
+          <h2><span>1</span><label for="domain">Unde va lucra?</label></h2>
+          <div class="choose">
+            <select id="domain">
+              <option value="">Toate domeniile</option>
+              {applications.map(item => <option value={item.slug}>{item.name}</option>)}
+            </select>
+            <Icon name="chevron" />
+          </div>
+          <h2 id="tasks" tabindex="-1"><span>2</span>Ce sarcină ai în vedere?</h2>
+          <div class="tasks" role="group" aria-labelledby="tasks">
+            {choices.map(({product, category, info},i) =>
+              <button type="button" class="task" data-domains={product.applications.join('|')} data-model={product.slug} aria-pressed={i===0} aria-controls="recommend">
+                <Icon name={category.icon ?? 'toate'} size={24}/>{info?.task ?? product.name}<Icon name="right" />
+              </button>)}
+          </div>
+          <a class="jump" href="#recommend">Vezi recomandarea<Icon name="down" size={18}/></a>
+        </div>
+        <div class="seven" id="recommend" tabindex="-1">
+          <p class="sr" id="aria-result" role="status"></p>
+          {choices.map(({ product, info }, i) => <article hidden={i !== 0} class="on w-grafit" data-product={product.slug}>
+            <div class="preview">
+              <div class="text">
+                <p class="small">{product.identifiers.brand} {product.identifiers.brand && '·'} {product.type}</p>
+                <h2>{product.name}</h2>
+                <p>{product.summary}</p>
+              </div>
+              <div class="arch">
+                <Pic name={product.image} alt="" sizes="240px" />
+                {isConcept(product.image) && <small>{CONCEPT}</small>}
+              </div>
+            </div>
+            <div class="guide-body">
+              {info && <><h3>De verificat la locație</h3><p>{info.check}</p></>}
+              {product.specs.length > 0 && <dl>
+                {product.specs.slice(0,2).map(row => <div><dt>{row.label}</dt><dd>{row.value}</dd></div>)}
+              </dl>}
+              <div class="actions">
+                <a class="btn" data-demo={requestPath('demonstratie', product)} href={requestPath('demonstratie',product)}>Solicită demonstrație<Icon name="right" /></a>
+                <a class="btn secondary" href={productPath(product.slug)}>Vezi fișa</a>
+              </div>
+              {products.length>1 && <a class="more" href={'/ro/compara/?a=' + product.slug}><Icon name="compare" size={18} />Compară cu alt model</a>}
+              <a class="jump back" href="#tasks">Schimbă activitatea<Icon name="up" size={17}/></a>
+              {referenceCatalog && <p class="small">Model de referință. Configurația și disponibilitatea se confirmă la cerere.</p>}
+            </div>
+          </article>)}
+          <div class="no-match" hidden><h2>Nu avem un model asociat acestui domeniu.</h2><p>Alege „Toate domeniile” sau descrie-ne activitatea.</p></div>
+        </div>
+      </div>
+    </>}
+    <div class="other">
+      <div><h2>Ai o altă sarcină?</h2><p>Spune-ne ce se repetă într-o zi de lucru și ce rezultat ai vrea să obții.</p></div>
+      <a class="btn" id="custom" href="/ro/contact/?tip=proiect">Discută un proiect<Icon name="right"/></a>
+    </div>
+  </div>
+  <Questions />
+</Site>
+<script>
+  const finder = document.querySelector<HTMLElement>('#finder');
+  if (finder) {
+    const selector = finder.querySelector<HTMLSelectElement>('#domain')!;
+    const tasks = Array.from(finder.querySelectorAll<HTMLButtonElement>('.task'));
+    const articles = finder.querySelectorAll<HTMLElement>('[data-product]');
+    const link = document.querySelector<HTMLAnchorElement>('#custom')!;
+    const jump = finder.querySelector<HTMLAnchorElement>('.jump')!;
+    function select(model: string | null, update = true) {
+      const domain = selector.value;
+      const app = domain ? '&aplicatie=' + domain : '';
+      const available = tasks.filter(task => {
+        task.hidden = !!domain && !task.dataset.domains!.split('|').includes(domain);
+        return !task.hidden;
+      });
+      const selected = available.find(task => task.dataset.model === model) ?? available[0];
+      tasks.forEach(task => task.setAttribute('aria-pressed', String(task === selected)));
+      link.href = '/ro/contact/?tip=proiect' + app;
+      finder!.querySelector<HTMLElement>('.no-match')!.hidden = !!selected;
+      finder!.querySelector<HTMLElement>('#tasks')!.hidden = jump.hidden = !selected;
+      articles.forEach(article => {
+        article.hidden = article.dataset.product !== selected?.dataset.model;
+        if (!article.hidden) {
+          const demo = article.querySelector<HTMLAnchorElement>('[data-demo]')!;
+          demo.href = demo.dataset.demo + app;
+          const name = article.querySelector('h2')!.textContent;
+          jump.firstChild!.textContent = 'Vezi ' + name;
+          finder!.querySelector('#aria-result')!.textContent = 'Model propus · ' + name;
+        }
+      });
+      if (update) {
+        const url = new URL(location.pathname, location.origin);
+        if (domain) url.searchParams.set('domeniu', domain);
+        if (selected) url.searchParams.set('produs', selected.dataset.model!);
+        history.replaceState(null, '', url.href);
+      }
+    }
+    selector.addEventListener('change', () => select(tasks.find(task => task.getAttribute('aria-pressed') === 'true')?.dataset.model ?? null));
+    tasks.forEach(task => task.addEventListener('click', () => {
+      select(task.dataset.model!);
+      if (matchMedia('(max-width:719px)').matches) {
+        const result = document.getElementById('recommend')!;
+        result.focus({preventScroll:true});
+        result.scrollIntoView({block:'start'});
+      }
+    }));
+    const params = new URLSearchParams(location.search);
+    selector.value = params.get('domeniu') || '';
+    if (selector.selectedIndex < 0) selector.selectedIndex = 0;
+    select(params.get('produs'),false);
+  }
+</script>
+<style>
+  .heading {padding:92px 0 52px;}
+  h1 {font-size:clamp(2.35rem,5vw,4.125rem);}
+  h1 span, article h2 {color:var(--galben);}
+  .lead {max-width:60ch; margin-top:18px;}
+  .board {padding-block:52px; overflow-wrap:anywhere;}
+  .five {padding-right:7%;}
+  .five h2, .other h2 {font-size:clamp(1.25rem,1.8vw,1.6rem); display:flex; gap:12px; align-items:center; line-height:1.2;}
+  h2 span {display:grid; place-items:center; flex:none; width:34px; height:36px; border-radius:var(--poarta); background:var(--galben); font-size:1.05rem;}
+  .choose {position:relative; margin:18px 0 30px;}
+  select {width:100%; color:var(--ink); background:white; appearance:none; padding:14px 44px 14px 18px; border-radius:var(--radius-s); border:1px solid var(--line-strong); font-size:1rem;}
+  .choose :global(svg) {position:absolute; right:16px; top:calc(50% - 10px); pointer-events:none;}
+  .tasks {margin:14px 0 0;}
+  .task {width:100%; display:grid; grid-template-columns:24px minmax(0,1fr) 20px; align-items:center; text-align:left; gap:14px; padding:15px 14px; font-size:1rem; line-height:1.35; font-weight:550; border-radius:var(--radius-s); }
+  .task:hover {background:var(--gri);}
+  .task[aria-pressed=true] {background:var(--galben); font-weight:650;}
+  .task[aria-pressed=false] :global(svg:last-child) {opacity:.4;}
+  article {border-radius:var(--radius); padding:clamp(22px,3vw,44px);}
+  .preview {display:grid; grid-template-columns:1.4fr 1fr; gap:6%; align-items:center; border-bottom:1px solid var(--rule);}
+  .text {padding-bottom:26px;}
+  article h2 {margin-block:10px 18px; font-size:clamp(1.8rem,3vw,3rem);}
+  article p {font-size:1rem;}
+  article .small {font-size:.875rem;}
+  .arch {position:relative; align-self:end; aspect-ratio:1/1.17; background:radial-gradient(ellipse at 60% 54%, #ffda4a, #ffbe05 65%, #ce8700); border-radius:var(--poarta); box-shadow:inset 8px 8px 0 #67380155;}
+  .arch :global(img) {position:absolute; bottom:4%; left:50%; translate:-50% 0; width:105%; max-width:none; filter:drop-shadow(0 6px 6px #0004);}
+  .arch small {position:absolute; bottom:3px; right:4px; background:#121315de; font-size:.75rem; padding:2px 6px; border-radius:12px;}
+  .guide-body {padding-top:24px;}
+  .guide-body p {margin-top:10px;}
+  dl {display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-block:24px; padding-block:18px; border-block:1px solid var(--rule);}
+  dt {font-size:.9rem; color:var(--soft);}
+  dd {font-size:1.15rem; font-weight:620;}
+  .more {font-size:1rem; margin-top:10px;}
+  .actions {margin-top:20px;}
+  .other {display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:22px; background:var(--gri); padding:clamp(24px,3vw,44px); border-radius:var(--radius); margin-top:44px;}
+  .other p {margin-top:8px;}
+  .jump {display:none;}
+  @media(max-width:1119px) { .five {padding-right:0;} .preview {grid-template-columns:1fr 105px; gap:10px;} .text p:not(.small) {font-size:.9375rem;} .arch small {font-size:.65rem;} }
+  @media(max-width:719px) {
+    .heading {padding:66px 0 30px;} .lead {font-size:1rem;}
+    .jump {display:inline-flex; align-items:center; gap:10px; font-size:1rem; min-height:44px; font-weight:650; text-decoration:underline; text-underline-offset:5px;}
+    .back {display:flex; width:fit-content;}
+    .back :global(svg) {transform:rotate(-45deg);}
+    .task {padding-block:12px;}
+    .board {padding-block:32px;}
+    .actions .btn {width:100%; padding-inline:12px;}
+    .preview {grid-template-columns:1fr minmax(86px,34%);}
+    .text {display:contents;}
+    .text h2, .text .small {grid-column:1; margin:0;}
+    .arch {grid-area:1/2/3/3;}
+    .text p:not(.small) {grid-column:1/-1; padding-block:10px 22px;}
+    dl {grid-template-columns:1fr;}
+  }
+  @media(scripting:none){ #finder {display:none;} }
+</style>

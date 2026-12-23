@@ -1,0 +1,28 @@
+---
+import Site from '../../../layouts/Site.astro';
+import Pic from '../../../components/Pic.astro';
+import Icon from '../../../components/Icon.astro';
+import Steps from '../../../components/Steps.astro';
+import Callout from '../../../components/Callout.astro';
+---
+<Site title="Despre noi">
+  <section class="on-negru"><div class="wrap grid about">
+    <div class="five">
+      <h1>Despre <em>noi</em></h1>
+      <p class="lead">La MAGNUM ROBOTICS, pornim de la o sarcină concretă. Ce trebuie să transporte, să livreze sau să curețe robotul într-o zi de lucru?</p>
+      <p>Descrierea spațiului și a traseelor ne ajută să alegem împreună un model și să pregătim o demonstrație relevantă pentru echipa ta.</p>
+      <a class="more" href="/ro/aplicatii/">Vezi exemple de utilizare<Icon name="right" size={18} /></a>
+    </div>
+    <div class="seven photo"><Pic name="video" alt="" sizes="(max-width: 719px) 92vw, 720px" /><span>Loc pentru fotografie · Echipa la o demonstrație</span></div>
+  </div></section>
+  <Steps />
+  <Callout />
+</Site>
+<style>
+  .about { align-items: center; padding-block: 100px calc(var(--space) + 16px); }
+  .lead { margin: 22px 0 18px; }
+  .more { margin-top: 16px; }
+  .photo { position: relative; border-radius: var(--radius); overflow: hidden; }
+  .photo span { position: absolute; left: 16px; bottom: 16px; padding: 7px 14px; border-radius: 18px; background: var(--alb); color: var(--ink); font-size: .875rem; font-weight: 500; }
+  @media (max-width: 719px) { .about { padding-block: 60px 48px; row-gap: 28px; } }
+</style>

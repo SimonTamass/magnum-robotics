@@ -1,0 +1,36 @@
+---
+import { languageFor } from '../../../i18n';
+import { applications, applicationPath } from '@data/site';
+import content from '@data/content.json';
+import Site from '../../../layouts/Site.astro';
+import PageHead from '../../../components/PageHead.astro';
+import HeroLume from '../../../components/HeroLume.astro';
+import ApplicationCards from '../../../components/ApplicationCards.astro';
+import Callout from '../../../components/Callout.astro';
+import { files } from '../../../data/media';
+import Practical from '../../../components/Practical.astro';
+const lead = content.applications;
+const photo = files['lume-aplicatii'];
+const { t, copy, title, lead: localLead, locale } = languageFor(Astro.url.pathname);
+---
+<Site title={title(t('Aplicații'))} world="grafit" over={!!photo}>
+  {photo ? <HeroLume title={title(t('Aplicații'))} lead={localLead(lead)} image="lume-aplicatii" alt={copy(photo.alt)} /> : <PageHead title={title(t('Aplicații'))} lead={localLead(lead)}>
+    {locale==='ro' && applications.length>0 && <div class="actions">
+      {applications.map(item=><a class="btn secondary" href={applicationPath(item.slug)}>{item.name}</a>)}
+    </div>}
+  </PageHead>}
+  {applications.length > 0 && <section aria-label={t("Domenii de activitate")} class="wrap block">
+    <h2 class="sr">{t("Domenii")}</h2>
+    <div class="tiles pairs"><ApplicationCards /></div>
+  </section>}
+  {locale === 'ro' && <Practical title="Ai un alt tip de spațiu?"
+    labels={['Restaurant', 'Clădire de birouri', 'Atelier de producție']}
+    items={['Urmărește livrarea de la bucătărie până la cea mai îndepărtată masă. Numără opririle într-o oră aglomerată.', 'Notează suprafața liberă pe fiecare nivel și intervalele în care se pot curăța spațiile comune.', 'Alege două posturi între care circulă materiale. Măsoară încărcătura unei curse și timpul până la întoarcere.']}
+    link={{href:'/ro/ghid/', text:'Alege după activitate'}} />}
+  <Callout galben />
+</Site>
+<style>
+  .actions { margin-top:28px; gap:10px; max-width:66%; }
+  .actions a { min-height:46px; padding-inline:20px; }
+  @media(max-width:719px) { .actions {max-width:none; gap:7px;} .actions a {font-size:.9rem; padding-inline:13px;} }
+</style>

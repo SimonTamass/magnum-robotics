@@ -1,0 +1,31 @@
+---
+import Site from '../../../layouts/Site.astro';
+import Fata from '../../../components/Fata.astro';
+import Icon from '../../../components/Icon.astro';
+import Steps from '../../../components/Steps.astro';
+import Callout from '../../../components/Callout.astro';
+---
+<Site title="Despre noi" world="piersica">
+  <section class="on w-piersica about"><div class="wrap grid">
+    <div class="seven text">
+      <h1>Despre noi</h1>
+      <p class="lead">La MAGNUM ROBOTICS, pornim de la o sarcină concretă. Ce trebuie să transporte, să livreze sau să curețe robotul într-o zi de lucru?</p>
+      <p>Descrierea spațiului și a traseelor ne ajută să alegem împreună un model și să pregătim o demonstrație relevantă pentru echipa ta.</p>
+      <a class="more" href="/ro/aplicatii/">Vezi exemple de utilizare<Icon name="right" size={18} /></a>
+    </div>
+    <div class="five photo"><Fata track class="portret" /></div>
+  </div></section>
+  <Steps />
+  <Callout />
+</Site>
+<style>
+  .about { overflow: hidden; }
+  .about .grid { align-items: end; padding-top: 72px; }
+  .text { align-self: center; padding-block: 48px calc(var(--space) + 24px); }
+  .lead { margin: 26px 0 20px; }
+  .text > p:not(.lead) { max-width: 34em; }
+  .more { margin-top: 18px; }
+  .photo { position: relative; border-radius: var(--poarta); overflow: hidden; aspect-ratio: 1 / 1.2; display:grid; place-items:center; background:var(--cerneala); }
+  .photo :global(.portret) { --e:clamp(38px, 5vw, 82px); color:var(--galben); }
+  @media (max-width: 719px) { .about .grid { padding-top: 48px; row-gap: 0; } .text { padding-block: 16px 36px; } }
+</style>

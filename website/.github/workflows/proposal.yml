@@ -1,0 +1,39 @@
+name: Claude proposal
+on:
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+
+permissions: {}
+concurrency:
+  group: request-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  request:
+    if: >-
+      github.ref == 'refs/heads/main' && github.event.repository.private &&
+      github.run_attempt == 1 && github.triggering_actor == github.actor &&
+      github.event.sender.type == 'User' &&
+      ((github.event_name == 'issues' && contains(github.event.issue.body, '@claude')) ||
+      (github.event_name == 'issue_comment' && startsWith(github.event.comment.body, '@claude ')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: proposals
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: node ops/preview.mjs proposal
+        env:
+          MAGNUM_GATEWAY: ${{ vars.MAGNUM_GATEWAY }}
+          MAGNUM_REQUESTER_IDS: ${{ vars.MAGNUM_REQUESTER_IDS }}

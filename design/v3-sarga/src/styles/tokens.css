@@ -1,0 +1,50 @@
+/* MAGNUM ROBOTICS · Galben + grafit. A világnevek a V3 sablon kulcsai. */
+:root {
+  --galben: #fdbe02; --galben-viu: #ffd447; --galben-50: #fff4d1;
+  --cerneala: #121315; --cerneala-adanc: #0c0d0e; --cerneala-podea: #212225; --cerneala-lumina: #393a3d;
+  --negru: #0b0b0b; --carbune: #191a1c; --grafit: #292a2c; --grafit-2: #444548;
+  --gri: #f5f5f3; --gri-2: #e2e2e2; --alb: #fff;
+  --ink: #161719; --muted: #56595e; --line: #dedfdf; --line-strong: #76787b;
+  --rosu: #252628; --rosu-adanc: #131416; --rosu-podea: #ecaa01; --rosu-lumina: var(--galben); --rosu-50: var(--galben-50);
+  --succes: #1a6b50; --succes-50: #e2f1eb; --eroare: #b3261e; --eroare-50: #fbecea;
+  --slant: 30px; --heat: 460ms ease;
+  --font: "Mona Sans", "Segoe UI", Arial, sans-serif;
+
+  /* 12/8/4 oszlopos rács · értékek az OLDALTERV 2. pontja szerint */
+  --cols: 12;
+  --gap: 24px;
+  --edge: 48px;
+  --space: 72px;
+  --width: 1376px;
+
+  --radius: 26px;
+  --radius-m: 18px;
+  --radius-s: 14px;
+  --poarta: 999px 999px 0 0;
+  --fast: 180ms cubic-bezier(.2, .7, .3, 1);
+  --glide: 620ms cubic-bezier(.2, .8, .2, 1);
+}
+@media (max-width: 1119px) { :root { --cols: 8; --gap: 20px; --edge: 32px; --space: 54px; --radius: 28px; } }
+@media (max-width: 719px) { :root { --cols: 4; --gap: 16px; --edge: 20px; --space: 40px; --radius: 24px; } }
+@media (max-width: 370px) { :root { --edge: 14px; } }
+
+:root, .w-alb, .w-piersica, .on-gri {
+  --bg: var(--alb); --deep: #d3d4d7; --floor: #e8e9eb; --lit: #fcfcfc; --tint: var(--gri);
+  --fg: var(--ink); --soft: var(--muted); --rule: var(--line); --accent: var(--ink); --focus: var(--ink);
+  --btn: var(--galben); --btn-fg: var(--ink); --btn-hot: var(--ink); --btn-hot-fg: var(--alb);
+}
+.w-piersica, .on-gri { --bg: var(--gri); }
+.w-cerneala, .w-pruna, .w-noapte, .w-laguna, .on-negru {
+  --bg: var(--cerneala); --deep: #25262a; --floor: #25272a; --lit: #414346; --tint: #eaeaea;
+  --fg: var(--alb); --soft: #d1d2d3; --rule: #494a4b; --accent: var(--galben); --focus: var(--galben);
+  --btn: var(--galben); --btn-fg: var(--ink); --btn-hot: var(--alb); --btn-hot-fg: var(--ink);
+}
+.w-noapte { --bg: #232528; }
+.w-pruna { --bg: #292a2c; }
+.w-laguna { --bg: #1e2022; }
+.w-rosu, .on-galben {
+  --bg: var(--galben); --deep: #cb8502; --floor: #edac01; --lit: #ffda60; --tint: var(--galben-50);
+  --fg: var(--ink); --soft: #332808; --rule: rgb(25 25 25 / 35%); --accent: var(--ink); --focus: var(--ink);
+  --btn: var(--ink); --btn-fg: var(--alb); --btn-hot: var(--alb); --btn-hot-fg: var(--ink);
+}
+.on-gri, .on-negru, .on-galben { color:var(--fg); background:var(--bg); }

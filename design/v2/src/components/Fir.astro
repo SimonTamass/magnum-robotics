@@ -1,0 +1,17 @@
+---
+/** Rövid fűtőkábel-hurok a címek alatt és az aktív menüpontnál. Díszítés, ezért a felolvasó kihagyja. */
+interface Props { class?: string; }
+const { class: cls } = Astro.props;
+---
+<svg class:list={['fir', cls]} width="90" height="16" viewBox="0 0 90 16" fill="none" aria-hidden="true">
+  <path d="M2 14h8a4 4 0 0 0 4-4V6a4 4 0 0 1 8 0v4a4 4 0 0 0 8 0V6a4 4 0 0 1 8 0v4a4 4 0 0 0 4 4h46" stroke="currentColor" stroke-width="4" stroke-linecap="round" pathLength="100" />
+</svg>
+<style>
+  .fir { color: var(--fir, var(--galben)); margin-top: 18px; }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .fir path { stroke-dasharray: 100; animation: fir-draw linear both; animation-timeline: view(); animation-range: entry 60% cover 34%; }
+    }
+  }
+  @keyframes fir-draw { from { stroke-dashoffset: 82; } to { stroke-dashoffset: 0; } }
+</style>

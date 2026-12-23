@@ -1,0 +1,12 @@
+{
+  "name": "magnum-robotics-design-v3-grafit",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "media": "node scripts/media.mjs",
+    "dev": "astro dev",
+    "build": "node ../../scripts/check-data.mjs && astro build && node scripts/offline.mjs",
+    "preview": "astro preview"
+  }
+}

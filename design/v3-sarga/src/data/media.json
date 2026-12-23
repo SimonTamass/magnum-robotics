@@ -1,0 +1,278 @@
+{
+  "robot-asistenta": {
+    "w": 1000,
+    "h": 1000,
+    "widths": [
+      320,
+      640,
+      1000
+    ],
+    "temp": false,
+    "part": 0.297
+  },
+  "robot-componente": {
+    "w": 1000,
+    "h": 1000,
+    "widths": [
+      320,
+      640,
+      1000
+    ],
+    "temp": false,
+    "part": 0.674
+  },
+  "robot-curatenie": {
+    "w": 1000,
+    "h": 1000,
+    "widths": [
+      320,
+      640,
+      1000
+    ],
+    "temp": false,
+    "part": 0.704
+  },
+  "robot-inspectie": {
+    "w": 1000,
+    "h": 1000,
+    "widths": [
+      320,
+      640,
+      1000
+    ],
+    "temp": false,
+    "part": 0.545
+  },
+  "robot-livrare": {
+    "w": 1000,
+    "h": 1000,
+    "widths": [
+      320,
+      640,
+      1000
+    ],
+    "temp": false,
+    "part": 0.373
+  },
+  "robot-transport": {
+    "w": 1000,
+    "h": 1000,
+    "widths": [
+      320,
+      640,
+      1000
+    ],
+    "temp": false,
+    "part": 0.92
+  },
+  "hero-desktop": {
+    "w": 1536,
+    "h": 1024,
+    "widths": [
+      900,
+      1200,
+      1536
+    ],
+    "temp": false
+  },
+  "hero-mobil": {
+    "w": 1024,
+    "h": 1536,
+    "widths": [
+      480,
+      800,
+      1024
+    ],
+    "temp": false
+  },
+  "lume-livrare": {
+    "w": 1536,
+    "h": 1024,
+    "widths": [
+      900,
+      1200,
+      1536
+    ],
+    "temp": false
+  },
+  "lume-curatenie": {
+    "w": 1536,
+    "h": 1024,
+    "widths": [
+      900,
+      1200,
+      1536
+    ],
+    "temp": false
+  },
+  "lume-asistenta": {
+    "w": 1536,
+    "h": 1024,
+    "widths": [
+      900,
+      1200,
+      1536
+    ],
+    "temp": false
+  },
+  "lume-inspectie": {
+    "w": 1536,
+    "h": 1024,
+    "widths": [
+      900,
+      1200,
+      1536
+    ],
+    "temp": false
+  },
+  "lume-componente": {
+    "w": 1536,
+    "h": 1024,
+    "widths": [
+      900,
+      1200,
+      1536
+    ],
+    "temp": false
+  },
+  "lume-toate": {
+    "w": 1536,
+    "h": 1024,
+    "widths": [
+      900,
+      1200,
+      1536
+    ],
+    "temp": false
+  },
+  "scena-hoteluri": {
+    "w": 1536,
+    "h": 1024,
+    "widths": [
+      900,
+      1200,
+      1536
+    ],
+    "temp": false
+  },
+  "card-hoteluri": {
+    "w": 1024,
+    "h": 1536,
+    "widths": [
+      480,
+      800,
+      1024
+    ],
+    "temp": false
+  },
+  "scena-clinici": {
+    "w": 1536,
+    "h": 1024,
+    "widths": [
+      900,
+      1200,
+      1536
+    ],
+    "temp": false
+  },
+  "card-clinici": {
+    "w": 1024,
+    "h": 1536,
+    "widths": [
+      480,
+      800,
+      1024
+    ],
+    "temp": false
+  },
+  "scena-logistica": {
+    "w": 1536,
+    "h": 1024,
+    "widths": [
+      900,
+      1200,
+      1536
+    ],
+    "temp": false
+  },
+  "card-logistica": {
+    "w": 1024,
+    "h": 1536,
+    "widths": [
+      480,
+      800,
+      1024
+    ],
+    "temp": false
+  },
+  "detaliu-livrare": {
+    "w": 1254,
+    "h": 1254,
+    "widths": [
+      320,
+      700,
+      1254
+    ],
+    "temp": false
+  },
+  "detaliu-transport": {
+    "w": 1254,
+    "h": 1254,
+    "widths": [
+      320,
+      700,
+      1254
+    ],
+    "temp": false
+  },
+  "detaliu-curatenie": {
+    "w": 1254,
+    "h": 1254,
+    "widths": [
+      320,
+      700,
+      1254
+    ],
+    "temp": false
+  },
+  "detaliu-asistenta": {
+    "w": 1254,
+    "h": 1254,
+    "widths": [
+      320,
+      700,
+      1254
+    ],
+    "temp": false
+  },
+  "detaliu-inspectie": {
+    "w": 1254,
+    "h": 1254,
+    "widths": [
+      320,
+      700,
+      1254
+    ],
+    "temp": false
+  },
+  "detaliu-componente": {
+    "w": 1254,
+    "h": 1254,
+    "widths": [
+      320,
+      700,
+      1254
+    ],
+    "temp": false
+  },
+  "video": {
+    "w": 1536,
+    "h": 1024,
+    "widths": [
+      900,
+      1200,
+      1536
+    ],
+    "temp": false
+  }
+}

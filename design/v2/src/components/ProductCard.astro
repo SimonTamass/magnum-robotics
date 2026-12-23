@@ -1,0 +1,54 @@
+---
+import { type Product, categoryOf, requestPath, productPath } from '@data/site';
+import { productImage, toneOf } from '../data/media';
+import Stage from './Stage.astro';
+import Icon from './Icon.astro';
+/** pop: a robot kilép a fehér kártyából a színes háttérre (kiemelt robotok). */
+interface Props { product: Product; tone?: string; pop?: boolean; }
+const { product, tone, pop } = Astro.props;
+const href = productPath(product.slug);
+const { image, alt } = productImage(product);
+const category = categoryOf(product);
+---
+<article class:list={['card', 'on-alb', { pop }]}>
+  <a href={href} class="identity">
+    <Stage image={image} alt={alt} tone={pop ? 't-none' : tone ?? toneOf(category.slug)} sizes="(max-width: 719px) 92vw, (max-width: 1119px) 46vw, 400px" />
+    <span class="kind"><Icon name={category.slug} size={20} />{category.name}</span>
+    <h3>{product.name}</h3>
+  </a>
+  <p>{product.summary}</p>
+  <div class="bar">
+    <a class="btn" href={requestPath('oferta', product)} aria-label={'Solicită ofertă · ' + product.name}>Solicită ofertă</a>
+    <a class="btn secondary" href={href} aria-label={'Detalii · ' + product.name}>Detalii</a>
+  </div>
+</article>
+<style>
+  .card { position: relative; display: flex; flex-direction: column; height: 100%; border-radius: var(--radius); box-shadow: 0 0 0 1px var(--line); transition: box-shadow var(--fast); }
+  .card:hover { box-shadow: 0 0 0 2px var(--ink), 0 22px 44px -18px rgb(0 0 0 / 30%); }
+  .card :global(.stage) { border-radius: var(--radius) var(--radius) 0 0; }
+  .card:hover :global(.stage::before) { clip-path: circle(130% at 50% 92%); }
+  .card:hover :global(.robot) { transform: scale(1.05); transform-origin: 50% 92%; }
+  .identity { display: block; border-radius: var(--radius); }
+  .kind { display: flex; align-items: center; gap: 9px; padding: 24px 26px 0; font-size: .9063rem; font-weight: 500; color: var(--muted); }
+  .kind :global(.icon) { color: var(--ink); }
+  h3 { padding: 8px 26px 0; }
+  .identity:hover h3 { text-decoration: underline; text-decoration-color: var(--galben); text-decoration-thickness: 3px; text-underline-offset: 6px; }
+  p { padding: 12px 26px 26px; font-size: .9688rem; }
+  .bar { margin-top: auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 0 26px 26px; }
+  .bar .btn { min-height: 50px; padding-inline: 18px; font-size: .9688rem; }
+
+  .pop { margin-top: 84px; height: calc(100% - 84px); box-shadow: 0 26px 50px -24px rgb(70 50 0 / 55%); }
+  .pop:hover { box-shadow: 0 0 0 2px var(--ink), 0 30px 54px -20px rgb(70 50 0 / 65%); }
+  .pop :global(.stage) { overflow: visible; aspect-ratio: auto; height: 268px; --h: calc(100% + 84px); }
+  .pop :global(.stage::before) { display: none; }
+  /* Tableten a páratlan utolsó kártya a teljes sort kitölti, fekvő elrendezéssel. */
+  @media (min-width: 720px) and (max-width: 1119px) {
+    :global(.pairs) > .card:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 340px; padding: 24px 0 0 50%; }
+    :global(.pairs) > .card:last-child:nth-child(odd) :global(.stage) { position: absolute; inset: 0 50% 0 0; aspect-ratio: auto; height: auto; border-radius: var(--radius) 0 0 var(--radius); }
+    :global(.pairs) > .pop:last-child:nth-child(odd) { margin-top: 64px; height: auto; }
+  }
+  @media (max-width: 719px) {
+    .kind { padding: 18px 18px 0; } h3 { padding-inline: 18px; } p { padding: 8px 18px 22px; } .bar { padding: 0 18px 18px; }
+    .pop { margin-top: 60px; height: auto; } .pop :global(.stage) { height: 230px; --h: calc(100% + 60px); }
+  }
+</style>

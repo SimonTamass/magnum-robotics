@@ -1,0 +1,158 @@
+---
+import Site from '../layouts/Site.astro';
+import ProductCard from './ProductCard.astro';
+import ApplicationCards from './ApplicationCards.astro';
+import SectionHead from './SectionHead.astro';
+import Steps from './Steps.astro';
+import Callout from './Callout.astro';
+import Poarta from './Poarta.astro';
+import Fata from './Fata.astro';
+import Icon from './Icon.astro';
+import eyes from '../data/ochi.json';
+import { files, categoryImage, worldOf, fitOf, CONCEPT } from '../data/media';
+import { categories, products, categoryPath, requestPath } from '@data/site';
+const featured = products.filter(product => product.featured);
+const wide = files['hero-desktop'], tall = files['hero-mobil'];
+const set = (name: string) => files[name].widths.map(w => `/img/${name}-${w}.webp ${w}w`).join(', ');
+type Eye = { x: number; y: number; w: number; h: number; r: number };
+/* A robotok képernyője a képen sötét; a szemek élő elemek, hogy pislogni és a látogatóra nézni tudjanak. */
+const faces = [{ key: 'lat', list: (eyes as Record<string, Eye[][]>)['hero-desktop'] ?? [] }, { key: 'inalt', list: (eyes as Record<string, Eye[][]>)['hero-mobil'] ?? [] }];
+---
+<Site title="Acasă" world="cerneala" over>
+  <section class="hero on w-cerneala">
+    <div class="scene" style={`--lat:${wide.w / wide.h};--inalt:${tall.w / tall.h}`}>
+      <picture>
+        <source media="(min-width: 720px)" srcset={set('hero-desktop')} sizes="(max-width: 1119px) 150vw, 100vw" width={wide.w} height={wide.h} />
+        <img src={`/img/hero-mobil-${tall.widths.at(-1)}.webp`} srcset={set('hero-mobil')} sizes="100vw" width={tall.w} height={tall.h} fetchpriority="high"
+          alt="Trei roboți albi, pentru livrare, ghidare și curățenie, ies din două porți rotunjite într-un decor cu arcade galbene. Randare de concept." />
+      </picture>
+      {faces.map(({ key, list }) => list.map((face, n) => <span class:list={['privire', key]} data-track="" style={`--n:${n}`} aria-hidden="true">
+        {face.map(eye => <i style={`left:${eye.x}%;top:${eye.y}%;width:${eye.w}cqw;height:${eye.h}cqw;rotate:${eye.r}deg;--w:${eye.w}cqw`}></i>)}
+      </span>))}
+    </div>
+    <div class="wrap intro">
+      <h1>Roboți pentru<br /> livrare, curățenie<br /> și asistență<span>.</span></h1>
+      <p class="lead">De la livrarea comenzilor în hoteluri până la inspecția depozitelor, alege robotul potrivit pentru echipa ta.</p>
+      <div class="actions">
+        <a class="btn" href="/ro/roboti/">Descoperă roboții<Icon name="right" size={20} /></a>
+        <a class="btn secondary" href={requestPath('oferta')}>Solicită ofertă</a>
+      </div>
+    </div>
+    <div class="wrap floor">
+      <a href="#aplicatii"><Icon name="down" size={17} />Vezi aplicațiile</a>
+      <span>{CONCEPT}</span>
+    </div>
+  </section>
+
+  <section class="block tasks">
+    <div class="wrap">
+      <SectionHead title="Ce sarcină vrei să automatizezi?" href="/ro/roboti/" label="Vezi catalogul" />
+      <div class="directions">
+        {categories.map(category => <a href={categoryPath(category.slug)} style={`--fit:${fitOf(categoryImage(category.slug).image)}`}>
+          <Poarta gate image={categoryImage(category.slug).image} alt="" world={worldOf(category.slug)} sizes="(max-width: 719px) 50vw, 300px" />
+          <h3>{category.name}</h3><p>{category.description}</p>
+        </a>)}
+        {/* Két és három hasábnál ez tölti ki a hatodik helyet, a felső hivatkozás helyett. */}
+        <a class="all" href="/ro/roboti/"><span class="toate on w-cerneala"><Fata mood="cauta" /></span><h3>Vezi catalogul</h3></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="aplicatii" class="block domains on w-cerneala">
+    <div class="wrap">
+      <SectionHead title="Aplicații pe domenii" href="/ro/aplicatii/" label="Toate aplicațiile" />
+      <div class="tiles pairs evantai"><ApplicationCards /></div>
+    </div>
+  </section>
+
+  {featured.length > 0 && <section class="block featured on w-piersica">
+    <div class="wrap">
+      <SectionHead title="Roboți în prim-plan" href="/ro/roboti/" label="Toți roboții" />
+      <div class="tiles pairs">{featured.map(product => <ProductCard product={product} />)}</div>
+    </div>
+  </section>}
+  <Steps />
+  <Callout />
+</Site>
+<style>
+  .hero { position: relative; isolation: isolate; overflow: hidden; --h: max(55vw, calc(49vw + 130px)); min-height: var(--h); display: flex; align-items: center; }
+  /* A kép és a szemek közös dobozban ülnek, így a tekintet minden szélességnél a képernyőn marad. */
+  .scene { position: absolute; z-index: -1; right: 0; top: max(0px, 124px - 7.3vw); width: 92%; mask-image: linear-gradient(90deg, transparent, black 23%),linear-gradient(transparent, black 9%); mask-composite:intersect; aspect-ratio: var(--lat); container-type: inline-size; }
+  .scene img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+  .privire { position: absolute; inset: 0; --dx: 0; --dy: 0; }
+  .privire i { position: absolute; border-radius: 999px; background: #fff; margin: calc(var(--w) * -1.15) 0 0 calc(var(--w) * -.5); translate: calc(var(--dx) * var(--w) * 1.15) calc(var(--dy) * var(--w) * .7); transition: translate 260ms cubic-bezier(.2, .8, .3, 1); animation: clipire 6.5s calc(var(--n) * 1.7s + 1s) infinite; }
+  .inalt { display: none; }
+  .intro { padding-block: 156px 102px; }
+  .hero h1 span { color: var(--galben); }
+  .hero { background: #17181a; }
+  .floor { display:flex; align-items:center; justify-content:space-between; position:absolute; bottom:12px; left:0; right:0; font-size:.8125rem; color:#d5d5d6; }
+  .floor span { font-size:.75rem; background: #141414a6; padding: 3px 9px; border-radius: 12px; }
+  .floor a { display:inline-flex; gap:9px; align-items:center; font-weight:550; min-height:44px; }
+  .floor a:hover { color:var(--galben); }
+  .floor a :global(svg) { color:var(--galben); }
+  .hero .btn.secondary { border-color:#ffffff60; }
+  @media(min-width:1565px) { .hero .wrap { width:88%; } }
+  @media(min-width:1850px) { .hero .lead { font-size: 1.34vw; } .hero .btn { font-size:1.04vw; padding: .8vw 1.6vw; border-radius:3vw; } }
+  .hero h1 { font-size:4.54vw; letter-spacing:-.035em; word-spacing: .025em; line-height:1.06; font-weight:660; font-stretch:102%; text-wrap:nowrap; }
+  .hero .lead { margin-top: 26px; max-width: min(36vw,25em); font-size:clamp(1.05rem,1.34vw,1.7rem); line-height:1.55; }
+  .hero .actions { margin-top: 36px; }
+
+  /* Öt feladat, öt kapu */
+  .directions { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--gap); }
+  .directions > a { min-width: 0; }
+  .directions :global(.poarta) { aspect-ratio: 1 / 1.72; }
+  .directions :global(.robot) { bottom: -5%; height: auto; width: calc(80% * var(--fit)); }
+  .directions :global(.umbra) { left: 8%; right: 8%; bottom: -3%; height: 6%; }
+  .directions :global(.usa) { transform-origin: 50% 100%; transition: transform var(--glide), box-shadow var(--glide); }
+  .directions > a:is(:hover, :focus-visible) :global(.usa) { transform: scale(1.05, 1.045); box-shadow:inset 13px 10px 0 #67380155, inset 0 16px 36px #894c0044; }
+  .directions > a:is(:hover, :focus-visible) :global(.robot) { transform: scale(1.12) translateY(2%); }
+  .directions h3 { margin-top: 36px; font-size: 1.31rem; }
+  .directions p { margin-top: 10px; font-size: 1rem; line-height: 1.5; }
+  .directions > a:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  .directions > .all { display: none; }
+  .toate { display: grid; place-items: center; aspect-ratio: 1 / 1.72; border-radius: var(--poarta); }
+
+  @keyframes clipire { 0%, 94%, 100% { scale: 1 1; } 97% { scale: 1 .08; } }
+
+  @media (max-width: 1119px) {
+    .hero { --h: calc(49vw + 120px); }
+    .scene { top: calc(106px - 7.5vw); width: 94%; }
+    .intro { padding-block: 106px 84px; }
+    .hero h1 { font-size: 4.65vw; }
+    .hero .lead { max-width: 37vw; margin-top: 20px; font-size:1rem; }
+    .hero .actions { margin-top: 26px; gap:10px; }
+    .hero .btn { min-height:48px; padding-inline:17px; font-size:.92rem; gap:9px; }
+    .floor { bottom:12px; }
+    .directions { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 48px; }
+    .directions > .all { display: block; }
+    .directions :global(.poarta), .toate { aspect-ratio: 1 / 1.42; }
+    .directions :global(.robot) { width: calc(70% * var(--fit)); }
+    .tasks :global(.more) { display: none; }
+  }
+  @media (min-width:720px) and (max-width:920px) {
+    .hero { --h: 570px; }
+    .scene { width:100%; top: auto; bottom:0; translate:none; mask-image:linear-gradient(transparent, black 13%); }
+    .hero .actions { flex-direction:column; align-items:start; }
+    .intro { padding-block: 112px 86px; }
+    .hero .btn { min-width:188px; }
+    .hero h1 { font-size:4.75vw; }
+  }
+  @media (max-width: 719px) {
+    .hero { min-height:0; display:block; }
+    .scene { inset: auto 0 0 0; width: 100%; aspect-ratio: var(--inalt); translate:none; mask-image:linear-gradient(transparent, black 27%); }
+    .lat { display: none; } .inalt { display: block; }
+    .intro { padding-block: clamp(104px,22vw,126px) 96vw; text-align:center; }
+    .hero h1 { font-size:min(10.1vw,3.8rem); max-width:none; font-weight:655; }
+    .hero .lead { max-width:min(95%,28em); margin:18px auto 0; font-size:clamp(.95rem,3.9vw,1.125rem); line-height:1.48; }
+    .hero .actions { margin-top:24px; gap:10px; justify-content:center; }
+    .hero .btn { font-size:clamp(.84rem,3.6vw,1rem); padding-inline:4.2vw; min-height:49px; }
+    .floor { bottom:9px; justify-content:center; }
+    .floor a { display:none; }
+    .floor span { font-size:.75rem; padding:2px 9px; }
+    .directions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px var(--gap); }
+    .directions h3 { margin-top: 24px; font-size: 1.1875rem; }
+    .directions p { display: none; }
+  }
+  @media(min-width:1120px) { .directions h3 { min-height:2.4em; } }
+  @media(max-width:365px) { .hero .btn { padding-inline: 10px; } .hero .actions { gap:6px; } }
+</style>

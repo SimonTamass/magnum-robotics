@@ -1,0 +1,239 @@
+---
+import { languageFor, localizedSpecLabel } from '../../../i18n';
+import Site from '../../../layouts/Site.astro';
+import ApplicationCards from '../../../components/ApplicationCards.astro';
+import Gallery from '../../../components/Gallery.astro';
+import SpecTable from '../../../components/SpecTable.astro';
+import Callout from '../../../components/Callout.astro';
+import Pic from '../../../components/Pic.astro';
+import SectionHead from '../../../components/SectionHead.astro';
+import { duo, productDetail, imageUrl } from '../../../data/media';
+import Icon from '../../../components/Icon.astro';
+import Practical from '../../../components/Practical.astro';
+import { guides } from '../../../data/advice';
+import { type Product, products, categoryOf, categoryPath, extraFields, referenceCatalog } from '@data/site';
+export function getStaticPaths() {
+  return products.map(product => ({ params: { slug: product.slug }, props: { product } }));
+}
+interface Props { product: Product; }
+const { product } = Astro.props;
+const category = categoryOf(product);
+
+const { video, pdf } = product;
+const child = category.subcategories?.find(item => item.slug === product.subcategory);
+const crumbs = [{ label: 'Roboți', href: '/ro/roboti/' }, { label: category.name, href: categoryPath(category.slug) }];
+if (child) crumbs.push({ label: child.name, href: categoryPath(category.slug) + '?subcategorie=' + child.slug });
+const options = [
+  { title: 'Variante', values: product.variants },
+  { title: 'Accesorii', values: product.accessories },
+  { title: 'Configurații', values: product.configurations }
+].filter(option => option.values.length > 0);
+const count = product.applications.length;
+
+const close = productDetail(product);
+const { t, copy, title, lead, href, quoteHref, locale } = languageFor(Astro.url.pathname);
+const specs = [...product.specs.map(row => ({label: localizedSpecLabel(row.label, copy), value: copy(row.value)})), ...extraFields(product, t, copy)];
+const heading = title(copy(product.name));
+const brand = product.identifiers.brand;
+const guide = locale === 'ro' && Object.hasOwn(guides, product.slug) ? guides[product.slug] : null;
+const [name, detail] = locale !== 'ro' ? [heading, ''] : brand ? [brand, heading] : duo(heading);
+const trail = crumbs.map(crumb => ({ ...crumb, label: crumb.href === '/ro/roboti/' ? t(crumb.label) : copy(crumb.label) }));
+---
+<Site title={[name, detail].filter(Boolean).join(' ')} crumbs={trail} product={product} world="grafit">
+  <section class="on w-grafit studio">
+    <div class="wrap grid overview">
+      <div class="intro">
+        <a class="kind" href={href(categoryPath(category.slug))}><Icon name={category.icon ?? 'toate'} size={22} />{copy(category.name)}</a>
+        <h1>{name}{detail && <>{' '}<span>{detail}</span></>}</h1>
+        <p class="lead">{lead(product.summary)}</p>
+        {product.description && <p class="description">{copy(product.description)}</p>}
+      </div>
+      <div class="show"><Gallery product={product} /></div>
+      <div class="details">
+        {product.features.length > 0 && <ul class="features" aria-label={t("Funcționalități")}>
+          {product.features.map(feature => <li><Icon name="check" size={18} />{copy(feature)}</li>)}
+        </ul>}
+        <div class="cta">
+          <div class="quick">
+            {specs.length > 0 && <a class="more specs-link" href="#specs">{t("Specificații tehnice")}<Icon name="right" size={18} /></a>}
+            {locale === 'ro' && products.length > 1 && <a class="more" href={'/ro/compara/?a=' + product.slug}><Icon name="compare" size={18} />Compară</a>}
+          </div>
+          {referenceCatalog && product.manufacturerUrl &&
+            <p class="reference">{t("Model de referință. Disponibilitatea la MAGNUM Robotics se verifică la cerere.")}</p>}
+          <a class="btn" href={quoteHref('oferta', product)}>{t("Solicită ofertă")}<Icon name="right" size={18} /></a>
+          <a class="btn secondary" href={quoteHref('demonstratie', product)}>{t("Solicită demonstrație")}</a>
+          <a class="more" href={quoteHref('proiect', product)}>{t("Discută un proiect")}<Icon name="right" size={18} /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {product.benefits.length > 0 && <section class:list={['fapt', 'on', 'w-carbune', { fara: !close }]}>
+    {close && <Pic name={close.image} alt={copy(close.alt)} sizes="(max-width: 719px) 100vw, 52vw" class="aproape" />}
+    <div class="wrap grid"><div class="avantaje">
+      <h2>{t("Avantaje")}</h2>
+      <ul class="checks">{product.benefits.map(text => <li><Icon name="check" size={22} /><span>{copy(text)}</span></li>)}</ul>
+    </div></div>
+  </section>}
+
+  {(specs.length > 0 || options.length > 0) && <section class:list={['wrap', 'block', 'grid', 'date', { singur: !specs.length || !options.length }]}>
+    {specs.length > 0 && <div class="table">
+      <h2 id="specs">{t("Specificații tehnice")}</h2>
+      <SpecTable rows={specs} labelledby="specs" />
+      {locale === 'ro' && <button class="more print" type="button" id="print-specs"><Icon name="print" size={18} />Tipărește fișa</button>}
+      {product.manufacturerUrl && <a class="more manufacturer" href={product.manufacturerUrl} target="_blank" rel="noopener noreferrer">
+        {t("Specificațiile producătorului")} · {brand}<Icon name="right" size={18} />
+      </a>}
+    </div>}
+    {options.length > 0 && <div class="options">
+      {options.map(option => <div>
+        <h2>{t(option.title)}</h2>
+        <ul>{option.values.map(value => <li>{copy(value)}</li>)}</ul>
+      </div>)}
+    </div>}
+  </section>}
+
+  {(video || pdf) && <section class="block on w-gri">
+    <div class="wrap">
+      <SectionHead title={t("Materiale de prezentare")} />
+      <div class:list={['grid', 'media', { singur: !video || !pdf }]}>
+        {video && <div class="seven">
+          <video controls playsinline preload="none" poster={video.poster && imageUrl(video.poster)}
+            aria-label={t('Prezentare video') + ' · ' + heading} src={video.src}>
+            <track default kind="captions" src={video.captions} srclang="ro" label={t('Română')} />
+            <a href={video.src}>{t("Descarcă prezentarea video (MP4)")}</a>
+          </video>
+          <details>
+            <summary>{t("Transcriere și descriere video")}</summary>
+            <p>{copy(video.transcript)}</p>
+          </details>
+        </div>}
+        {pdf && <div class="five pdf w-galben">
+          <div class="cover" aria-hidden="true"><b>{heading}</b><Pic name={product.image} alt="" sizes="180px" class="mini" /></div>
+          <a class="btn" href={pdf} download aria-label={t('Descarcă broșura PDF') + ' · ' + heading}>
+            <Icon name="file" size={20} />{t('Descarcă broșura PDF')}
+          </a>
+        </div>}
+      </div>
+    </div>
+  </section>}
+
+  {guide && <Practical title={'Probă practică · ' + guide.task} labels={['Scenariu de test', 'Ce pregătești', 'Ce măsori']} items={[guide.trial, guide.check, guide.measure]} link={{href:quoteHref('demonstratie',product),text:'Solicită o demonstrație'}} />}
+
+  {count > 0 && <section class:list={['block', { tint: !(video || pdf) }]}>
+    <div class="wrap">
+      <SectionHead title={t("Unde se folosește")} href={href('/ro/aplicatii/')} label={t("Toate aplicațiile")} />
+      <div class:list={['tiles', 'pairs', { single: count === 1, double: count === 2 }]}>
+        <ApplicationCards selected={product.applications} />
+      </div>
+    </div>
+  </section>}
+  <Callout title={product.category === 'componente' ? "Vrei să vezi cum funcționează?" : "Vrei să vezi robotul în acțiune?"}
+    label="Solicită demonstrație" href={quoteHref('demonstratie', product)} />
+</Site>
+<script>
+  document.querySelector('#print-specs')?.addEventListener('click', () => window.print());
+</script>
+<style>
+  .print {margin:22px 24px 0 0;}
+  @media(scripting:none){.print{display:none;}}
+  .studio, .fapt, .date, .media { overflow-wrap: anywhere; }
+  .studio { isolation: isolate; overflow: hidden; padding-block: 84px var(--space); }
+  .overview { align-items: center; }
+  .show { grid-column: 1 / 7; grid-row: 1 / 3; width: min(100%, 620px); justify-self: center; }
+  .intro, .details { grid-column: 7 / -1; padding-inline: 8% 2%; }
+  .intro { align-self: end; }
+  .details { align-self: start; }
+  .kind { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 18px 6px 14px; border-radius: 22px; background: var(--grafit); font-size: .9375rem; font-weight: 550; transition: background-color var(--fast), color var(--fast); }
+  .kind:hover { background: var(--galben); color: var(--ink); }
+  h1 { margin-top: 20px; font-size: clamp(2.125rem, 1.4rem + 2.6vw, 3.875rem); line-height: 1.04; }
+  h1 span { display: block; color: var(--galben); }
+  .lead { margin-top: 20px; }
+  .description { margin-top: 16px; white-space: pre-line; }
+  .features { list-style: none; padding: 0; display: grid; gap: 2px; margin-bottom: 30px; font-weight: 500; }
+  .features li { display: flex; align-items: center; gap: 12px; min-height: 34px; }
+  .features :global(.icon) { color: var(--galben); stroke-width: 2.6; }
+  .cta { display: grid; gap: 12px; }
+  .quick {display:flex; flex-wrap:wrap; gap:8px 26px; font-size:1rem;}
+  .cta .more { justify-self: start; }
+  .specs-link :global(.icon) { rotate: 90deg; }
+  .reference { font-size: .9375rem; margin-bottom: 4px; }
+  #specs { scroll-margin-top: 110px; }
+  .manufacturer { margin-top: 22px; line-height: 1.65; }
+  .manufacturer :global(.icon) { rotate: -45deg; flex: none; }
+
+  /* Közeli kép a bal szélig, mellette az előnyök */
+  .fapt { position: relative; isolation: isolate; overflow: hidden; }
+  .fapt :global(.aproape) { position: absolute; z-index: -1; left: 0; top: 0; width: 52vw; height: 100%; max-width: none; object-fit: cover; -webkit-mask-image: linear-gradient(90deg, #000 72%, transparent); mask-image: linear-gradient(90deg, #000 72%, transparent); }
+  .fapt .grid { min-height: clamp(520px, 44vw, 720px); align-items: center; }
+  .avantaje { grid-column: 7 / -1; padding: 72px 0 72px 8%; }
+  .fara .grid { min-height: 0; } .fara .avantaje { grid-column: 1 / -1; padding-left: 0; }
+  .avantaje h2 { margin-bottom: 34px; }
+  .avantaje li { font-size: 1.1875rem; line-height: 1.45; padding-block: 22px; }
+
+  .table h2 { font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.625rem); margin-bottom: 36px; }
+  .table { grid-column: 1 / 8; }
+  .options { grid-column: 9 / -1; display: grid; gap: 34px; align-content: start; }
+  .singur > * { grid-column: 1 / -1; } .singur .options { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+  .options h2 { font-size: 1.3125rem; margin-bottom: 14px; }
+  /* Választható elemek kapszulában, mint a szűrők */
+  .options ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .options li { padding: 10px 18px; border-radius: 22px; background: var(--gri); font-weight: 550; line-height: 1.35; }
+
+  .media { align-items: start; }
+  .media.singur { max-width: 860px; }
+  video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius); background: var(--carbune); }
+  summary { padding-block: 12px; font-size: 1rem; font-weight: 600; }
+  details p { white-space: pre-line; }
+  .pdf { display: grid; place-items: center; gap: 30px; min-height: 260px; padding: 32px 22px 24px; border-radius: var(--radius); background: var(--galben); }
+  .cover { position: relative; overflow: hidden; width: min(56%, 204px); aspect-ratio: 1 / 1.414; padding: 20px; background: var(--negru); color: var(--alb); box-shadow: 0 24px 44px -14px rgb(60 40 0 / 60%); transform: rotate(-4deg); }
+  .cover::before { content: ""; position: absolute; inset: 36% 16% 0; background: var(--galben); border-radius: var(--poarta); }
+  .cover b { position: relative; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 1rem; font-weight: 650; line-height: 1.2; }
+  .cover :global(.mini) { position: absolute; left: 8%; bottom: 2%; width: 84%; height: 62%; object-fit: contain; }
+  @media (min-width: 1120px) {
+    .tiles.double { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tiles.single { grid-template-columns: minmax(0, 1fr); }
+    .single :global(.domain) { flex-direction: row-reverse; }
+    .single :global(.panel) { flex-basis: 40%; padding: 40px; }
+  }
+  @media (max-width: 1119px) {
+    .show { grid-column: 1 / 5; }
+    .intro, .details { grid-column: 5 / -1; padding: 0; }
+    .avantaje { grid-column: 5 / -1; padding-left: 4%; }
+    .table, .options { grid-column: 1 / -1; }
+    .options { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-top: 28px; }
+  }
+  @media (max-width: 719px) {
+    .studio { padding-block: 40px 44px; }
+    .overview { row-gap: 28px; }
+    .show, .intro, .details { grid-column: 1 / -1; grid-row: auto; }
+    .fapt :global(.aproape) { position: static; width: 100%; height: auto; aspect-ratio: 1 / .92; object-position: 50% 0; -webkit-mask-image: linear-gradient(#000 74%, transparent); mask-image: linear-gradient(#000 74%, transparent); }
+    .fapt .grid { min-height: 0; } .avantaje, .fara .avantaje { grid-column: 1 / -1; padding: 0 0 52px; } .fara .avantaje { padding-top: 52px; }
+    .avantaje h2 { margin-bottom: 22px; } .avantaje li { font-size: 1.0625rem; padding-block: 16px; }
+    h1 { margin-top: 14px; }
+    .lead { margin-top: 14px; font-size: 1.0625rem; }
+    .features { margin-bottom: 24px; }
+    .cta { gap: 10px; }
+    .table h2 { margin-bottom: 24px; }
+    .options { grid-template-columns: 1fr; gap: 26px; margin-top: 12px; }
+  }
+  @media print {
+    :global(body:has(.overview) :is(header,footer,.crumbs,.cookie,.skip,.languages)), .show, .cta a, .print, .features, .fapt :global(img),
+    :global(main:has(.overview) > section:not(.studio,.fapt,.date)), .checks :global(svg) {display:none!important;}
+    .studio, .fapt, .date {background:white; color:black; --fg:black; --soft:#333; --rule:#bbb; padding:0; overflow:visible; font-size:10pt;}
+    .overview::before {content:'MAGNUM ROBOTICS'; font-weight:750; font-size:11pt;}
+    .studio .wrap, .fapt .wrap, .date {display:block; min-height:0; width:100%;}
+    .intro, .details, .avantaje, .kind {padding:0; background:none; min-height:0;}
+    .kind {margin-top:8pt; font-size:10pt;}
+    h1 {margin:6pt 0; font-size:22pt;}
+    h1 span {display:inline; color:black;}
+    .table h2, .avantaje h2, .options h2 {margin:10pt 0 6pt; font-size:14pt;}
+    .lead,.reference,.avantaje li,.options li,.table :global(table) {font-size:10pt; line-height:1.35;}
+    .lead {max-width:none; margin:4pt 0;}
+    .avantaje li {display:block; padding:4pt 0;}
+    .table :global(th),.table :global(td),.options li {padding:4pt 0;}
+    .options,.options ul {margin-top:8pt;gap:12pt;}
+    .table :global(tr),.options > div {break-inside:avoid;}
+    .manufacturer {margin:8pt 0; min-height:0; font-size:10pt;}
+  }
+</style>

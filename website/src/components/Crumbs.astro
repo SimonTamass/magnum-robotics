@@ -1,0 +1,38 @@
+---
+import { translations, ui, type Locale } from '../i18n';
+interface Props { items: { label: string; href: string }[]; current: string; world: string; locale: Locale; }
+const { items, current, world, locale } = Astro.props;
+---
+<nav class:list={['crumbs', 'w-' + world, { compact: items.length > 1 }]} aria-label={ui[locale].breadcrumbs}>
+  <ol class="wrap">
+    {[{label: ui[locale].home, href: '/ro/'}, ...items].map(item => {
+      const link = translations.link(item.href, locale, item.label);
+      return <li><a href={link.href} hreflang={link.fallback ? 'ro' : undefined}>{link.label}</a></li>;
+    })}
+    <li><span aria-current="page">{current}</span></li>
+  </ol>
+</nav>
+<style>
+  /* A nyitószakasz fölött ül, annak a hátterén. */
+  .crumbs { position: absolute; z-index: 3; top: var(--crumbs, 0px); left: 0; right: 0; color: var(--fg); pointer-events: none; }
+  ol { list-style: none; padding: 14px 0 0; display: flex; flex-wrap: wrap; align-items: center; font-size: .9375rem; }
+  li { display: flex; align-items: center; min-height: 32px; pointer-events: auto; color: var(--soft); }
+  li + li::before { content: ""; width: 7px; height: 7px; margin-inline: 12px 14px; border-top: 2px solid currentColor; border-right: 2px solid currentColor; transform: rotate(45deg); }
+  a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  span { font-weight: 600; color: var(--fg); }
+  @media (max-width: 719px) {
+    ol { padding-top: 8px; font-size: .875rem; flex-wrap: nowrap; white-space: nowrap; }
+    li { flex: none; min-height: 28px; }
+    li:last-child { flex: 0 1 auto; min-width: 0; }
+    .crumbs:not(.compact) li:last-child span { overflow: hidden; text-overflow: ellipsis; }
+    li + li::before { width: 6px; height: 6px; margin-inline: 7px 9px; }
+
+    /* A termékoldalon a közvetlen szülő és a terméknév saját helyet kap, így mindkettő törhet. */
+    .crumbs.compact { position: static; background: var(--bg); }
+    .compact ol { white-space: normal; line-height: 1.35; align-items: baseline; }
+    .compact li { min-width: 0; overflow-wrap: anywhere; }
+    .compact li:nth-last-child(n + 3), .compact li:nth-last-child(2)::before { display: none; }
+    .compact li:nth-last-child(2) { max-width: 45%; }
+    .compact li:last-child::before { flex: none; align-self: flex-start; margin-top: .45em; }
+  }
+</style>

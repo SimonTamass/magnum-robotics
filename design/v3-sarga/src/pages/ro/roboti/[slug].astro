@@ -1,0 +1,161 @@
+---
+import Site from '../../../layouts/Site.astro';
+import ApplicationCards from '../../../components/ApplicationCards.astro';
+import Gallery from '../../../components/Gallery.astro';
+import SpecTable from '../../../components/SpecTable.astro';
+import Callout from '../../../components/Callout.astro';
+import Pic from '../../../components/Pic.astro';
+import Icon from '../../../components/Icon.astro';
+import SectionHead from '../../../components/SectionHead.astro';
+import { duo, productImage } from '../../../data/media';
+import { products, categoryOf, categoryPath, requestPath, extraFields } from '@data/site';
+export function getStaticPaths() {
+  return products.map(product => ({ params: { slug: product.slug }, props: { product } }));
+}
+const { product } = Astro.props;
+const category = categoryOf(product);
+const specs = [...product.specs, ...extraFields(product)];
+const media = product.mediaSlots;
+const crumbs = [{ label: 'Roboți', href: '/ro/roboti/' }, { label: category.name, href: categoryPath(category.slug) }];
+const options = [
+  { title: 'Variante', values: product.variants },
+  { title: 'Accesorii', values: product.accessories },
+  { title: 'Configurații', values: product.configurations }
+].filter(option => option.values.length > 0);
+const count = product.applications.length;
+const [name, detail] = duo(product.name);
+---
+<Site title={product.name} crumbs={crumbs} product={product} world="cerneala">
+  <section class="on w-cerneala studio">
+    <div class="wrap grid overview">
+      <div class="intro">
+        <a class="kind" href={categoryPath(category.slug)}><Icon name={category.slug} size={22} />{category.name}</a>
+        <h1>{name}{detail && <>{' '}<span>{detail}</span></>}</h1>
+        <p class="lead">{product.summary}</p>
+      </div>
+      <div class="show"><Gallery product={product} /></div>
+      <div class="details">
+        {product.features.length > 0 && <ul class="features" aria-label="Funcționalități">
+          {product.features.map(feature => <li><Icon name="check" size={18} />{feature}</li>)}
+        </ul>}
+        <div class="cta">
+          <a class="btn" href={requestPath('oferta', product)}>Solicită ofertă<Icon name="right" size={18} /></a>
+          <a class="btn secondary" href={requestPath('demonstratie', product)}>Solicită demonstrație</a>
+          <a class="more" href={requestPath('proiect', product)}>Discută un proiect<Icon name="right" size={18} /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {(product.benefits.length > 0 || specs.length > 0) && <section class="wrap block grid facts">
+    {product.benefits.length > 0 && <div class="five">
+      <h2>Avantaje</h2>
+      <ul class="checks">{product.benefits.map(text => <li><Icon name="check" size={22} /><span>{text}</span></li>)}</ul>
+    </div>}
+    {specs.length > 0 && <div class="table">
+      <h2 id="specs">Specificații tehnice</h2>
+      <SpecTable rows={specs} labelledby="specs" />
+    </div>}
+  </section>}
+
+  {options.length > 0 && <section class="block tint">
+    <div class="wrap options">
+      {options.map(option => <div>
+        <h2>{option.title}</h2>
+        <ul>{option.values.map(value => <li>{value}</li>)}</ul>
+      </div>)}
+    </div>
+  </section>}
+
+  {(media?.video || media?.pdf) && <section class="block">
+    <div class="wrap">
+      <SectionHead title="Materiale de prezentare" />
+      <div class="grid media">
+        {media.video && <div class="seven video">
+          <Pic name="video" alt="" sizes="(max-width: 719px) 92vw, 720px" />
+          <span class="play" aria-hidden="true"><Icon name="play" size={34} /></span>
+          <span class="tag">Loc pentru video · 16:9</span>
+        </div>}
+        {media.pdf && <div class="five pdf">
+          <div class="cover" aria-hidden="true"><b>{product.name}</b><Pic name={productImage(product).image} alt="" sizes="240px" class="mini" /></div>
+          <span class="tag">Loc pentru broșura PDF</span>
+        </div>}
+      </div>
+    </div>
+  </section>}
+
+  {count > 0 && <section class:list={['block', { tint: media?.video || media?.pdf }]}>
+    <div class="wrap">
+      <SectionHead title="Unde se folosește" href="/ro/aplicatii/" label="Toate aplicațiile" />
+      <div class:list={['tiles', 'pairs', { single: count === 1, double: count === 2 }]}>
+        <ApplicationCards selected={product.applications} />
+      </div>
+    </div>
+  </section>}
+  <Callout title="Vrei să vezi robotul în acțiune?" label="Solicită demonstrație" href={requestPath('demonstratie', product)} />
+</Site>
+<style>
+  .studio { isolation: isolate; overflow: hidden; padding-block: 84px var(--space); }
+  .overview { align-items: center; }
+  .show { grid-column: 1 / 7; grid-row: 1 / 3; width: min(100%, 590px); justify-self: center; --deep: var(--galben); --lit: var(--galben-viu); }
+  .intro, .details { grid-column: 7 / -1; padding-inline: 8% 2%; }
+  .intro { align-self: end; }
+  .details { align-self: start; }
+  .kind { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 18px 6px 14px; border-radius: 22px; background: var(--grafit); font-size: .9375rem; font-weight: 550; transition: background-color var(--fast), color var(--fast); }
+  .kind:hover { background: var(--galben); color: var(--ink); }
+  h1 { margin-top: 20px; font-size: clamp(2.125rem, 1.4rem + 2.6vw, 3.875rem); line-height: 1.04; }
+  h1 span { color: var(--galben); }
+  .lead { margin-top: 20px; }
+  .features { list-style: none; padding: 0; display: grid; gap: 2px; margin-bottom: 30px; font-weight: 500; }
+  .features li { display: flex; align-items: center; gap: 12px; min-height: 34px; }
+  .features :global(.icon) { color: var(--galben); stroke-width: 2.6; }
+  .cta { display: grid; gap: 12px; }
+  .cta .more { justify-self: start; }
+
+  .facts h2 { font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem); margin-bottom: 32px; }
+  .table { grid-column: 7 / -1; }
+  .facts > :only-child { grid-column: 1 / -1; }
+  .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 40px var(--gap); }
+  .options h2 { font-size: 1.75rem; letter-spacing: -.03em; margin-bottom: 18px; }
+  .options ul { list-style: none; padding: 0; }
+  .options li { padding-block: 16px; border-top: 1px solid var(--rule); font-weight: 500; }
+  .options li:first-child { border-top: 3px solid var(--ink); }
+
+  .media { align-items: stretch; }
+  .video { position: relative; isolation: isolate; align-self: start; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: var(--carbune); }
+  .video :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .play { position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px 0 0 -48px; display: grid; place-items: center; border-radius: 50%; background: var(--galben); color: var(--ink); }
+  .play :global(.icon) { fill: currentColor; margin-left: 6px; }
+  .tag { position: absolute; left: 16px; bottom: 16px; padding: 7px 14px; border-radius: 18px; background: var(--alb); color: var(--ink); font-size: .875rem; font-weight: 500; line-height: 1.3; }
+  .pdf { position: relative; overflow: hidden; display: grid; place-items: center; min-height: 260px; padding: 30px 28px 70px; border-radius: var(--radius); background: var(--galben); }
+  .cover { position: relative; overflow: hidden; width: min(56%, 204px); aspect-ratio: 1 / 1.414; padding: 20px; background: var(--cerneala); color: var(--alb); box-shadow: 0 24px 44px -14px rgb(60 40 0 / 60%); transform: rotate(-4deg); }
+  .cover::before { content: ""; position: absolute; inset: 36% 16% 0; background: var(--galben); border-radius: var(--poarta); }
+  .cover b { position: relative; display: block; font-size: 1rem; font-weight: 650; line-height: 1.2; }
+  .cover :global(.mini) { position: absolute; left: 8%; bottom: 2%; width: 84%; }
+  @media (min-width: 1120px) {
+    .tiles.double { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tiles.single { grid-template-columns: minmax(0, 1fr); }
+    .single :global(.domain) { flex-direction: row-reverse; }
+    .single :global(.panel) { flex-basis: 40%; padding: 40px; }
+  }
+  @media (max-width: 1119px) {
+    .show { grid-column: 1 / 5; }
+    .intro, .details, .table { grid-column: 5 / -1; padding: 0; }
+    .video { aspect-ratio: auto; align-self: stretch; }
+  }
+  @media (max-width: 719px) {
+    .studio { padding-block: 76px 44px; }
+    .overview { row-gap: 28px; }
+    .show, .intro, .details, .table { grid-column: 1 / -1; grid-row: auto; }
+    h1 { margin-top: 14px; }
+    .lead { margin-top: 14px; font-size: 1.0625rem; }
+    .features { margin-bottom: 24px; }
+    .cta { gap: 10px; }
+    .facts { row-gap: 40px; }
+    .facts h2 { margin-bottom: 24px; }
+    .options { grid-template-columns: 1fr; gap: 30px; }
+    .options h2 { font-size: 1.5rem; margin-bottom: 12px; }
+    .video { aspect-ratio: 16 / 9; align-self: start; }
+    .play { width: 72px; height: 72px; margin: -36px 0 0 -36px; }
+  }
+</style>

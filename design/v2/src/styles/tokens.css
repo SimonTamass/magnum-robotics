@@ -1,0 +1,56 @@
+/* MAGNUM ROBOTICS · design v2 · tokenek
+   Fekete, borostyánsárga, fehér: a Magnum márkacsalád színei. A sárga a hő, a fekete a padló, amelyben a kábel fut. */
+:root {
+  /* Sárga · márka, elsődleges művelet, kábel */
+  --galben: #fdbe02;
+  --galben-viu: #ffd447;
+  --galben-50: #fff4d1;
+  /* Fekete és grafit · sötét felületek */
+  --negru: #0b0b0b;
+  --carbune: #161616;
+  --grafit: #2a2a2a;
+  --grafit-2: #444444;
+  /* Világos felületek */
+  --alb: #ffffff;
+  --gri: #f2f2f2;
+  --gri-2: #e2e2e2;
+  /* Szöveg és vonal */
+  --ink: #141414;
+  --muted: #54595e;
+  --line: #d4d4d4;
+  --line-strong: #777c81;
+  /* Visszajelzés */
+  --succes: #1a6b50;
+  --succes-50: #e5f2ed;
+  --eroare: #b3261e;
+  --eroare-50: #fbecea;
+
+  /* Felületfüggő szerepek. Az .on-… osztályok írják át őket. */
+  --soft: var(--muted);
+  --rule: var(--line);
+  --accent: var(--ink);
+  --focus: var(--ink);
+  --btn: var(--galben);
+  --btn-fg: var(--ink);
+  --btn-hot: var(--ink);
+  --btn-hot-fg: var(--galben);
+
+  --font: "Poppins", "Segoe UI", Arial, sans-serif;
+
+  /* 12/8/4 oszlopos rács · értékek az OLDALTERV 2. pontja szerint */
+  --cols: 12;
+  --gap: 24px;
+  --edge: 48px;
+  --space: 72px;
+  --width: 1248px;
+
+  --radius: 18px;
+  --radius-s: 10px;
+  --slant: 44px;
+  --fast: 180ms cubic-bezier(.2, .7, .3, 1);
+  --heat: 460ms cubic-bezier(.3, .6, .2, 1);
+  --glide: 620ms cubic-bezier(.2, .7, .2, 1);
+}
+@media (max-width: 1119px) { :root { --cols: 8; --gap: 20px; --edge: 32px; --space: 54px; --slant: 30px; } }
+@media (max-width: 719px) { :root { --cols: 4; --gap: 16px; --edge: 20px; --space: 40px; --radius: 14px; --slant: 20px; } }
+@media (max-width: 370px) { :root { --edge: 14px; } }

@@ -1,0 +1,55 @@
+---
+import Icon from './Icon.astro';
+import { services } from '@data/site';
+interface Props { topic?: 'start' | 'services' | 'contact' }
+const { topic = 'start' } = Astro.props;
+const groups = {
+  start: [
+    ['Pot începe fără să aleg un model?', 'Da. Alege „Proiect” în formular și descrie o singură activitate. De unde începe, unde se termină și de câte ori o repetă echipa într-o zi? O estimare este suficientă pentru prima discuție.'],
+    ['Cum verific dacă robotul încape pe traseu?', 'Măsoară deschiderea liberă a ușilor, virajele și pragurile. Compară cu lățimea minimă de trecere din fișă, dacă este indicată. Dimensiunile carcasei nu includ spațiul de manevră. Verifică separat traseul cu încărcătura obișnuită.'],
+    ['Poate lucra pe mai multe etaje?', 'Notează etajele, tipul liftului și modul de deschidere a ușilor. Accesul automat depinde de echipamentele clădirii și de configurația robotului. Până la verificarea lor, planifică o probă pe un singur nivel.'],
+    ['Cum compar autonomia a două modele?', 'Caută în fișă condițiile măsurării. Durata fără încărcătură, durata cu sarcină maximă și cea pentru spălare se referă la activități diferite. Pentru o tură completă, ia în calcul opririle și încărcarea bateriei.'],
+    ['Ce influențează oferta?', 'Precizează câte unități ai în vedere și în câte locații. Cere separat detalii despre accesoriile necesare, pregătirea spațiului, instalare, instruire și asistență. Disponibilitatea modelului și configurația se confirmă pentru fiecare solicitare.']
+  ],
+  services: [
+    ['Ce pot pregăti înainte de prima discuție?', 'Descrie o tură obișnuită și un moment aglomerat. Include numărul de curse sau suprafața de curățat, frecvența, destinațiile și dificultățile întâlnite.'],
+    ['Trebuie să am deja un plan al clădirii?', 'Pentru început ajunge o descriere a punctelor de lucru și a distanțelor aproximative. O schiță cu intrări, obstacole și zonele de așteptare ajută la pregătirea unei probe.'],
+    ['Cum stabilim dacă proba a reușit?', 'Alege un indicator pe care îl măsori și astăzi, de exemplu loturile livrate într-o oră. Repetă testul într-un interval comparabil și notează separat fiecare intervenție a personalului.'],
+    ['Ce detalii trebuie confirmate înainte de utilizare?', 'Verifică ce configurație este inclusă, responsabilitățile echipei tale, calendarul de pregătire și condițiile de asistență după punerea în funcțiune.']
+  ],
+  contact: [
+    ['Ce tip de solicitare aleg?', 'Alege „Ofertă” dacă ai deja o configurație în minte, „Demonstrație” pentru o probă și „Proiect” pentru o activitate pe care vrei să o automatizezi. Pentru celelalte întrebări folosește „Contact general”.'],
+    ['Pot cere informații despre mai multe modele?', 'Da. Alege modelul principal și menționează celelalte opțiuni în mesaj. Din comparator poți deschide un proiect cu denumirile ambelor modele deja completate.'],
+    ['Ce fac dacă domeniul meu nu este în listă?', 'Lasă aplicația necompletată. Descrie în mesaj spațiul, sarcina și frecvența. Pentru mai multe locații, precizează dacă au aceeași configurație.'],
+    ['Cum descriu o problemă tehnică?', 'Notează numele modelului, operațiunea în curs, textul erorii și cât de des se repetă. Evită datele despre clienți, parolele și codurile de acces.']
+  ]
+};
+const demo = services.find(item => item.slug === 'demonstratii');
+---
+<section class="block on w-gri" id="intrebari">
+  <div class="wrap grid">
+    <div class="five">
+      <h2>Întrebări frecvente</h2>
+      {topic === 'contact' ? <a class="more" href="#inquiry">Înapoi la formular<Icon name="right" /></a>
+       : topic === 'start' && demo ? <a class="more" href="/ro/servicii/demonstratii/">Cum pregătești o demonstrație<Icon name="right" /></a>
+       : <a class="more" href="/ro/contact/?tip=contact">Pune o întrebare<Icon name="right" /></a>}
+    </div>
+    <div class="seven">
+      {groups[topic].map(([question, answer]) => <details>
+        <summary>{question}<Icon name="plus" size={23} /></summary>
+        <p>{answer}</p>
+      </details>)}
+    </div>
+  </div>
+</section>
+<style>
+  .more { margin-top:18px; font-size:1rem; }
+  details { border-top:1px solid #cacbcb; }
+  details:last-child { border-bottom:1px solid #cacbcb; }
+  summary { display:flex; gap:20px; justify-content:space-between; align-items:center; list-style:none; padding:24px 0; font-size:clamp(1.06rem,1rem + .35vw,1.375rem); font-weight:620; line-height:1.35; }
+  summary::-webkit-details-marker { display:none; }
+  summary :global(svg) { transition:transform var(--fast); }
+  details[open] :global(svg) { transform:rotate(45deg); }
+  p { padding:0 6% 24px 0; max-width:65ch; }
+  @media(max-width:719px){ summary {padding-block:18px;} .more {margin-top:8px;} }
+</style>

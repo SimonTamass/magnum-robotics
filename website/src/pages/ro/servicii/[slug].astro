@@ -1,0 +1,67 @@
+---
+import { languageFor } from '../../../i18n';
+import { serviceQuestions } from '@data/content.json';
+import Site from '../../../layouts/Site.astro';
+import PageHead from '../../../components/PageHead.astro';
+import Icon from '../../../components/Icon.astro';
+import { services, products } from '@data/site';
+import { productDetail } from '../../../data/media';
+import { serviceDetails } from '../../../data/advice';
+
+export function getStaticPaths() {
+  return services.map(service => ({ params: { slug: service.slug }, props: { service } }));
+}
+
+interface Props { service: (typeof services)[number] }
+const { service } = Astro.props;
+
+const questions: Record<string, string[]> = serviceQuestions;
+const prompts = Object.hasOwn(questions, service.slug) ? questions[service.slug] : ['Pentru ce activitate ai nevoie de ajutor?'];
+const actions: Record<string, { type: string; label: string }> = {
+  demonstratii: { type: 'demonstratie', label: 'Solicită o demonstrație' },
+  inchiriere: { type: 'oferta', label: 'Solicită o ofertă' },
+  service: { type: 'contact', label: 'Descrie problema' }
+};
+const action = Object.hasOwn(actions, service.slug) ? actions[service.slug] : { type: 'proiect', label: 'Discută un proiect' };
+const { t, copy, title, lead, href, quoteHref, locale } = languageFor(Astro.url.pathname);
+const info = locale === 'ro' && Object.hasOwn(serviceDetails, service.slug) ? serviceDetails[service.slug] : null;
+const next = services.find(item => item.slug === info?.next);
+const target = quoteHref(action.type) + (locale === 'ro' ? '&serviciu=' + service.slug : '');
+const illustrations: Record<string,string> = {
+  consultanta: 'robot-de-inspectie', demonstratii: 'robot-de-livrare',
+  instalare: 'platforma-de-transport', instruire: 'robot-de-ghidare',
+  service: 'robot-de-curatenie', inchiriere: 'robot-de-livrare'
+};
+const illustration = info && products.find(item => item.slug === illustrations[service.slug]);
+---
+
+<Site title={title(copy(service.name))} world="grafit" crumbs={[{ label: t('Soluții & servicii'), href: '/ro/servicii/' }]}>
+  <PageHead title={title(copy(service.name))} lead={lead(service.summary)} photo={illustration ? productDetail(illustration) : undefined}>
+    <a class="btn start" href={target}>{t(action.label)}<Icon name="right" /></a>
+  </PageHead>
+  <section class="wrap block grid">
+    <div class="seven">
+      {info && <div class="detail"><h2>{info.heading}</h2><p>{info.body}</p><p>{info.output}</p></div>}
+      <h2>{t("Ce să incluzi în solicitare")}</h2>
+      <ul class="checks">{prompts.map(question => <li><Icon name="check" size={22} /><span>{question === 'Pentru ce activitate ai nevoie de ajutor?' ? t(question) : copy(question)}</span></li>)}</ul>
+    </div>
+    <div class="five side on w-carbune">
+      {info ? <><h3>Exemplu de solicitare</h3><p>„{info.example}”</p></> : <p>{t('Menționează serviciul „{service}” în mesaj și adaugă detaliile pe care le ai deja.').replace('{service}', () => copy(service.name))}</p>}
+      <a class="btn" href={target}>{t(action.label)}<Icon name="right" size={18} /></a>
+      {next && <a class="more" href={'/ro/servicii/' + next.slug + '/'}>{next.name}<Icon name="right" size={18}/></a>}
+      <a class="more" href={href('/ro/servicii/')}>{t("Vezi toate serviciile")}<Icon name="right" size={18} /></a>
+    </div>
+  </section>
+</Site>
+<style>
+  .grid { overflow-wrap: anywhere; }
+  .start {align-self:flex-start; margin-top:28px;}
+  .detail {margin-bottom:48px;}
+  .detail p {margin-top:20px; max-width:56ch;}
+  .side h3 {color:var(--galben); font-size:1.125rem;}
+  .seven {padding-right:7%;}
+  @media(max-width:719px){.seven{padding:0;} .grid{gap:36px;}}
+  .checks { margin-top: 36px; }
+  .side { align-self: start; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; padding: clamp(20px, 3.6vw, 40px); border-radius: var(--radius); }
+  .side p { font-size: 1.25rem; font-weight: 500; line-height: 1.4; }
+</style>

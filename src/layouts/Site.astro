@@ -1,0 +1,100 @@
+---
+import '../styles/base.css';
+import type { Product } from '../data/site';
+import { links, legal, products, categories, applications, requestPath, productPath, categoryPath, applicationPath } from '../data/site';
+interface Props {
+  title: string;
+  product?: Product;
+  crumbs?: { label: string; href: string }[];
+}
+const { title, crumbs = [], product } = Astro.props;
+const path = Astro.url.pathname === '/' ? '/ro/' : Astro.url.pathname;
+const pages = [
+  { label: 'Acasă', href: '/ro/' },
+  { label: 'Catalog', href: '/ro/roboti/' },
+  ...categories.map(item => ({ label: 'Categorie · ' + item.name, href: categoryPath(item.slug) })),
+  ...products.map(item => ({ label: 'Produs · ' + item.name, href: productPath(item.slug) })),
+  ...applications.map(item => ({ label: 'Aplicație · ' + item.name, href: applicationPath(item.slug) })),
+  ...links.slice(2)
+];
+const active = (href: string) => path === href || (href !== '/ro/' && path.startsWith(href));
+---
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="data:," />
+    <title>{title} — MAGNUM ROBOTICS · Prototip</title>
+  </head>
+  <body>
+    <a class="skip" href="#continut">Mergi la conținut</a>
+    <aside class="tools" aria-label="Instrumente pentru evaluarea machetei">
+      <div class="wrap tools-inner">
+        <span class="sample">Prototip · date demonstrative</span>
+        <select id="jump" aria-label="Deschide o altă machetă">
+          {!pages.some(p => path === p.href) && <option selected disabled>{title}</option>}
+          {pages.map(page => <option value={page.href} selected={page.href === path}>{page.label}</option>)}
+        </select>
+        <button id="grid-button" aria-pressed="false" aria-label="Afișează grila de coloane">
+          <span class="grid-symbol" aria-hidden="true"></span>Grilă <b class="cols" aria-hidden="true"></b>
+        </button>
+      </div>
+    </aside>
+    <div id="overlay" class="wrap grid" aria-hidden="true" hidden>
+      {Array.from({length:12}, () => <i></i>)}
+    </div>
+    <header>
+      <div class="wrap nav-row">
+        <a class="wordmark" href="/ro/" aria-label="MAGNUM ROBOTICS, pagina de start">MAGNUM<span>ROBOTICS</span></a>
+        <button id="menu-button" aria-expanded="false" aria-controls="navigation">Meniu <span aria-hidden="true">☰</span></button>
+        <nav id="navigation" aria-label="Navigare principală">
+          {links.map(({href,label}) => <a href={href} aria-current={path === href ? 'page' : active(href) ? 'location' : undefined}>{label}</a>)}
+        </nav>
+        <a class="btn quote" href={requestPath('oferta', product)}>Solicită ofertă</a>
+      </div>
+    </header>
+    <main id="continut" tabindex="-1">
+      {path !== '/ro/' && <nav class="wrap crumbs" aria-label="Parcurs">
+        <a href="/ro/">Acasă</a>
+        {crumbs.map(crumb => <a href={crumb.href}>{crumb.label}</a>)}
+        <span aria-current="page">{title}</span>
+      </nav>}
+      <slot />
+    </main>
+    <footer>
+      <div class="wrap grid foot">
+        <a class="wordmark" href="/ro/">MAGNUM<span>ROBOTICS</span></a>
+        <nav aria-label="Hartă site">{links.slice(1).map(link => <a href={link.href}>{link.label}</a>)}</nav>
+        <nav aria-label="Informații legale">{legal.map(item => <a href={'/ro/' + item.slug + '/'}>{item.name}</a>)}</nav>
+      </div>
+    </footer>
+    <script is:inline>
+      const gridButton = document.querySelector('#grid-button');
+      const overlay = document.querySelector('#overlay');
+      function setGrid(state) {
+        overlay.hidden = !state;
+        gridButton.setAttribute('aria-pressed', String(state));
+      }
+      try { setGrid(sessionStorage.getItem('wire-grid') === 'true'); } catch {}
+      gridButton.addEventListener('click', () => {
+        setGrid(overlay.hidden);
+        try { sessionStorage.setItem('wire-grid', String(!overlay.hidden)); } catch {}
+      });
+      document.querySelector('#jump').addEventListener('change', event => location.assign(event.target.value));
+      const menuButton = document.querySelector('#menu-button');
+      function menu(open) {
+        menuButton.setAttribute('aria-expanded', String(open));
+        document.querySelector('#navigation').classList.toggle('open', open);
+      }
+      menuButton.addEventListener('click', () => menu(menuButton.getAttribute('aria-expanded') !== 'true'));
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && menuButton.getAttribute('aria-expanded') === 'true') {
+          menu(false);
+          menuButton.focus();
+        }
+      });
+    </script>
+  </body>
+</html>

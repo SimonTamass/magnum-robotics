@@ -1,0 +1,390 @@
+---
+import '@fontsource-variable/mona-sans/standard.css';
+import latinFont from '@fontsource-variable/mona-sans/files/mona-sans-latin-standard-normal.woff2?url';
+import extendedFont from '@fontsource-variable/mona-sans/files/mona-sans-latin-ext-standard-normal.woff2?url';
+import '../styles/tokens.css';
+import { metadata, production } from '@data/meta';
+import { demo } from '@data/content.json';
+import '../styles/base.css';
+import type { Product } from '@data/site';
+import { links, legal, categories, categoryPath, products, catalogIndex, productPath } from '@data/site';
+import { imageUrl } from '../data/media';
+import Icon from '../components/Icon.astro';
+import Logo from '../components/Logo.astro';
+import Crumbs from '../components/Crumbs.astro';
+import Cookie from '../components/Cookie.astro';
+import { languageFor, translations, ui, ogLocale } from '../i18n';
+interface Props {
+  title: string;
+  product?: Product;
+  crumbs?: { label: string; href: string }[];
+  /** Az oldal színvilága: ezt viseli a fejléc, a morzsa és a mobilmenü. */
+  world?: string;
+  /** A nyitókép a fejléc alá is befut. Az animált, világos kapu felett végig sötét marad a fejléc. */
+  over?: boolean | 'opaque';
+  notFound?: boolean;
+}
+const { title, crumbs = [], product, world = 'grafit', over = false, notFound = false } = Astro.props;
+const path = Astro.url.pathname === '/' ? '/ro/' : Astro.url.pathname;
+const themes: Record<string, string> = { galben: '#fdbe02', gri: '#f4f4f2', grafit: '#121315', carbune: '#1c1d20', alb: '#ffffff' };
+const origin = Astro.site || Astro.url;
+const { page: translated, locale, labels, t, copy, href, quoteHref } = languageFor(path);
+const versions = translations.variants(path);
+const alternates = translations.alternates(path, origin);
+const source = translated?.source ?? path;
+const nav = links.map(item => ({ ...translations.link(item.href, locale, item.label), source: item.href }));
+if (locale === 'ro') nav.splice(2, 0, { label:'Ghid de alegere', href:'/ro/ghid/', source:'/ro/ghid/', fallback:false });
+const policies = legal.map(item => translations.link('/ro/' + item.slug + '/', locale, item.name));
+const active = (href: string) => source === href || (href !== '/ro/' && source.startsWith(href));
+const meta = metadata(Astro.url, origin, title, product);
+const indexable = production && Astro.url.pathname !== '/' && !notFound;
+---
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content={indexable ? "index,follow" : "noindex,nofollow"} />
+    <meta name="theme-color" content={themes[world]} />
+    <link rel="icon" href="/favicon.svg" />
+    {source === '/ro/' && <>
+      <link rel="preload" href={latinFont} as="font" type="font/woff2" crossorigin="anonymous" />
+      {locale !== 'en' && <link rel="preload" href={extendedFont} as="font" type="font/woff2" crossorigin="anonymous" />}
+    </>}
+    <title>{meta.display}</title>
+    {!notFound && <link rel="canonical" href={meta.canonical} />}
+    {alternates.map(item => <link rel="alternate" hreflang={item.hreflang} href={item.href} />)}
+    <meta name="description" content={meta.description} />
+    <meta property="og:locale" content={ogLocale[locale]} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={meta.display} />
+    <meta property="og:description" content={meta.description} />
+    <meta property="og:image" content={meta.image} />
+    <meta property="og:url" content={meta.canonical} />
+    <script type="application/ld+json" is:inline set:html={meta.json} />
+  </head>
+  <body>
+    <a class="skip btn" href="#continut">{labels.skip}</a>
+    <header class:list={['site-head', 'on', 'w-' + world, { over: !!over, opaque: over === 'opaque' }]}>
+      <div class="wrap nav-row">
+        <Logo href={href('/ro/')} label={labels.homeLabel} />
+        <button id="menu-button" aria-label={labels.menu} aria-expanded="false" aria-controls="navigation">
+          <span>{labels.menu}</span><Icon name="menu" size={22} class="open-icon" /><Icon name="close" size={22} class="close-icon" />
+        </button>
+        <nav id="navigation" aria-label={labels.navigation}>
+          <ul>
+            {nav.map(({ href, label, source: base, fallback }) => <li><a href={href} hreflang={fallback ? 'ro' : undefined} aria-current={path === href ? 'page' : active(base) ? 'location' : undefined}><span>{label}</span><b class="mark" aria-hidden="true"><i></i><i></i></b></a></li>)}
+          </ul>
+        </nav>
+        {products.length > 0 && <div class="head-search">
+          <button type="button" id="search-button" aria-label={labels.search} title={labels.search} aria-expanded="false" aria-controls="header-search">
+            <Icon name="search" size={24} class="open-icon" /><Icon name="close" size={24} class="close-icon" />
+          </button>
+          <form id="header-search" class="on w-alb" role="search" aria-label={labels.search} action={href('/ro/roboti/#filters')} method="get" hidden>
+            <input type="search" name="q" aria-label={labels.search} placeholder={t("Nume sau funcție")} maxlength="160" autocomplete="off" required />
+            <button type="submit" class="btn">{t("Caută")}</button>
+            {locale==='ro' && <div id="suggestions">
+              <p class="small" role="status">Modele din catalog</p>
+              {products.map(p => <a href={productPath(p.slug)} data-index={catalogIndex(p,locale)}>
+                <img src={imageUrl(p.image,320)} loading="lazy" width="44" height="44" alt="" />
+                <span><b>{p.name}</b><small>{p.type}</small></span><Icon name="right" size={18} />
+              </a>)}
+              <a class="search-guide" href="/ro/ghid/"><Icon name="guide" size={20} />Ghid de alegere</a>
+            </div>}
+          </form>
+        </div>}
+        <a class="btn quote" href={quoteHref('oferta', product)}>{labels.quote}</a>
+      </div>
+    </header>
+
+    <main id="continut" tabindex="-1">
+      {source !== '/ro/' && <Crumbs items={crumbs} current={title} world={world} locale={locale} />}
+      {versions.length > 1 && <nav aria-label={labels.chooseLanguage} class="languages">
+        {versions.map(item => <a lang={item.locale} hreflang={item.locale} href={item.href} aria-current={item.locale === locale ? 'page' : undefined}>{ui[item.locale].language}</a>)}
+      </nav>}
+      <slot />
+    </main>
+
+    <footer class="on w-grafit pult">
+      <div class="wrap grid foot">
+        <div class="foot-brand"><Logo href={href('/ro/')} label="MAGNUM ROBOTICS" /><a class="btn" href={quoteHref('oferta', product)}>{labels.quote}</a></div>
+        <nav aria-label={labels.sitemap}><ul>{nav.slice(1).map(link => <li><a href={link.href} hreflang={link.fallback ? 'ro' : undefined}>{link.label}</a></li>)}
+          {locale === 'ro' && products.length > 1 && <li><a href="/ro/compara/">Compară modele</a></li>}
+          {locale === 'ro' && <li><a href="/ro/#intrebari">Întrebări frecvente</a></li>}
+        </ul></nav>
+        <nav aria-label={labels.categories}><ul>{categories.map(item => {
+          const link = translations.link(categoryPath(item.slug), locale, copy(item.name));
+          return <li><a href={link.href} hreflang={link.fallback ? 'ro' : undefined}>{link.label}</a></li>;
+        })}</ul></nav>
+        <nav aria-label={labels.legal}><ul>
+          {policies.map(item => <li><a href={item.href} hreflang={item.fallback ? 'ro' : undefined}>{item.label}</a></li>)}
+          <li><button type="button" data-cookie-open>{labels.cookieSettings}</button></li>
+        </ul></nav>
+      </div>
+      {demo && <p class="wrap legal-note">{labels.sample}</p>}
+    </footer>
+    <Cookie locale={locale} />
+    <script>
+      import { normalizeSearch, searchTerms, matchesSearch } from '../data/search';
+      const suggestions = document.querySelector<HTMLElement>('#suggestions');
+      if (suggestions) {
+        const search = document.querySelector<HTMLInputElement>('#header-search input')!;
+        const list = Array.from(suggestions.querySelectorAll<HTMLAnchorElement>('[data-index]'), link => ({
+          link, text:normalizeSearch(link.dataset.index!)
+        }));
+        const update = () => {
+          const query = search.value.trim();
+          const terms = searchTerms(query);
+          let found = 0;
+          for (const {link,text} of list) {
+            const match = matchesSearch(text,terms);
+            link.hidden = !match || found >= (query ? 4 : 3);
+            if (match) found++;
+          }
+          suggestions.querySelector('p')!.textContent = !query ? 'Modele din catalog'
+            : !found ? 'Niciun rezultat. Încearcă alt termen sau deschide ghidul.'
+            : found === 1 ? 'Un model găsit' : found > 4 ? 'Primele 4 din ' + found + ' rezultate' : found + ' rezultate';
+        };
+        search.addEventListener('input',update);
+        search.addEventListener('focus',update);
+        search.addEventListener('keydown', event => {
+          if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            suggestions.querySelector<HTMLAnchorElement>('a:not([hidden])')?.focus();
+          }
+        });
+        update();
+      }
+    </script>
+
+    <script is:inline>
+      const languages = document.querySelectorAll('.languages a');
+      function syncLanguages() {
+        const parameters = new URLSearchParams(location.search);
+        const allowed = ['tip', 'produs', 'aplicatie', 'q', 'categorie', 'subcategorie', 'domeniu', 'functie','serviciu','alternativa'];
+        languages.forEach(link => {
+          const target = new URL(link.href);
+          for (const key of allowed) {
+            if (parameters.has(key)) target.searchParams.set(key, parameters.get(key));
+            else target.searchParams.delete(key);
+          }
+          link.href = target.href;
+        });
+      }
+      if (languages.length) {
+        syncLanguages();
+        document.addEventListener('catalog-change', syncLanguages);
+        window.addEventListener('popstate',syncLanguages);
+      }
+
+      // Nyitókép fölött a fejléc átlátszó, görgetésre felveszi az oldal színét.
+      if (document.querySelector('.site-head.over:not(.opaque)')) {
+        const head = document.querySelector('.site-head');
+        const paint = () => head.classList.toggle('solid', scrollY > 60);
+        // The markup starts at the top. Wait for navigation/scroll restoration instead of
+        // reading scrollY during HTML parsing, which would force an early page layout.
+        addEventListener('scroll', paint, { passive: true });
+        addEventListener('pageshow', e => { if (e.persisted) paint(); });
+      }
+      // A szemek a mutatót követik, billentyűzettel a fókuszált elemet. Aki kevesebb mozgást kér, annak egyenesen néznek.
+      if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        const eyes = document.querySelectorAll('[data-track]');
+        let x = 0, y = 0, frame = 0;
+        const look = () => {
+          frame = 0;
+          // Read all positions before updating CSS variables for any face.
+          const targets = [];
+          for (const eye of eyes) {
+            if (!eye.getClientRects().length) continue;
+            const box = eye.getBoundingClientRect();
+            if (box.bottom < 0 || box.top > innerHeight) continue;
+            const parts = eye.querySelectorAll('i');
+            const left = parts[0]?.getBoundingClientRect() ?? box;
+            const right = parts[1]?.getBoundingClientRect() ?? box;
+            const dx = x - (left.left + right.right) / 2, dy = y - (left.top + right.bottom) / 2;
+            const far = Math.hypot(dx, dy) || 1, pull = Math.min(1, far / 280);
+            targets.push([eye, (dx / far * pull).toFixed(3), (dy / far * pull).toFixed(3)]);
+          }
+          for (const [eye, dx, dy] of targets) {
+            eye.style.setProperty('--dx', dx);
+            eye.style.setProperty('--dy', dy);
+          }
+        };
+        const aim = (px, py) => { x = px; y = py; frame ||= requestAnimationFrame(look); };
+        if (eyes.length) {
+          addEventListener('pointermove', event => { if (event.pointerType === 'mouse') aim(event.clientX, event.clientY); }, { passive: true });
+          document.addEventListener('focusin', event => { const box = event.target.getBoundingClientRect(); aim(box.left + box.width / 2, box.top + box.height / 2); });
+        }
+      }
+
+      const menuButton = document.querySelector('#menu-button');
+      const navigation = document.querySelector('#navigation');
+      const siteHead = document.querySelector('.site-head');
+      function menu(open) {
+        navigation.style.setProperty('--menu-top', siteHead.getBoundingClientRect().bottom + 'px');
+        menuButton.setAttribute('aria-expanded', String(open));
+        siteHead.classList.toggle('open', open);
+        document.documentElement.classList.toggle('menu-open', open);
+        // A menü mögötti tartalom billentyűzettel se legyen elérhető.
+        for (const part of document.querySelectorAll('main, footer')) part.inert = open;
+      }
+      menuButton.addEventListener('click', () => menu(menuButton.getAttribute('aria-expanded') !== 'true'));
+      navigation.addEventListener('click', event => { if (event.target.closest('a')) menu(false); });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && menuButton.getAttribute('aria-expanded') === 'true') { menu(false); menuButton.focus(); }
+      });
+      matchMedia('(min-width: 1120px)').addEventListener('change', event => { if (event.matches) menu(false); });
+
+      const searchBox = document.querySelector('.head-search');
+      if (searchBox) {
+        const button = searchBox.querySelector('#search-button');
+        const form = searchBox.querySelector('form');
+        const input = form.querySelector('input');
+        function showSearch(open) {
+          button.setAttribute('aria-expanded', String(open));
+          form.hidden = !open;
+          if (open) {
+            if (siteHead.classList.contains('open')) menu(false);
+            input.value = document.querySelector('#f-q')?.value ?? input.value;
+            input.focus();
+            input.select();
+          }
+        }
+        button.addEventListener('click', () => showSearch(form.hidden));
+        searchBox.addEventListener('keydown', event => {
+          if (event.key !== 'Escape' || form.hidden) return;
+          event.preventDefault();
+          event.stopPropagation();
+          showSearch(false);
+          button.focus();
+        });
+        function dismissSearch(event) {
+          if (!form.hidden && !searchBox.contains(event.target)) showSearch(false);
+        }
+        document.addEventListener('click', dismissSearch);
+        document.addEventListener('focusin', dismissSearch);
+      }
+    </script>
+  </body>
+</html>
+<style>
+  .skip { position: fixed; top: -120px; left: 16px; z-index: 60; }
+  .skip:focus { top: 12px; }
+
+  .languages { --focus:var(--galben); display:flex; align-items:center; justify-content:center; min-height:42px; background:var(--negru); color:white; font-size:.875rem; }
+  .languages a { display:inline-flex; align-items:center; min-height:42px; padding:6px 13px; }
+  .languages a[aria-current] { color:var(--galben); }
+  .site-head + main:has(.languages) { --crumbs:42px; }
+  /* Fejléc: az oldal színvilágában. Az aktuális pont alatt a két szem ül. */
+  .site-head { view-transition-name: antet; position: sticky; top: 0; z-index: 30; transition: background-color var(--fast); }
+  .site-head.over { margin-bottom: -96px; }
+  .site-head.over + main { --crumbs:96px; }
+  .nav-row { border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+  .site-head.over:not(.solid, .open, .opaque) { background: transparent; }
+  .site-head.over :global(:is(.ochi, .picior)) { fill: var(--bg); }
+  .nav-row { display: flex; align-items: center; gap: 24px; height: 96px; }
+  #navigation { margin-inline: auto; height: 100%; }
+  #navigation ul { list-style: none; padding: 0; display: flex; height: 100%; gap: clamp(17px, 2vw, 32px); }
+  #navigation a { position: relative; display: flex; align-items: center; height: 100%; font-size: .9375rem; font-weight: 550; }
+  .mark { color:var(--accent); position: absolute; left: 50%; bottom: 20px; display: flex; gap: 5px; margin-left: -5.5px; }
+  .mark i { width: 3px; height: 9px; border-radius: 2px; background: currentColor; transform: scaleY(0); transition: transform var(--fast); }
+  #navigation a:is(:hover, [aria-current]) .mark i { transform: none; }
+  .quote { min-height: 46px; gap: 12px; padding-inline: 22px; font-size: .9375rem; }
+  #menu-button { display: none; }
+  #search-button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; transition: background-color var(--fast); }
+  #search-button:focus-visible { outline-offset: -1px; }
+  #search-button:is(:hover, [aria-expanded="true"]) { background: color-mix(in srgb, currentColor 12%, transparent); }
+  #search-button[aria-expanded="false"] :global(.close-icon), #search-button[aria-expanded="true"] :global(.open-icon) { display: none; }
+  #header-search {
+    position: absolute; top: calc(100% + 12px); right: max(var(--edge), (100% - var(--width)) / 2);
+    width: min(420px, 100% - var(--edge) * 2); display: flex; flex-wrap:wrap; align-items: center; gap: 8px; padding: 6px;
+    border: 1px solid var(--line); border-radius: 32px; box-shadow: 0 8px 32px rgb(0 0 0 / 20%);
+  }
+  #header-search input { flex: 1; min-width: 0; height: 44px; padding: 0 10px 0 16px; border: 0; border-radius: 24px; font-size: 1rem; }
+  #header-search input::placeholder { color: var(--muted); }
+  #header-search :focus-visible { outline-width: 2px; outline-offset: 0; }
+  #header-search .btn { min-height: 44px; padding-inline: 18px; font-size: .9375rem; }
+  #suggestions { flex-basis:100%; min-width:0; max-height:min(420px,100dvh - 200px); overflow:auto; padding:8px 8px 4px; border-top:1px solid var(--rule); }
+  #suggestions p {padding:4px 10px 8px;}
+  #suggestions a {display:flex; align-items:center; gap:12px; padding:8px; border-radius:16px; font-size:1rem; line-height:1.35; min-height:44px;}
+  #suggestions a:hover {background:var(--gri);}
+  #suggestions img {background:var(--galben); border-radius:var(--poarta); flex:none;}
+  #suggestions a span {flex:1; min-width:0; overflow-wrap:anywhere;}
+  #suggestions small {display:block; color:var(--muted);}
+  #suggestions .search-guide {margin-top:4px; padding-left:12px; font-weight:600;}
+  @media (scripting: none) { .head-search { display: none; } }
+
+  .pult { position: relative; background: var(--negru-adanc); }
+  .foot { padding-block: 78px 52px; }
+  .legal-note { font-size: .8125rem; border-top: 1px solid var(--rule); padding: 18px 0 24px; }
+  .foot > * { grid-column: span 2; }
+  .foot > .foot-brand { grid-column: span 6; display: flex; flex-direction: column; align-items: flex-start; gap: 36px; }
+  .foot-brand :global(.logo) { gap: 20px; }
+  .foot-brand :global(.logo svg) { width: 72px; height: 72px; }
+  .foot-brand :global(.logo span) { font-size: 2.125rem; line-height: 1; }
+  .foot-brand :global(.logo b) { display: block; }
+  .foot ul { list-style: none; padding: 0; }
+  .foot nav :is(a, button) { display: inline-flex; align-items: center; min-height: 40px; font-size: 1rem; text-align: left; color: var(--soft); text-decoration: underline transparent; text-decoration-thickness: 2px; text-underline-offset: 6px; transition: color var(--fast), text-decoration-color var(--fast); }
+  .foot nav :is(a, button):hover { color: var(--alb); text-decoration-color: var(--galben); }
+
+  @media (min-width: 1120px) and (max-width: 1359px) {
+    .nav-row { gap: 10px; }
+    #navigation ul { gap: clamp(12px,1.3vw,18px); }
+    #navigation a {font-size:.875rem; white-space:nowrap;}
+    .nav-row > :global(.logo span) {font-size:1.04rem;}
+    .quote {padding-inline:16px; font-size:.875rem;}
+  }
+  @media (max-width: 1119px) {
+    .nav-row { height: 80px; gap: 12px; }
+    .site-head.over { margin-bottom: -80px; }
+    .site-head.over + main { --crumbs:80px; }
+    .nav-row > :global(.logo) { margin-right: auto; }
+    #menu-button { order: 3; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding-inline: 10px 0; font-weight: 600; font-size: 1rem; }
+    #menu-button :global(.close-icon), .open #menu-button :global(.open-icon) { display: none; }
+    .open #menu-button :global(.close-icon) { display: block; }
+    /* Mobilmenü: kapuként emelkedik fel az oldal színében */
+    #navigation { position: absolute; top: calc(100% - 1px); left: 0; right: 0; height: calc(100dvh - var(--menu-top, 64px) + 2px); display: none; background: var(--bg); overflow-y: auto; margin: 0; }
+    .open #navigation { display: block; animation: menu-in 560ms cubic-bezier(.2, .8, .2, 1); }
+    #navigation ul { flex-direction: column; gap: 0; height: auto; width: min(var(--width), 100% - var(--edge) * 2); margin-inline: auto; padding-block: 20px; }
+    #navigation a { height: auto; min-height: 76px; font-size: 2.25rem; font-stretch: 116%; font-weight: 700; line-height: 1.05; letter-spacing: -.035em; border-bottom: 1px solid var(--rule); }
+    #navigation li:last-child a { border-bottom: 0; }
+    .mark { left: auto; right: 4px; bottom: 22px; gap: 11px; } .mark i { width: 9px; height: 26px; border-radius: 5px; }
+    :global(.menu-open), :global(.menu-open body) { overflow: hidden; }
+    .foot > .foot-brand { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; }
+    .foot > nav:last-child, .foot > nav:nth-last-child(2) { grid-column: span 3; }
+  }
+  @media (max-width: 719px) {
+    .nav-row { height: 72px; gap: 8px; }
+    .site-head.over { margin-bottom: -72px; }
+    .site-head.over + main { --crumbs:72px; }
+    .quote { min-height: 46px; padding: 8px 17px; font-size: .9063rem; }
+    #menu-button { min-height: 46px; gap: 6px; padding-left: 6px; font-size: .9063rem; }
+    #navigation a { min-height: 70px; font-size: 1.875rem; }
+    .foot { padding-block: 52px 56px; row-gap: 32px; }
+    .foot > *, .foot > nav:last-child { grid-column: 1 / -1; }
+    .foot > .foot-brand { flex-wrap: wrap; gap: 24px; }
+    .foot-brand :global(.logo svg) { width: 54px; height: 54px; } .foot-brand :global(.logo) { gap: 14px; }
+    .foot-brand :global(.logo span) { font-size: 1.5rem; }
+    .foot > nav:nth-child(2), .foot > nav:nth-last-child(2) { grid-column: span 2; }
+    .foot nav :is(a, button) { min-height: 44px; }
+  }
+  @media (max-width: 459px) {
+    .nav-row { gap: 4px; }
+    #menu-button span { display: none; }
+    #menu-button { min-width: 44px; padding: 0; justify-content: center; }
+  }
+  @media (max-width: 399px) {
+    .quote { padding-inline: 12px; font-size: .8438rem; }
+  }
+  @media (max-width: 359px) {
+    .nav-row { gap: 2px; }
+    .nav-row > :global(.logo) { gap: 6px; }
+    .nav-row > :global(.logo svg) { width: 28px; height: 28px; }
+    .nav-row > :global(.logo span) { font-size: .8125rem; }
+    .quote { padding-inline: 7px; font-size: .8125rem; }
+  }
+  @keyframes menu-in { from { clip-path: inset(100% 0 0 0 round 50% 50% 0 0 / 40vw 40vw 0 0); } to { clip-path: inset(0 0 0 0 round 0 0 0 0 / 0 0 0 0); } }
+  .site-head.over:has(+ main .languages) { margin-bottom:0; background:var(--bg); }
+  .site-head.over + main:has(.languages) { --crumbs:42px; }
+</style>
+<noscript><style is:inline>.site-head.over { background: var(--bg) !important; }</style></noscript>

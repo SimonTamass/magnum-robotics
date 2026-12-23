@@ -1,0 +1,24 @@
+---
+/** Ideiglenes védjegy a Magnum-családi M (csepp és cső) szellemében. A végleges vektoros logó a MAGNUM anyaga; itt cserélendő egy helyen. */
+interface Props { label?: string; }
+const { label } = Astro.props;
+---
+<a class="logo" href="/ro/" aria-label={label ?? 'MAGNUM ROBOTICS, pagina de start'}>
+  <svg width="44" height="34" viewBox="0 0 44 34" fill="none" aria-hidden="true">
+    <path d="M6.5 11.5c2 4.7 5.3 8 5.3 12.8a5.4 5.4 0 0 1-10.8 0c0-4.8 3.5-8.1 5.5-12.8z" fill="var(--logo-accent, var(--galben))" />
+    <path d="M14.6 6.6l7 20.4 7.6-17.4L37 27" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+  <span><b>MAGNUM</b> ROBOTICS</span>
+</a>
+<style>
+  .logo { display: inline-flex; align-items: center; gap: 13px; min-height: 44px; }
+  .logo svg { flex: none; }
+  .logo span { font-size: 1.125rem; font-weight: 500; line-height: 1; letter-spacing: .01em; white-space: nowrap; }
+  .logo b { font-weight: 700; }
+  @media (max-width: 719px) {
+    .logo { gap: 9px; }
+    .logo svg { width: 36px; height: 28px; }
+    .logo span { font-size: .75rem; line-height: 1.2; letter-spacing: .04em; }
+    .logo b { display: block; font-size: .9375rem; letter-spacing: 0; }
+  }
+</style>

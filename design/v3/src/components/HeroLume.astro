@@ -1,0 +1,32 @@
+---
+import { CONCEPT } from '../data/media';
+import Pic from './Pic.astro';
+/** Kategória és katalógus nyitója: a teljes szélességű színvilág-kép bal oldalán a cím. */
+interface Props { title: string; lead: string; image: string; alt: string; world: string; }
+const { title, lead, image, alt, world } = Astro.props;
+---
+<div class:list={['lume', 'on', 'w-' + world, { grup: image === 'lume-toate' }]}>
+  <div class="cadru"><Pic name={image} alt={alt} sizes="(max-width: 719px) 210vw, 100vw" eager /></div>
+  <div class="wrap"><h1>{title}</h1><p class="lead">{lead}</p></div>
+  <span class="concept">{CONCEPT}</span>
+</div>
+<style>
+  .lume { --crumbs: 96px; position: relative; isolation: isolate; overflow: hidden; height: clamp(560px, 47vw, 860px); display: flex; align-items: center; }
+  .cadru { position: absolute; z-index: -1; inset: 0; }
+  .cadru :global(img) { width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 100% 58%; }
+  .wrap { padding-top: 110px; padding-bottom: 32px; }
+  h1 { max-width: 8.6em; }
+  .lead { margin-top: 24px; max-width: 24em; }
+  .grup .lead { max-width: 21em; } .grup h1 { max-width: 5.6em; }
+  @media (max-width: 1119px) { .lume { height: clamp(480px, 60vw, 640px); } h1 { font-size: clamp(2.25rem, 1rem + 3.9vw, 3.25rem); max-width: 7em; } .lead { max-width: 17em; margin-top: 16px; } .wrap { padding-top: 90px; } }
+  @media (max-width: 719px) {
+    .lume { height: auto; display: block; padding-bottom: 88vw; }
+    .wrap { padding-block: 124px 0; }
+    h1, .grup h1 { max-width: none; font-size: clamp(2.125rem, 10vw, 2.75rem); } .lead, .grup .lead { max-width: none; }
+    /* Telefonon a kép jobb oldala nagyítva, felül a falba olvadva látszik. */
+    .cadru { inset: auto 0 0 0; height: 100vw; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 26%); mask-image: linear-gradient(transparent, #000 26%); }
+    .cadru :global(img) { position: absolute; width: 208vw; height: auto; left: calc(50% - .765 * 208vw); top: calc(56% - .53 * 138.6vw); }
+    .grup .cadru :global(img) { width: 176vw; left: calc(50% - .725 * 176vw); top: calc(56% - .57 * 117.3vw); }
+    .concept { bottom: 12px; right: 12px; }
+  }
+</style>

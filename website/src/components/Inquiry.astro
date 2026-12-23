@@ -1,0 +1,384 @@
+---
+import '../styles/form.css';
+import { languageFor } from '../i18n';
+import { applications, products, categoryOf, services } from '@data/site';
+import { scenarios } from '../data/advice';
+import { imageUrl, productImage } from '../data/media';
+import Icon from './Icon.astro';
+/** Egy űrlap, négy mód. Az URL csak nyilvános azonosítót vihet (tip, produs, aplicatie), személyes adatot soha. */
+interface Props { application?: string; }
+const { application } = Astro.props;
+const { t, copy, href, locale } = languageFor(Astro.url.pathname);
+const assistance = locale === 'ro' ? {
+  services: services.map(({slug, name}) => ({slug, name})),
+  hints: {
+    oferta: 'Menționează configurația, numărul de locații și accesoriile dorite.',
+    demonstratie: 'Descrie o sarcină de test, traseul și intervalul în care ai vrea să o încerci.',
+    proiect: 'Ce activitate se repetă, cât de des și ce ai vrea să schimbi?',
+    contact: 'Scrie întrebarea ta. Pentru o problemă tehnică, include modelul și mesajul de eroare.'
+  }
+} : null;
+const types = [
+  { id: 'oferta', label: 'Ofertă', icon: 'quote' },
+  { id: 'demonstratie', label: 'Demonstrație', icon: 'calendar' },
+  { id: 'proiect', label: 'Proiect', icon: 'project' },
+  { id: 'contact', label: 'Contact general', icon: 'mail' }
+];
+const words = {
+  busy: t("Se procesează…"),
+  submit: t("Trimite solicitarea"),
+  test: t("Testează formularul"),
+  loading: t("Se încarcă întrebarea…"),
+  limitedStart: t("Prea multe încercări. Revino în câteva minute."),
+  localNotice: t("Test local. Folosește doar date fictive, de exemplu test@example.com. Datele și e-mailurile se salvează doar pe acest dispozitiv."),
+  previewNotice: t("Previzualizare. Folosește doar date fictive, de exemplu test@example.com. Solicitarea nu se salvează și nu se trimit e-mailuri."),
+  invalidEmail: t("Introdu o adresă de e-mail validă."),
+  testEmail: t("Folosește o adresă de test, de exemplu test@example.com."),
+  nextQuestion: t("Altă întrebare"),
+  unavailableChallenge: t("Verificarea anti-spam nu este disponibilă. Reîncearcă încărcarea întrebării."),
+  antispam: t("Verificare anti-spam"),
+  retry: t("Reîncearcă"),
+  unavailableForm: t("Formular indisponibil momentan. Nu introduce date personale."),
+  limitedSubmit: t("Prea multe încercări. Datele au rămas în formular. Revino în câteva minute."),
+  duplicate: t("Solicitarea anterioară a fost salvată. Trimite din nou doar pentru o solicitare nouă."),
+  invalidAnswer: t("Răspuns incorect sau expirat. Rezolvă noua adunare."),
+  complete: t("Am primit solicitarea ta"),
+  testComplete: t("Test încheiat"),
+  localResult: t("Solicitarea și e-mailurile sunt procesate local. Nu s-a trimis niciun e-mail."),
+  previewResult: t("Simulare reușită. Solicitarea nu a fost salvată și nu s-a trimis niciun e-mail."),
+  failed: t("Nu am putut confirma solicitarea. Datele au rămas în formular. Încearcă din nou."),
+  reference: t("Îți mulțumim pentru mesaj. Referința solicitării tale este {id}."),
+  question: t("Cât fac {a} + {b}?"),
+};
+---
+<form id="inquiry" data-words={JSON.stringify(words)} data-help={assistance && JSON.stringify(assistance)} method="post" action="/api/inquiries" novalidate>
+  <noscript>{t("Activează JavaScript pentru a verifica și a trimite solicitarea.")}</noscript>
+  <fieldset id="inquiry-fields" disabled>
+    <legend>{t("Ce dorești să soliciți?")}</legend>
+    <div class="request-types">
+      {types.map(({ id, label, icon }) => <label>
+        <input type="radio" name="tip" value={id} />
+        <span><Icon name={icon} size={24} />{t(label)}</span>
+      </label>)}
+    </div>
+
+    <p id="inquiry-mode" class="small" role="status">{t("Se pregătește formularul…")}</p>
+    {assistance && <p class="small" id="inquiry-hint" aria-live="polite"></p>}
+
+    <div id="picked" class="picked" hidden>
+      <span class="photo"><img id="picked-image" alt="" width="96" height="96" /></span>
+      <span><small id="picked-kind"></small><b id="picked-name"></b></span>
+      <button type="button" id="picked-clear" class="more">{t("Renunță la produs")}</button>
+    </div>
+
+    <div class="inquiry-grid">
+      <div class="f">
+        <label for="inquiry-product">{t("Produs")}</label>
+        <select id="inquiry-product" name="product" aria-describedby="product-error">
+          <option value="">{t("Fără produs selectat")}</option>
+          {products.map(item => <option value={item.slug} data-kind={[item.identifiers.brand, copy(categoryOf(item).name)].filter(Boolean).join(' · ')} data-image={imageUrl(productImage(item).image, 320)}>{copy(item.name)}</option>)}
+        </select>
+        <Icon name="chevron" />
+        <small id="product-error" class="error" hidden><Icon name="alert" size={18} />{t("Alege un produs disponibil.")}</small>
+      </div>
+      <div class="f">
+        <label for="inquiry-application">{t("Aplicație")}</label>
+        <select id="inquiry-application" name="application" aria-describedby="application-error">
+          <option value="">{t("Fără aplicație selectată")}</option>
+          {applications.map(item => <option value={item.slug} selected={application === item.slug}>{copy(item.name)}</option>)}
+        </select>
+        <Icon name="chevron" />
+        <small id="application-error" class="error" hidden><Icon name="alert" size={18} />{t("Alege o aplicație disponibilă.")}</small>
+      </div>
+      <div class="f">
+        <label for="inquiry-name">{t("Nume și prenume")} <i aria-hidden="true">*</i></label>
+        <input id="inquiry-name" name="name" required type="text" autocomplete="off" disabled maxlength="120" aria-describedby="name-error" />
+        <small id="name-error" class="error" hidden><Icon name="alert" size={18} />{t("Completează numele.")}</small>
+      </div>
+      <div class="f">
+        <label for="inquiry-email">{t("E-mail")} <i aria-hidden="true">*</i></label>
+        <input id="inquiry-email" name="email" required type="email" autocomplete="off" disabled maxlength="254" aria-describedby="email-error" />
+        <small id="email-error" class="error" hidden><Icon name="alert" size={18} /><span>{t("Introdu o adresă de e-mail validă.")}</span></small>
+      </div>
+      <div class="f">
+        <label for="inquiry-company">{t("Companie")}</label>
+        <input id="inquiry-company" name="company" type="text" autocomplete="off" disabled maxlength="160" aria-describedby="company-error" />
+        <small id="company-error" class="error" hidden><Icon name="alert" size={18} />{t("Verifică numele companiei.")}</small>
+      </div>
+      <div class="f" data-for="oferta" hidden>
+        <label for="inquiry-quantity">{t("Număr de unități")}</label>
+        <input id="inquiry-quantity" name="quantity" type="number" min="1" max="999999" step="1" inputmode="numeric" aria-describedby="quantity-error" />
+        <small id="quantity-error" class="error" hidden><Icon name="alert" size={18} />{t("Introdu un număr întreg între 1 și 999999.")}</small>
+      </div>
+      <div class="f" data-for="demonstratie" hidden>
+        <label for="inquiry-place">{t("Locul demonstrației")}</label>
+        <input id="inquiry-place" name="place" type="text" maxlength="160" placeholder={t("Oraș sau online")} aria-describedby="place-error" />
+        <small id="place-error" class="error" hidden><Icon name="alert" size={18} />{t("Verifică locul demonstrației.")}</small>
+      </div>
+      <div class="f" data-for="proiect" hidden>
+        <label for="inquiry-period">{t("Perioadă de implementare")}</label>
+        <input id="inquiry-period" name="period" type="text" maxlength="120" aria-describedby="period-error" />
+        <small id="period-error" class="error" hidden><Icon name="alert" size={18} />{t("Verifică perioada.")}</small>
+      </div>
+      <div class="f" data-for="contact" hidden>
+        <label for="inquiry-subject">{t("Subiect")}</label>
+        <input id="inquiry-subject" name="subject" type="text" maxlength="160" aria-describedby="subject-error" />
+        <small id="subject-error" class="error" hidden><Icon name="alert" size={18} />{t("Verifică subiectul.")}</small>
+      </div>
+      <div class="f wide">
+        <label for="inquiry-message">{t("Mesaj")} <i aria-hidden="true">*</i></label>
+        {assistance && application && Object.hasOwn(scenarios, application) && <>
+          <button type="button" class="more" id="add-estimate" hidden></button>
+          <span class="small" role="status" id="estimate-note"></span>
+        </>}
+        <textarea id="inquiry-message" name="message" rows="5" required maxlength="2000" aria-describedby="message-error"></textarea>
+        {assistance && <span id="inquiry-length" class="small" aria-hidden="true"></span>}
+        <small id="message-error" class="error" hidden><Icon name="alert" size={18} />{t("Scrie câteva detalii despre solicitare.")}</small>
+      </div>
+
+      <div class="f wide">
+        <label for="inquiry-answer"><span id="inquiry-question" aria-live="polite">{t("Verificare anti-spam")}</span> <i aria-hidden="true">*</i></label>
+        <div class="inquiry-challenge">
+          <input id="inquiry-answer" name="answer" required type="text" inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2" autocomplete="off" aria-describedby="answer-error" />
+          <button type="button" class="more" id="inquiry-refresh">{t("Altă întrebare")}</button>
+        </div>
+        <small id="answer-error" class="error" hidden><Icon name="alert" size={18} />{t("Introdu rezultatul adunării.")}</small>
+      </div>
+    </div>
+    <label class="sr" aria-hidden="true">Lasă acest câmp gol
+      <input type="text" tabindex="-1" name="website" autocomplete="off" />
+    </label>
+    <div class="inquiry-actions">
+      <button class="btn" type="submit" disabled><span class="spin" aria-hidden="true"></span><span class="text">{t("Trimite solicitarea")}</span></button>
+      <p class="small">{t("Câmpurile marcate cu * sunt obligatorii.")} <a href={href("/ro/confidentialitate/")}>{t("Confidențialitate")}</a></p>
+    </div>
+  </fieldset>
+  <p id="inquiry-progress" class="sr" role="status" hidden>{t("Se procesează solicitarea…")}</p>
+  <p id="inquiry-failure" class="notice bad" role="alert" tabindex="-1" hidden><Icon name="alert" size={24} /><span></span></p>
+  <div id="inquiry-result" class="notice good" tabindex="-1" role="status" hidden>
+    <Icon name="check" size={28} />
+    <div>
+      <h3>{t("Am primit solicitarea ta")}</h3>
+      <p></p>
+      <button class="btn secondary" type="button">{t("Solicitare nouă")}</button>
+    </div>
+  </div>
+</form>
+
+<script is:inline>
+  (() => {
+    const form = document.getElementById('inquiry');
+    const words = JSON.parse(form.dataset.words);
+    const $ = selector => form.querySelector(selector);
+    const fields = $('#inquiry-fields'), result = $('#inquiry-result'), progress = $('#inquiry-progress'), failure = $('#inquiry-failure');
+    const product = $('#inquiry-product'), application = $('#inquiry-application'), submit = $('[type="submit"]');
+    const refresh = $('#inquiry-refresh'), answer = $('#inquiry-answer'), question = $('#inquiry-question');
+    const label = submit.querySelector('.text');
+    const params = new URLSearchParams(location.search);
+    const help = form.dataset.help && JSON.parse(form.dataset.help);
+    const message = $('#inquiry-message');
+    function countMessage() {
+      if (help) $('#inquiry-length').textContent = message.value.length + ' / ' + message.maxLength;
+    }
+    message.addEventListener('input', countMessage);
+    const types = Array.from(form.querySelectorAll('input[name="tip"]'));
+    const checkedFields = Array.from(form.querySelectorAll('[aria-describedby]'));
+    const faces = document.querySelectorAll('[data-face]');
+    let id, token, mode;
+
+    // A robot arca a szöveges visszajelzést követi, a szerver válaszáig várakozik.
+    function syncFace() {
+      const mood = !result.hidden ? 'bucuros' : !progress.hidden ? 'asteapta'
+        : !failure.hidden || form.querySelector('[aria-invalid="true"]:enabled') ? 'trist' : 'neutral';
+      faces.forEach(face => { face.dataset.mood = mood; });
+    }
+    function fail(text) {
+      failure.querySelector('span').textContent = text;
+      failure.hidden = false;
+      syncFace();
+      failure.focus();
+    }
+    function preselect(select, value) {
+      if (value && Array.from(select.options).some(option => option.value === value)) select.value = value;
+    }
+    function showProduct() {
+      const option = product.selectedOptions[0];
+      $('#picked').hidden = !product.value;
+      if (!product.value) return;
+      $('#picked-image').src = option.dataset.image;
+      $('#picked-kind').textContent = option.dataset.kind;
+      $('#picked-name').textContent = option.textContent;
+    }
+    function showType(type) {
+      if (help) {
+        $('#inquiry-hint').textContent = help.hints[type];
+        message.placeholder = help.hints[type];
+      }
+      form.querySelectorAll('[data-for]').forEach(box => {
+        box.hidden = box.dataset.for !== type;
+        box.querySelector('input').disabled = box.hidden;
+      });
+      syncFace();
+    }
+    function mark(field, valid) {
+      field.setAttribute('aria-invalid', String(!valid));
+      document.getElementById(field.getAttribute('aria-describedby')).hidden = valid;
+    }
+    function validate(field) {
+      const valid = field.validity.valid && (!field.required || field.value.trim().length > 0);
+      mark(field, valid);
+      return valid;
+    }
+    function busy(state) {
+      fields.disabled = state;
+      progress.hidden = !state;
+      submit.classList.toggle('busy', state);
+      label.textContent = state ? words.busy : mode === 'production' ? words.submit : words.test;
+      syncFace();
+    }
+
+    async function challenge(focus) {
+      token = null;
+      submit.disabled = answer.disabled = refresh.disabled = true;
+      answer.value = '';
+      mark(answer, true);
+      failure.hidden = true;
+      syncFace();
+      question.textContent = words.loading;
+      try {
+        const response = await fetch('/api/challenge', { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+        if (response.status === 429) return fail(words.limitedStart);
+        const data = await response.json();
+        if (!response.ok || !data.token || !['production', 'local', 'preview'].includes(data.mode)) throw Error();
+        mode = data.mode;
+        token = data.token;
+        for (const [field, autocomplete] of [['name','name'], ['email','email'], ['company','organization']]) {
+          const input = $('#inquiry-' + field);
+          input.autocomplete = mode === 'production' ? autocomplete : 'off';
+          input.disabled = false;
+        }
+        const notice = $('#inquiry-mode');
+        notice.hidden = mode === 'production';
+        notice.textContent = mode === 'production' ? '' : mode === 'local'
+          ? words.localNotice
+          : words.previewNotice;
+        $('#email-error span').textContent = mode === 'production'
+          ? words.invalidEmail : words.testEmail;
+        refresh.textContent = words.nextQuestion;
+        question.textContent = Array.isArray(data.operands) && data.operands.length === 2
+          ? words.question.replace('{a}', data.operands[0]).replace('{b}', data.operands[1])
+          : data.question;
+        answer.disabled = submit.disabled = false;
+        busy(false);
+        if (focus) answer.focus();
+      } catch {
+        fail(words.unavailableChallenge);
+      } finally {
+        refresh.disabled = false;
+        if (!token) {
+          question.textContent = words.antispam;
+          refresh.textContent = words.retry;
+          if (!mode) $('#inquiry-mode').textContent = words.unavailableForm;
+        }
+      }
+    }
+
+    function start(fresh = false) {
+      form.reset();
+      id = crypto.randomUUID();
+      if (!fresh) {
+        preselect(product, params.get('produs'));
+        preselect(application, params.get('aplicatie'));
+        // Only use labels from this form's public lists, never URL text as a message.
+        if (help) {
+          const service = help.services.find(item => item.slug === params.get('serviciu'));
+          const other = Array.from(product.options).find(option => option.value && option.value === params.get('alternativa'));
+          if (service) {
+            message.value = 'Solicit informații despre serviciul „' + service.name + '”.\n';
+            if (params.get('tip') === 'contact') $('#inquiry-subject').value = service.name;
+          } else if (product.value && other && product.value !== other.value) {
+            message.value = 'Aș dori să compar ' + product.selectedOptions[0].text + ' și ' + other.text + ' pentru activitatea echipei mele.\n';
+          }
+        }
+      }
+      countMessage();
+      if ($('#estimate-note')) $('#estimate-note').textContent = '';
+      const defaultType = product.value ? 'oferta' : application.value ? 'proiect' : 'contact';
+      const selected = types.find(radio => !fresh && radio.value === params.get('tip')) || types.find(radio => radio.value === defaultType);
+      selected.checked = true;
+      showType(selected.value);
+      showProduct();
+      checkedFields.forEach(field => mark(field, true));
+      result.hidden = true;
+      fields.hidden = fields.disabled = false;
+      challenge(false);
+    }
+
+    types.forEach(radio => radio.addEventListener('change', () => showType(radio.value)));
+    product.addEventListener('change', showProduct);
+    $('#picked-clear').addEventListener('click', () => { product.value = ''; showProduct(); validate(product); syncFace(); product.focus(); });
+    refresh.addEventListener('click', () => challenge(true));
+    checkedFields.forEach(field => field.addEventListener('input', () => {
+      if (field.getAttribute('aria-invalid') === 'true') {
+        if (validate(field) && field === answer) failure.hidden = true;
+        syncFace();
+      }
+    }));
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (fields.disabled || submit.disabled || !token) return;
+      failure.hidden = true;
+      const errors = checkedFields.filter(field => !field.disabled && !validate(field));
+      if (errors.length) { syncFace(); errors[0].focus(); return; }
+      // Preserve the UUID after a lost response. Retrying cannot queue two sets of e-mails.
+      const body = JSON.stringify({ ...Object.fromEntries(new FormData(form)), id, token });
+      busy(true);
+      try {
+        const response = await fetch('/api/inquiries', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: AbortSignal.timeout(15000)
+        });
+        const data = await response.json();
+        busy(false);
+        if (response.status === 429) return fail(words.limitedSubmit);
+        if (response.status === 409) {
+          id = crypto.randomUUID();
+          await challenge(false);
+          return fail(words.duplicate);
+        }
+        if (data.error === 'challenge') {
+          await challenge(true);
+          if (token) {
+            mark(answer, false);
+            fail(words.invalidAnswer);
+            answer.focus();
+          }
+          return;
+        }
+        if (data.error === 'fields') {
+          const invalid = checkedFields.filter(field => data.fields.includes(field.name));
+          invalid.forEach(field => mark(field, false));
+          syncFace();
+          if (invalid.length) return invalid[0].focus();
+        }
+        if (!response.ok || !data.ok || data.mode !== mode) throw Error();
+        form.reset();
+        fields.hidden = fields.disabled = true;
+        result.querySelector('h3').textContent = mode === 'production' ? words.complete : words.testComplete;
+        result.querySelector('p').textContent = mode === 'production'
+          ? words.reference.replace('{id}', () => data.id)
+          : mode === 'local' ? words.localResult
+          : words.previewResult;
+        result.hidden = false;
+        syncFace();
+        result.focus();
+      } catch {
+        busy(false);
+        fail(words.failed);
+      }
+    });
+
+    result.querySelector('button').addEventListener('click', () => { start(true); $('input:checked').focus(); });
+    start();
+  })();
+</script>

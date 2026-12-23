@@ -1,0 +1,189 @@
+---
+import '../../styles/form.css';
+import Site from '../../layouts/Site.astro';
+import Poarta from '../../components/Poarta.astro';
+import Fata from '../../components/Fata.astro';
+import Cap from '../../components/Cap.astro';
+import Icon from '../../components/Icon.astro';
+import Logo from '../../components/Logo.astro';
+import { requestPath } from '@data/site';
+/** Designrendszer. Minden minta a valódi komponens vagy osztály, így a kód változásával együtt frissül. */
+const palette = [
+  { name: 'Sárga', token: '--galben', hex: '#FDBE02', use: 'Kapu, elsődleges gomb, kiemelt szakasz', ratio: 'Tinta rajta 10,7:1' },
+  { name: 'Grafit fal', token: '--negru', hex: '#121315', use: 'Sötét szakaszok, fejléc', ratio: 'Fehér rajta 18,6:1' },
+  { name: 'Padló', token: '--carbune', hex: '#1C1D20', use: 'Padló, kártyatalp', ratio: 'Sárga rajta 10,1:1' },
+  { name: 'Világosszürke', token: '--gri', hex: '#F4F4F2', use: 'Pihenő szakasz, szűrősáv', ratio: 'Tinta rajta 16,3:1' },
+  { name: 'Fehér', token: '--alb', hex: '#FFFFFF', use: 'Űrlap, táblázat, szem', ratio: 'Tinta rajta 17,9:1' },
+  { name: 'Másodlagos szöveg', token: '--muted', hex: '#56595E', use: 'Leírás világos alapon', ratio: 'Fehéren 7:1' },
+  { name: 'Hiba', token: '--eroare', hex: '#B3261E', use: 'Hibás mező, üzenettel együtt', ratio: 'Fehéren 6,5:1' },
+  { name: 'Siker', token: '--succes', hex: '#1A6B50', use: 'Elfogadott űrlap', ratio: 'Fehéren 6,4:1' }
+];
+const type = [
+  { tag: 'H1', size: '38–78 px', set: '675 · 104% · sorköz 1', text: 'Livrare și transport', css: 'font-size:clamp(2.375rem,1.35rem + 4vw,4.75rem);line-height:1;letter-spacing:-.032em' },
+  { tag: 'H2', size: '30–52 px', set: '675 · 104% · sorköz 1,06', text: 'Aplicații pe domenii', css: 'font-size:clamp(1.875rem,1.3rem + 2.1vw,3.25rem);line-height:1.06;letter-spacing:-.032em' },
+  { tag: 'H3', size: '22 px', set: '675 · 104% · sorköz 1,18', text: 'Robot pentru spălarea pardoselilor', css: 'font-size:1.375rem;line-height:1.18;letter-spacing:-.02em' }
+];
+const layout = [
+  { name: 'Asztali', from: '1120 px-től', cols: 12, gap: 24, edge: '6vw', space: 72 },
+  { name: 'Tablet', from: '720–1119 px', cols: 8, gap: 20, edge: '32 px', space: 54 },
+  { name: 'Mobil', from: '719 px-ig', cols: 4, gap: 16, edge: '20 px', space: 40 }
+];
+const ratios = [
+  { name: 'Nyitókép', ratio: '16:9', w: 16, h: 9, note: 'mobilon külön 2:3 kép' },
+  { name: 'Helyszín', ratio: '3:2', w: 3, h: 2, note: 'alkalmazásoldal' },
+  { name: 'Termék', ratio: '1:1', w: 1, h: 1, note: 'áttetsző háttér' },
+  { name: 'Alkalmazáskártya', ratio: '4:5', w: 4, h: 5, note: 'íves kivágás' }
+];
+const faces = [
+  { mood: 'neutral', label: 'Figyel', note: 'alaphelyzet' },
+  { mood: 'cauta', label: 'Keres', note: 'üres találati lista' },
+  { mood: 'asteapta', label: 'Dolgozik', note: 'várakozás' },
+  { mood: 'bucuros', label: 'Kész', note: 'siker' },
+  { mood: 'trist', label: 'Hiba', note: 'javítandó mező' }
+];
+const motion = [
+  ['Fények felkapcsolása', 'A nyitóképen betöltéskor egyszer, a bemutatóteremben görgetésre.', '560 ms'],
+  ['Szemek', 'Követik a mutatót és a billentyűzet fókuszát, időnként pislognak.', '260 ms'],
+  ['Robot a lépések között', 'Görgetésre halad az első kaputól a harmadikig.', 'görgetés'],
+  ['Belépés a kapun', 'Az alkalmazásoldal nyitóképe görgetésre kitárul.', 'görgetés'],
+  ['Oldalváltás', 'A robot a kártyájáról a saját oldalára lép.', '520 ms'],
+  ['Gomb', 'Színváltás és 5 képpontos nyílmozgás.', '180 ms']
+];
+---
+<Site title="Sistem de design" world="grafit">
+  <div lang="hu">
+    <section class="on w-grafit intro">
+      <div class="wrap grid">
+        <div class="seven">
+          <h1>Felkapcsolt <span>fények</span></h1>
+          <p class="lead">Sötét bemutatóterem, amelyben a sárga fény mutatja az utat. A robotok fehérek, a kapujuk világít, a szemük a látogatóra figyel.</p>
+        </div>
+        <div class="five"><Poarta gate image="robot-livrare" eager sizes="(max-width: 719px) 85vw, 440px" alt="Fehér felszolgálórobot világító sárga kapuban. Koncepciókép." /></div>
+      </div>
+    </section>
+
+    <section class="wrap block">
+      <h2>Színek</h2>
+      <ul class="palette">{palette.map(item => <li>
+        <div class="swatch" style={`background:var(${item.token})`} aria-hidden="true"></div>
+        <h3>{item.name}</h3><p class="small">{item.hex} · {item.token}<br />{item.use}<br />{item.ratio}</p>
+      </li>)}</ul>
+    </section>
+
+    <section class="on w-gri block">
+      <div class="wrap">
+        <h2>Mona Sans</h2>
+        <div class="type">{type.map(item => <div><p class="small"><b>{item.tag}</b> · {item.size}<br />{item.set}</p><p lang="ro" class="proba" style={item.css}>{item.text}</p></div>)}
+          <div><p class="small"><b>Törzs</b> · 16–17 px<br />400 · sorköz 1,6</p><p lang="ro">Transportă comenzi sau consumabile pe tăvi detașabile și anunță sosirea la destinație.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap block">
+      <h2>Rács és térköz</h2>
+      <div class="racs">{layout.map(item => <div>
+        <div class="oszlop" style={`--c:${item.cols}`} aria-hidden="true">{Array.from({ length: item.cols }, () => <i></i>)}</div>
+        <h3>{item.name}</h3><p class="small">{item.from}<br />{item.cols} oszlop, {item.gap} px köz<br />Oldalmargó {item.edge}, szakaszköz {item.space} px</p>
+      </div>)}</div>
+      <h3 class="al">Képarányok</h3>
+      <ul class="arany">{ratios.map(item => <li><span style={`aspect-ratio:${item.w}/${item.h}`} aria-hidden="true">{item.ratio}</span><b>{item.name}</b><p class="small">{item.note}</p></li>)}</ul>
+    </section>
+
+    <section class="on w-grafit block">
+      <div class="wrap">
+        <h2>Gombok</h2>
+        <p>A „Solicită ofertă” mindenhol az elsődleges, kitöltött gomb.</p>
+        <div class="gombok" lang="ro">
+          <figure><a class="btn" href={requestPath('oferta')}>Solicită ofertă<Icon name="right" /></a><figcaption lang="hu">Alap</figcaption></figure>
+          <figure><span class="btn ramutat">Solicită ofertă<Icon name="right" /></span><figcaption lang="hu">Rámutatva</figcaption></figure>
+          <figure><span class="btn fokusz">Solicită ofertă<Icon name="right" /></span><figcaption lang="hu">Fókusz: 3 px keret, 4 px köz</figcaption></figure>
+          <figure><button class="btn" type="button" disabled>Solicită ofertă</button><figcaption lang="hu">Letiltva</figcaption></figure>
+          <figure><span class="btn busy"><span class="spin"></span>Se verifică…</span><figcaption lang="hu">Várakozás</figcaption></figure>
+          <figure><a class="btn secondary" href="/ro/roboti/">Descoperă roboții</a><figcaption lang="hu">Másodlagos</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="on w-galben block">
+      <div class="wrap grid urlap">
+        <div class="four"><Cap /><h2>Űrlapmezők</h2><p>A hibát szín, ikon és szöveg együtt jelzi. A robot arca követi az űrlap állapotát.</p></div>
+        <div class="eight inquiry-box" lang="ro">
+          <div class="mezok">
+            <div class="f"><label for="s1">Nume și prenume</label><input id="s1" autocomplete="off" placeholder="Popescu Ana" /></div>
+            <div class="f"><label for="s2">Companie</label><input id="s2" autocomplete="off" value="Companie demonstrativă" /></div>
+            <div class="f"><label for="s3">E-mail</label><input id="s3" autocomplete="off" value="ana@" aria-invalid="true" aria-describedby="s3e" /><small id="s3e" class="error"><Icon name="alert" size={18} />Introdu o adresă de e-mail validă.</small></div>
+            <div class="f"><label for="s4">Subiect</label><input id="s4" value="Indisponibil" disabled /></div>
+          </div>
+          <p class="notice bad"><Icon name="alert" size={24} /><span><b>Eroare simulată.</b> Datele au rămas în formular. Încearcă din nou.</span></p>
+          <div class="notice good siker"><Icon name="check" size={24} /><div><h3>Solicitarea este completă</h3><p>Mesaj demonstrativ. Nimic nu a fost trimis.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap block">
+      <h2>A robot arca</h2>
+      <p>Az állapotot mindig szöveg is kimondja, így mozgás és kép nélkül is érthető.</p>
+      <div class="faces">{faces.map(item => <figure><Fata screen mood={item.mood} track={item.mood === 'neutral'} /><figcaption><b>{item.label}</b> {item.note}</figcaption></figure>)}</div>
+    </section>
+
+    <section class="on w-gri block">
+      <div class="wrap grid">
+        <div class="four"><h2>Mozgás</h2><p>Csökkentett mozgást kérő beállításnál minden azonnal a végállapotában jelenik meg.</p></div>
+        <table class="eight mozgas"><tbody>{motion.map(([name, text, time]) => <tr><th scope="row">{name}</th><td>{text}</td><td>{time}</td></tr>)}</tbody></table>
+      </div>
+    </section>
+
+    <section class="on w-grafit block">
+      <div class="wrap embleme">
+        <div><h2>Jel</h2><p>Javaslat: az „m” két kapuból áll. A MAGNUM végleges logója a helyére kerül.</p></div>
+        <span class="logo mare"><Logo /></span>
+      </div>
+    </section>
+  </div>
+</Site>
+
+<style>
+  .intro { padding-block: max(84px, var(--space)) 0; overflow: hidden; }
+  .intro .grid { align-items: end; }
+  .intro .seven { align-self: center; padding-bottom: 72px; }
+  h1 { font-size: clamp(2.75rem, 1.4rem + 5vw, 6rem); } h1 span { display: block; color: var(--galben); }
+  h1 + p { margin-top: 28px; }
+  .intro :global(.poarta) { width: min(100%, 380px); aspect-ratio: 1 / 1.3; margin-inline: auto; }
+  h2 + p { max-width: 46ch; margin-top: 14px; }
+  ul { list-style: none; padding: 0; }
+  .palette, .faces, .arany, .racs, .gombok { display: grid; gap: 40px var(--gap); margin-top: 40px; }
+  .palette { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .swatch { height: clamp(96px, 10vw, 150px); border-radius: 999px 999px 0 0; margin-bottom: 16px; box-shadow: inset 0 0 0 1px rgb(22 23 25 / 16%); }
+  .palette h3 { font-size: 1.1875rem; margin-bottom: 4px; }
+  .type { display: grid; gap: 0; margin-top: 32px; }
+  .type > div { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: center; padding-block: 24px; border-top: 1px solid var(--rule); }
+  .proba { color: var(--ink); font-weight: 675; font-stretch: 104%; }
+  .racs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .oszlop { display: grid; grid-template-columns: repeat(var(--c), 1fr); gap: 5px; height: 110px; margin-bottom: 16px; } .oszlop i { background: var(--galben); border-radius: 5px; }
+  .racs h3 { font-size: 1.1875rem; margin-bottom: 4px; }
+  .al { margin-top: 64px; }
+  .arany { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; margin-top: 24px; }
+  .arany span { display: grid; place-items: center; width: 100%; max-height: 260px; margin-bottom: 14px; border-radius: var(--radius-m); background: var(--negru); color: var(--galben); font-size: 1.5rem; font-weight: 675; }
+  .gombok { grid-template-columns: repeat(3, minmax(0, 1fr)); justify-items: start; }
+  figcaption { margin-top: 14px; color: var(--soft); font-size: .9375rem; }
+  .ramutat { background: var(--btn-hot); border-color: var(--btn-hot); color: var(--btn-hot-fg); } .ramutat > :global(.icon) { transform: translateX(5px); }
+  .fokusz { outline: 3px solid var(--focus); outline-offset: 4px; }
+  .urlap h2 { margin-top: 28px; }
+  .mezok { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-bottom: 26px; }
+  .siker { margin-top: 16px; } .siker p { margin-bottom: 0; }
+  .faces { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .faces :global(.fata) { display: flex; height: clamp(100px, 11vw, 160px); --e: clamp(10px, 1.3vw, 20px); }
+  .faces b { display: block; color: var(--ink); font-size: 1.0625rem; }
+  .mozgas { width: 100%; border-collapse: collapse; text-align: left; } .mozgas :is(th, td) { padding: 18px 16px 18px 0; border-top: 1px solid var(--line-strong); vertical-align: top; line-height: 1.45; } .mozgas th { width: 34%; font-weight: 650; } .mozgas td { color: var(--soft); } .mozgas td:last-child { white-space: nowrap; padding-right: 0; text-align: right; }
+  .embleme { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); align-items: center; }
+  .mare { justify-self: end; transform-origin: 100% 50%; scale: 2; }
+  @media (max-width: 1119px) { .palette, .gombok { grid-template-columns: repeat(3, minmax(0, 1fr)); } .gombok { grid-template-columns: repeat(2, minmax(0, 1fr)); } .urlap > *, .mozgas { grid-column: 1 / -1 !important; } .urlap :global(.tabla) { width: 260px; } }
+  @media (max-width: 719px) {
+    .intro .seven { padding-bottom: 20px; } .intro :global(.poarta) { width: min(68%, 240px); }
+    .palette, .faces, .arany { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px var(--gap); }
+    .racs, .gombok, .mezok, .embleme { grid-template-columns: minmax(0, 1fr); }
+    .type > div { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .mozgas tr { display: block; padding-block: 14px; border-top: 1px solid var(--line-strong); } .mozgas :is(th, td) { display: block; width: auto; padding: 0; border: 0; text-align: left !important; }
+    .mare { justify-self: start; scale: 1.4; transform-origin: 0 50%; margin-block: 16px; }
+  }
+</style>

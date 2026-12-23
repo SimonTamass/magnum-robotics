@@ -1,0 +1,9 @@
+---
+import Catalog from '../../../../components/Catalog.astro';
+import { categories } from '../../../../data/site';
+export function getStaticPaths() {
+  return categories.map(category => ({ params: { slug: category.slug }, props: { category } }));
+}
+const { category } = Astro.props;
+---
+<Catalog category={category} />

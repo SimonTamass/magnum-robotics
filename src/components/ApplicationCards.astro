@@ -1,0 +1,20 @@
+---
+import { applications, applicationPath, modelForScene } from '../data/site';
+import Frame from './Frame.astro';
+interface Props { selected?: string[]; }
+const { selected } = Astro.props;
+const items = applications.filter(item => !selected || selected.includes(item.slug));
+---
+<div class="tiles">
+  {items.map(item => <a class="domain" href={applicationPath(item.slug)}>
+    <Frame model={modelForScene(item.slug)} scene />
+    <h3>{item.name} <span aria-hidden="true">→</span></h3>
+    <p>{item.summary}</p>
+  </a>)}
+</div>
+<style>
+  .domain { display: grid; gap: 10px; align-content: start; }
+  h3 { margin-top: 8px; display: flex; justify-content: space-between; gap: 10px; }
+  .domain:hover { text-decoration: none; }
+  .domain:hover h3 { text-decoration: underline; text-underline-offset: .2em; }
+</style>

@@ -1,0 +1,22 @@
+---
+import Site from '../../../layouts/Site.astro';
+import Frame from '../../../components/Frame.astro';
+import Steps from '../../../components/Steps.astro';
+import Callout from '../../../components/Callout.astro';
+---
+
+<Site title="Despre noi">
+  <section class="wrap page-title grid">
+    <div class="five stack">
+      <h1>Despre noi</h1>
+      <p class="lead">La MAGNUM ROBOTICS, pornim de la o sarcină concretă. Ce trebuie să transporte, să livreze sau să curețe robotul într-o zi de lucru?</p>
+      <p>Descrierea spațiului și a traseelor ne ajută să alegem împreună un model și să pregătim o demonstrație relevantă pentru echipa ta.</p>
+      <a class="more" href="/ro/aplicatii/">Vezi exemple de utilizare →</a>
+    </div>
+    <div class="seven">
+      <Frame model="livrare" scene caption="Foto · Echipa la o demonstrație" />
+    </div>
+  </section>
+  <Steps />
+  <Callout />
+</Site>

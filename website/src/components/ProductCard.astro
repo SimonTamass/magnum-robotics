@@ -1,0 +1,50 @@
+---
+import { languageFor } from '../i18n';
+import { type Product, categoryOf, products, productPath } from '@data/site';
+import { productImage } from '../data/media';
+import Poarta from './Poarta.astro';
+import Icon from './Icon.astro';
+/** light: világos díszlet, ha két azonos színű kártya kerülne egymás mellé */
+interface Props { product: Product; light?: boolean; application?: string; }
+const { product, light, application } = Astro.props;
+const href = productPath(product.slug);
+const { image, alt } = productImage(product);
+const category = categoryOf(product);
+const { t, copy, href: localHref, quoteHref, locale } = languageFor(Astro.url.pathname);
+---
+<article class="card">
+  <a href={localHref(href)} class="identity">
+    <Poarta image={image} alt={copy(alt)} light={light} step={'produs-' + product.slug} sizes="(max-width: 719px) 92vw, (max-width: 1119px) 46vw, 400px" />
+    <span class="kind"><Icon name={category.icon ?? 'toate'} size={20} />{copy(category.name)}</span>
+    <h3>{product.identifiers.brand && product.identifiers.brand + ' '}{copy(product.name)}</h3>
+  </a>
+  <p>{copy(product.summary)}</p>
+  <div class="bar">
+    <a class="btn" href={quoteHref('oferta', product) + (application ? '&aplicatie=' + application : '')} aria-label={t('Solicită ofertă') + ' · ' + copy(product.name)}>{t("Solicită ofertă")}</a>
+    <a class="btn secondary" href={localHref(href)} aria-label={t('Detalii') + ' · ' + copy(product.name)}>{t("Detalii")}</a>
+  </div>
+  {locale === 'ro' && products.length > 1 && <a class="compare" href={'/ro/compara/?a=' + product.slug} aria-label={'Compară ' + product.name + ' cu alt model'}><Icon name="compare" size={18} />Compară</a>}
+</article>
+<style>
+  .card { overflow-wrap: anywhere; position: relative; display: flex; flex-direction: column; height: 100%; }
+  .compare { position:absolute; top:12px; left:12px; display:inline-flex; align-items:center; min-height:44px; padding:6px 14px; gap:7px; color:white; background:#121315ec; border:1px solid #ffffff44; font-size:.875rem; font-weight:600; border-radius:24px; }
+  .compare:hover {background:var(--galben);color:var(--ink);}
+  .compare:focus-visible {outline-color:var(--galben); box-shadow:0 0 0 5px var(--ink);}
+  .identity { display: block; border-radius: var(--radius); }
+  /* Rámutatva kitárul a kapu, és a robot előrelép. */
+  .card:hover :global(.usa) { left: 17%; right: 17%; top: 8%; }
+  .card:hover :global(.robot) { transform: scale(1.07) translateY(1.5%); }
+  .kind { display: flex; align-items: center; gap: 9px; padding-top: 24px; font-size: .9688rem; font-weight: 500; color: var(--soft); }
+  h3 { margin-top: 8px; font-size: 1.5rem; max-width: 15em; }
+  .identity:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  p { padding: 12px 12% 24px 0; font-size: 1rem; }
+  .bar { margin-top: auto; display: flex; flex-wrap: wrap; gap: 10px; }
+  .bar .btn { min-height: 52px; padding-inline: 24px; font-size: 1rem; }
+  /* Tableten a páratlan utolsó kártya a teljes sort kitölti, fekvő elrendezéssel. */
+  @media (min-width: 720px) and (max-width: 1119px) {
+    :global(.pairs) > .card:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 380px; padding: 32px 0 0 calc(50% + var(--gap) / 2 + 12px); }
+    :global(.pairs) > .card:last-child:nth-child(odd) :global(.poarta) { position: absolute; inset: 0 calc(50% + var(--gap) / 2) 0 0; aspect-ratio: auto; }
+    :global(.pairs) > .card:last-child:nth-child(odd) .bar { margin-top: 0; }
+  }
+  @media (max-width: 719px) { .kind { padding-top: 18px; } h3 { font-size: 1.375rem; } p { padding: 8px 0 18px; } .bar .btn:first-child { flex: 1; } }
+</style>

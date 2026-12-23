@@ -1,0 +1,48 @@
+/* MAGNUM ROBOTICS · design v1 · tokenek
+   Paletta: „Albastru de Voroneț”. Minden szín egy freskópigment, egyetlen szereppel. */
+:root {
+  /* Azurit · márka, elsődleges művelet, útvonal */
+  --azurit-950: #0b1a44;
+  --azurit-900: #10275f;
+  --azurit-700: #163a8c;
+  --azurit-600: #1b45a6;
+  --azurit-400: #7d9fe6;
+  --azurit-200: #bfd0f5;
+  --azurit-100: #dde6f9;
+  --azurit-50: #eff3fc;
+  /* Var (mész) és tencuială (vakolat) · felületek */
+  --var: #ffffff;
+  --tencuiala: #edf1f4;
+  --tencuiala-2: #dce4eb;
+  /* Cărbune (szén) · szöveg és vonal */
+  --ink: #0e1830;
+  --muted: #475369;
+  --line: #c8d1dc;
+  --line-strong: #74819a;
+  /* Ocru · kizárólag a pillanatnyi hely: aktív menüpont, morzsa, lépés */
+  --ocru: #eda422;
+  /* Malachit · siker   Cinabru · hiba */
+  --malachit: #1a6b50;
+  --malachit-50: #e5f2ed;
+  --cinabru: #b3261e;
+  --cinabru-50: #fbecea;
+
+  --focus: var(--azurit-600);
+
+  --display: "Hubot Sans", "Bahnschrift", "Segoe UI", Arial, sans-serif;
+  --text: "Mona Sans", "Segoe UI", Arial, sans-serif;
+
+  /* 12/8/4 oszlopos rács · értékek az OLDALTERV 2. pontja szerint */
+  --cols: 12;
+  --gap: 24px;
+  --edge: 48px;
+  --space: 72px;
+  --width: 1248px;
+
+  --radius: 4px;
+  --fast: 160ms cubic-bezier(.2, .7, .3, 1);
+  --glide: 520ms cubic-bezier(.2, .7, .2, 1);
+}
+@media (max-width: 1119px) { :root { --cols: 8; --gap: 20px; --edge: 32px; --space: 54px; } }
+@media (max-width: 719px) { :root { --cols: 4; --gap: 16px; --edge: 20px; --space: 40px; } }
+@media (max-width: 370px) { :root { --edge: 14px; } }

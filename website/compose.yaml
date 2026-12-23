@@ -1,0 +1,20 @@
+name: magnum-robotics
+services:
+  preview:
+    build:
+      context: .
+      args:
+        SITE_MODE: preview
+        SITE_URL: http://127.0.0.1:4590
+        RELEASE_SHA: local-preview
+    image: magnum-robotics:preview
+    init: true
+    ports:
+      - "127.0.0.1:4590:4321"
+    read_only: true
+    tmpfs:
+      - /tmp:noexec,nosuid,size=32m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 128
+    stop_grace_period: 25s

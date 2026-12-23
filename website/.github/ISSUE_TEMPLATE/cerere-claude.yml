@@ -1,0 +1,24 @@
+name: Propunere pentru site
+description: Solicitați o modificare în limba română.
+title: "[Site] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Începeți cererea cu @claude. Folosiți doar materiale aprobate pentru proiect.
+        Excludeți parolele, datele clienților și mesajele din formulare.
+        Pentru o completare, scrieți un comentariu nou cu @claude pe această cerere sau pe propunerea asociată.
+        Copiați datele aprobate în text. Atașamentele necesită verificarea separată a unui dezvoltator.
+        Dacă MAGNUM a autorizat citirea unui PDF de către Claude, includeți identificatorul primit, de exemplu `[brosura:robot-01]`.
+  - type: textarea
+    id: change
+    attributes:
+      label: Ce doriți să modificați?
+      placeholder: "@claude Adaugă robotul X în Livrare. Folosește datele de mai jos. Dacă lipsește o specificație, întreabă-mă."
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Pagini, surse și fișiere
+      description: Indicați paginile vizate, materialele aprobate și ce trebuie să rămână neschimbat.

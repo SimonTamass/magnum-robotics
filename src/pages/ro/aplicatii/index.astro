@@ -1,0 +1,13 @@
+---
+import Site from '../../../layouts/Site.astro';
+import ApplicationCards from '../../../components/ApplicationCards.astro';
+import Callout from '../../../components/Callout.astro';
+---
+<Site title="Aplicații">
+  <div class="wrap page-title stack">
+    <h1>Aplicații</h1>
+    <p class="lead">Alege domeniul tău de activitate și vezi ce sarcini pot prelua roboții.</p>
+  </div>
+  <section aria-label="Domenii de activitate" class="wrap block"><ApplicationCards /></section>
+  <Callout />
+</Site>

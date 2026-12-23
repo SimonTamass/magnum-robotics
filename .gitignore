@@ -1,0 +1,16 @@
+node_modules/
+.astro/
+dist/
+elozetes/
+output/
+.playwright-cli/
+.env*
+!.env.example
+.local-private/
+*.log
+*.pem
+*.key
+*.sqlite*
+__pycache__/
+*.py[cod]
+*.zip

@@ -1,0 +1,95 @@
+---
+import { languageFor } from '../i18n';
+import type { Product } from '@data/site';
+import { CONCEPT, imageInfo, isConcept, marksOf } from '../data/media';
+import Pic from './Pic.astro';
+
+interface Props { product: Product; id?: string }
+const { product, id = 'galerie' } = Astro.props;
+const slides = [{ image: product.image, label: 'Ansamblu' }, ...product.gallery].map(({ image, label }) => {
+  const { alt, cutout, manufacturerImage } = imageInfo(image);
+  return { image, label, alt, cutout, manufacturerImage, concept: isConcept(image) };
+});
+const sizes = '(max-width: 719px) 92vw, (max-width: 1119px) 46vw, 620px';
+const { t, copy } = languageFor(Astro.url.pathname);
+---
+<fieldset class="gallery">
+  <legend class="sr">{t("Galerie de imagini")}</legend>
+  <div class:list={['slides', { single: slides.length === 1 }]} style={`--cols:${Math.min(5, slides.length)}`}>
+    {slides.map(({ image, label, alt, cutout, concept, manufacturerImage }, i) => <div class="choice">
+      {slides.length > 1 && <>
+        <input type="radio" name={id} id={`${id}-${i}`} class="sr" checked={i === 0} aria-controls={`${id}-view-${i}`} />
+        <label class="thumb" for={`${id}-${i}`}>
+          <span class="mini"><Pic name={image} alt="" sizes="(max-width: 479px) 28vw, 132px" class={cutout ? 'robot' : 'photo'} /></span>
+          <span class="name">{i === 0 ? t(label) : copy(label)}</span>
+        </label>
+      </>}
+      <div class="view" id={`${id}-view-${i}`}>
+        <div class="slide">
+          {cutout
+            ? <div class="studio" style={i === 0 ? 'view-transition-name:produs-' + product.slug : undefined}>
+                <i class="usa" aria-hidden="true"></i><i class="umbra" aria-hidden="true"></i>
+                <Pic name={image} alt={copy(alt)} sizes={sizes} eager={i === 0} class="robot" />
+                {i === 0 && <div class="semne" aria-hidden="true">
+                  {marksOf(product).map(mark => <span class:list={['semn', mark.dir, { spre: mark.spre }]} style={`left:${mark.x}%;top:${mark.y}%;--len:${mark.len}`}>
+                    <i></i><span><small>{copy(mark.spec)}</small><b>{copy(mark.value)}</b></span>
+                  </span>)}
+                </div>}
+              </div>
+            : <Pic name={image} alt={copy(alt)} sizes={sizes} eager={i === 0} class={i === 0 || !concept || manufacturerImage ? 'photo full' : 'photo'} />}
+        </div>
+        {concept && <span class="concept">{t(manufacturerImage ? "Imagine de la producător" : CONCEPT)}</span>}
+      </div>
+    </div>)}
+  </div>
+</fieldset>
+<style>
+  .gallery { border: 0; margin: 0; padding: 0; min-width: 0; container-type: inline-size; }
+  /* A kiválasztott kép az első sor, a hozzá tartozó natív rádiógombbal együtt marad a DOM-ban. */
+  .slides { --space-between: 14px; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-between); }
+  .choice { display: contents; }
+  .view { display: none; position: relative; order: -1; flex: 0 0 100%; aspect-ratio: 1 / .94; }
+  input:checked ~ .view, .single .view { display: block; }
+  .view::before { content: ""; position: absolute; z-index: -1; left: -100vw; right: -100vw; top: 86%; height: 200vh; background: var(--floor); }
+  .slide { position: absolute; inset: 0; animation: appear 620ms cubic-bezier(.2, .8, .2, 1); }
+  .view > .concept { top: 100%; bottom: auto; right: 0; padding: 4px 10px; font-size: .75rem; }
+  .studio { position: absolute; inset: 0; }
+  .usa { position: absolute; left: 25%; right: 25%; top: 2%; bottom: 14%; border-radius: var(--poarta); background: radial-gradient(ellipse at 60% 54%, #ffda4a, #ffbe05 65%, #ce8700); box-shadow: inset 15px 13px 0 #67380155, inset 0 18px 40px #894c0044; }
+  .usa::after { content: ""; position: absolute; left: -16%; right: -16%; top: 100%; height: 34%; background: radial-gradient(50% 100% at 50% 0, rgb(253 190 2 / 46%), rgb(253 190 2 / 12%) 50%, transparent 76%); }
+  .umbra { position: absolute; left: 26%; right: 26%; bottom: 2.5%; height: 6%; border-radius: 50%; background: rgb(15 4 11 / 55%); filter: blur(12px); }
+  .studio :global(.robot) { position: absolute; left: 50%; bottom: 0; height: 97%; width: auto; max-width: none; aspect-ratio: 1; translate: -50% 0; }
+  /* Jelölések: pont, vonal, címke. Asztali nézetben látszanak; az adatok a specifikációs táblában mindig ott vannak. */
+  .semne { position: absolute; left: 50%; bottom: 0; height: 97%; aspect-ratio: 1; translate: -50% 0; container-type: inline-size; }
+  .semn { --l: calc(var(--len) * 1cqw); position: absolute; width: 0; height: 0; }
+  .semn i { position: absolute; width: 15px; height: 15px; margin: -7.5px; border: 4px solid var(--alb); border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 1px #0006; }
+  .semn::before { content: ""; position: absolute; background: var(--alb); box-shadow: 0 0 0 1px #0003; }
+  .semn > span { position: absolute; width: max-content; max-width: 168px; overflow-wrap: anywhere; padding: 8px 14px 9px; border-radius: 14px; background: var(--alb); color: var(--ink); line-height: 1.25; }
+  .semn small { display: block; font-size: .8125rem; color: var(--muted); }
+  .semn b { font-size: .9375rem; font-weight: 650; }
+  .dreapta::before { left: 0; top: -1px; width: var(--l); height: 2px; } .dreapta > span { left: var(--l); top: 0; translate: 0 -50%; }
+  .stanga::before { right: 0; top: -1px; width: var(--l); height: 2px; } .stanga > span { right: var(--l); top: 0; translate: 0 -50%; }
+  .sus::before { bottom: 0; left: -1px; height: var(--l); width: 2px; } .sus > span { bottom: var(--l); left: 0; translate: -50% 0; } .spre > span { translate: -86% 0; max-width: 144px; }
+  @media (max-width: 1119px) { .semne { display: none; } }
+  .slide :global(.photo) { width: 100%; height: 100%; object-fit: cover; object-position: 60% 50%; border-radius: var(--radius); }
+  .slide :global(.photo.full) { object-fit: contain; object-position: center; background: var(--gri); }
+  .slides:not(.single) .view { margin-bottom: 12px; }
+  .slides .view:has(.concept) { margin-bottom: 32px; }
+  .thumb { flex: 0 0 calc((100% + var(--space-between)) / var(--cols) - var(--space-between) - .1px); max-width: 132px; min-width: 0; cursor: pointer; overflow-wrap: anywhere; }
+  .mini { display: block; aspect-ratio: 16 / 11; overflow: hidden; border-radius: 18px; background: var(--galben); transition: box-shadow var(--fast); }
+  .mini :global(.photo) { width: 100%; height: 100%; object-fit: cover; }
+  .mini :global(.robot) { height: 100%; width: auto; aspect-ratio: 1; margin-inline: auto; }
+  .name { display: flex; align-items: center; justify-content: center; min-height: 40px; font-size: .875rem; line-height: 1.15; font-weight: 500; color: var(--soft); text-align: center; }
+  .thumb:hover .mini { box-shadow: 0 0 0 2px var(--rule); }
+  input:checked + .thumb .mini { box-shadow: 0 0 0 3px var(--floor), 0 0 0 6px var(--fg); }
+  input:checked + .thumb .name { font-weight: 700; }
+  input:focus-visible + .thumb .mini { outline: 3px solid var(--focus); outline-offset: 9px; }
+  @media (max-width: 719px) { .view { aspect-ratio: 1 / 1.02; } .usa { left: 21%; right: 21%; } }
+  @container (max-width: 519px) {
+    .slides { --space-between: 10px; }
+    .mini { aspect-ratio: 1; border-radius: 12px; }
+    .name { position: absolute; width: 1px; min-height: 0; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    input:checked + .thumb .mini { box-shadow: 0 0 0 2px var(--floor), 0 0 0 4px var(--fg); }
+    input:focus-visible + .thumb .mini { outline-offset: 6px; }
+  }
+  @keyframes appear { from { clip-path: inset(100% 0 0 0 round 50% 50% 0 0); } to { clip-path: inset(-10% -10% -10% -10% round 0); } }
+</style>

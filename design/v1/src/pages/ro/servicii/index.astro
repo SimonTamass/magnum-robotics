@@ -1,0 +1,30 @@
+---
+import Site from '../../../layouts/Site.astro';
+import PageHead from '../../../components/PageHead.astro';
+import Callout from '../../../components/Callout.astro';
+import Icon from '../../../components/Icon.astro';
+import { services } from '@data/site';
+---
+<Site title="Soluții & servicii">
+  <PageHead title="Soluții & servicii" lead="Vrei să testezi un robot sau ai nevoie de ajutor cu unul pe care îl folosești deja? Alege serviciul potrivit pentru etapa în care te afli." />
+  <section class="wrap block">
+    <div class="section-head"><h2>Servicii disponibile</h2></div>
+    <div class="tiles">
+      {services.map(service => <a class="service" href={'/ro/servicii/' + service.slug + '/'}>
+        <h3>{service.name}<Icon name="right" size={22} /></h3>
+        <p>{service.summary}</p>
+      </a>)}
+    </div>
+    {services.length === 0 && <p>Momentan nu sunt publicate servicii. Descrie-ne proiectul tău în formularul de contact.</p>}
+  </section>
+  <Callout />
+</Site>
+<style>
+  .service { display: flex; flex-direction: column; gap: 40px; justify-content: space-between; min-height: 220px; padding: 26px; border-radius: var(--radius); background: var(--tencuiala); transition: background-color var(--fast), color var(--fast); }
+  .service h3 { display: flex; justify-content: space-between; align-items: center; font-size: 1.5rem; }
+  .service h3 :global(.icon) { color: var(--azurit-600); }
+  .service p { transition: color var(--fast); }
+  .service:hover { background: var(--azurit-600); color: var(--var); }
+  .service:hover :is(p, h3 :global(.icon)) { color: var(--var); }
+  @media (max-width: 719px) { .service { min-height: 0; gap: 12px; padding: 20px; } }
+</style>

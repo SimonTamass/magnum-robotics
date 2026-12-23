@@ -1,0 +1,32 @@
+---
+/** Javasolt védjegy: a robot képernyője, amelyből a két szem „m” betűt vág. Rámutatva a két szár felhúzódik, és a jel arccá válik.
+    A MAGNUM jóváhagyásáig ideiglenes; csak itt és az ikonban (Site.astro) kell cserélni. */
+interface Props { href?: string; label?: string; }
+const { label, href = '/ro/' } = Astro.props;
+---
+<a class="logo" href={href} aria-label={label ?? 'MAGNUM ROBOTICS, pagina de start'}>
+  <svg class="m" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+    <path d="M12 0h16a12 12 0 0 1 12 12v25a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V12A12 12 0 0 1 12 0z" fill="currentColor" />
+    <g class="ochi"><rect x="8" y="11" width="8" height="17" rx="4" /><rect x="24" y="11" width="8" height="17" rx="4" /></g>
+    <g class="picior"><path d="M8 19h8v22H8zM24 19h8v22h-8z" /></g>
+  </svg>
+  <span><b>Magnum</b> Robotics</span>
+</a>
+<style>
+  .logo { display: inline-flex; align-items: center; gap: 13px; min-height: 44px; }
+  .m { flex: none; }
+  .ochi, .picior { fill: var(--bg); }
+  .ochi { transform-origin: 20px 19.5px; }
+  .picior { transform-origin: 20px 24px; transition: transform var(--glide); }
+  .logo:is(:hover, :focus-visible) .picior { transform: scaleY(0); }
+  .logo:is(:hover, :focus-visible) .ochi { animation: ochi 900ms 420ms; }
+  .logo span { font-size: 1.19rem; font-stretch: 105%; font-weight: 500; line-height: 1; letter-spacing: -.025em; word-spacing:.04em; white-space: nowrap; }
+  .logo b { font-weight: 800; }
+  @keyframes ochi { 0%, 40%, 100% { transform: none; } 20%, 60% { transform: scaleY(.1); } }
+  @media (max-width: 719px) {
+    .logo { gap: 9px; }
+    .m { width: 34px; height: 34px; }
+    .logo span { font-size: .9688rem; line-height: 1.02; }
+    .logo b { display: block; }
+  }
+</style>

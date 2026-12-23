@@ -1,0 +1,164 @@
+---
+import { translations, ui, type Locale } from '../i18n';
+
+interface Props { inline?: boolean; details?: boolean; locale?: Locale; }
+const { inline, details, locale = translations.pageAt(Astro.url.pathname)?.locale ?? 'ro' } = Astro.props;
+const labels = ui[locale];
+const policy = translations.link('/ro/cookie/', locale, labels.cookiePolicy);
+const tag = inline ? 'demo' : 'live';
+const analytics = process.env.SITE_MODE === 'production' ? process.env.PUBLIC_CF_ANALYTICS_TOKEN || '' : '';
+---
+<section class:list={['cookie', 'on', 'w-alb', { inline }]} aria-label={labels.cookieSettings} data-analytics={analytics} hidden={!inline} data-cookie={inline ? undefined : ''}>
+  <h2>{labels.cookieHeading}</h2>
+  <p>{analytics ? labels.cookieOn : labels.cookieOff}</p>
+  <p role="alert" data-cookie-error hidden>{labels.cookieStorageError}</p>
+  <div class="options" id={'ck-options-' + tag} hidden={!details}>
+    <label><span><b>{labels.necessary}</b> {labels.always}</span><input type="checkbox" checked disabled id={'ck-n-' + tag} /></label>
+    <label><span><b>{labels.statistics}</b> {labels.statisticsHelp}</span><input type="checkbox" disabled={!analytics} id={'ck-s-' + tag} /></label>
+  </div>
+  <div class="buttons">
+    <button type="button" class="btn" data-cookie-close disabled={!analytics}>{labels.acceptAll}</button>
+    <button type="button" class="btn" data-cookie-close>{labels.onlyEssential}</button>
+    <button type="button" class="more" data-cookie-more data-customize={labels.customize} data-save={labels.save}
+      aria-controls={'ck-options-' + tag} aria-expanded={details ? 'true' : 'false'}>{details ? labels.save : labels.customize}</button>
+    <a class="small policy" href={policy.href} hreflang={policy.fallback ? 'ro' : locale}>{labels.cookiePolicy}{policy.fallback && ' (' + labels.romanian + ')'}</a>
+  </div>
+</section>
+{!inline && <script is:inline>
+  (() => {
+    const panel = document.querySelector('[data-cookie]');
+    const more = panel.querySelector('[data-cookie-more]');
+    const options = panel.querySelector('.options');
+    const token = panel.dataset.analytics;
+    const key = 'magnum-preferences-v1';
+    const veto = key + '-blocked';
+    const error = panel.querySelector('[data-cookie-error]');
+    const stats = panel.querySelector('#ck-s-live');
+    const query = new URLSearchParams(location.search);
+    let blocked = query.get('cookie') === 'storage-error';
+    let opener;
+    function saved() {
+      if (blocked) return null;
+      try {
+        const value = localStorage.getItem(key);
+        return value === 'analytics' || value === 'necessary' ? value : null;
+      } catch { blocked = true; return null; }
+    }
+    function enable() {
+      if (!token || document.getElementById('web-analytics')) return;
+      const script = document.createElement('script');
+      script.id = 'web-analytics';
+      script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+      script.dataset.cfBeacon = JSON.stringify({token, spa:false});
+      script.defer = true;
+      document.head.appendChild(script);
+    }
+    function show(open) {
+      panel.hidden = !open;
+      if (!open) { opener?.focus(); return; }
+      stats.checked = !!token && saved() === 'analytics';
+      error.hidden = !blocked;
+      options.hidden = true;
+      more.setAttribute('aria-expanded','false');
+      more.textContent = more.dataset.customize;
+      if (opener) panel.querySelector('button:enabled').focus();
+    }
+    function stop(redirect = false) {
+      const script = document.getElementById('web-analytics');
+      if (!script) return;
+      // Removing an already executed script cannot detach its listeners. End this document.
+      script.remove();
+      if (redirect) {
+        query.set('cookie', 'storage-error');
+        location.replace('?' + query.toString() + location.hash);
+      } else location.reload();
+    }
+    function failClosed() {
+      blocked = true;
+      try { localStorage.removeItem(key); } catch {}
+      // Preserve a denial across the mandatory reload even when local storage is read-only.
+      let recorded = false;
+      try {
+        sessionStorage.setItem(veto, '1');
+        recorded = sessionStorage.getItem(veto) === '1';
+      } catch {}
+      show(true);
+      stop(!recorded);
+    }
+    function choose(allow) {
+      const value = allow && token ? 'analytics' : 'necessary';
+      try {
+        localStorage.setItem(key, value);
+        if (localStorage.getItem(key) !== value) return failClosed();
+        if (blocked) {
+          sessionStorage.removeItem(veto);
+          if (sessionStorage.getItem(veto) !== null) return failClosed();
+          if (query.get('cookie') === 'storage-error') {
+            query.delete('cookie');
+            history.replaceState(history.state, '', location.pathname + (query.size ? '?' + query : '') + location.hash);
+          }
+        }
+      } catch { return failClosed(); }
+      blocked = false;
+      show(false);
+      if (value === 'analytics') enable();
+      else stop();
+    }
+    document.querySelectorAll('[data-cookie-open]').forEach(button => button.addEventListener('click', () => { opener = button; show(true); }));
+    const [accept,decline] = panel.querySelectorAll('[data-cookie-close]');
+    accept.addEventListener('click',()=>choose(true));
+    decline.addEventListener('click',()=>choose(false));
+    more.addEventListener('click', () => {
+      if (!options.hidden) return choose(stats.checked);
+      options.hidden = false;
+      more.setAttribute('aria-expanded', 'true');
+      more.textContent = more.dataset.save;
+      if (!stats.disabled) stats.focus();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !panel.hidden && !document.documentElement.classList.contains('menu-open')) show(false);
+    });
+    function reconcile() {
+      if (!token) return;
+      try {
+        if (sessionStorage.getItem(veto)) blocked = true;
+        if (saved() === 'analytics') {
+          // A stale readable opt-in is insufficient when the browser blocks withdrawals.
+          localStorage.setItem(veto, '1');
+          if (localStorage.getItem(veto) !== '1') return failClosed();
+          localStorage.removeItem(veto);
+          if (saved() === 'analytics') return enable();
+        }
+      } catch { return failClosed(); }
+      if (blocked || !saved()) show(true);
+      stop();
+    }
+    globalThis.addEventListener('storage', event => {
+      if (event.key === key || event.key === null) reconcile();
+    });
+    globalThis.addEventListener('pageshow', event => { if (event.persisted) reconcile(); });
+    reconcile();
+    if (query.has('cookie')) show(true);
+  })();
+</script>}
+<style>
+  :global(html.menu-open) .cookie:not(.inline) { display: none; }
+  .cookie { max-height: calc(100dvh - 48px); overflow: auto; position: fixed; z-index: 40; left: 24px; bottom: 24px; width: min(460px, 100% - 48px); padding: 30px; border-radius: var(--radius); box-shadow: 0 24px 70px rgb(15 4 11 / 38%); }
+  .cookie.inline { position: static; width: 100%; max-width: 460px; }
+  h2 { font-size: 1.5rem; }
+  p { margin-top: 10px; font-size: .9375rem; line-height: 1.55; }
+  .options { margin-top: 16px; }
+  label { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 62px; border-top: 1px solid var(--line); font-size: .9063rem; color: var(--muted); cursor: pointer; }
+  label b { display: block; color: var(--ink); font-weight: 600; }
+  input { appearance: none; flex: none; width: 48px; height: 26px; margin: 0; border-radius: 13px; background: var(--line-strong); position: relative; transition: background-color var(--fast); cursor: pointer; }
+  input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--alb); transition: transform var(--fast), background-color var(--fast); }
+  input:checked { background: var(--ink); }
+  input:checked::after { transform: translateX(22px); }
+  input:disabled { background: var(--muted); cursor: not-allowed; }
+  .buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
+  .btn { padding-inline: 12px; min-height: 50px; font-size: .9375rem; }
+  .more { justify-content: center; font-size: .9375rem; }
+  .policy { text-align: center; display: flex; align-items: center; justify-content: center; min-height: 44px; color: var(--muted); text-decoration: underline; text-underline-offset: 5px; }
+  @media (max-width: 360px) { .buttons { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 719px) { .cookie:not(.inline) { max-height: calc(100dvh - 24px); left: 12px; bottom: 12px; width: calc(100% - 24px); padding: 20px; } }
+</style>

@@ -1,0 +1,23 @@
+---
+import eyes from '../data/ochi.json';
+/** Élő szemek egy fotó sötét képernyőin. A helyüket a kép mellett lévő JSON adja; ha nincs, nem rajzol semmit.
+    A szülő elem a képpel azonos méretű, container-type: inline-size dobozban ül. */
+type Eye = { x: number; y: number; w: number; h: number; r: number };
+interface Props { image: string; class?: string; mood?: boolean; }
+const { image, class: cls, mood } = Astro.props;
+const faces = (eyes as Record<string, Eye[][]>)[image] ?? [];
+---
+{faces.map((face, n) => <span class:list={['privire', cls]} data-track="" data-face={mood ? '' : undefined} data-mood="neutral" style={`--n:${n}`} aria-hidden="true">
+  {face.map(eye => <i style={`left:${eye.x}%;top:${eye.y}%;rotate:${eye.r}deg;--w:${eye.w}cqw;--h:${eye.h}cqw`}></i>)}
+</span>)}
+<style>
+  .privire { position: absolute; inset: 0; --dx: 0; --dy: 0; pointer-events: none; }
+  /* A doboz álló, a szem a közepén ül, így a hangulat váltásakor sem csúszik el. */
+  i { position: absolute; width: var(--w); height: var(--h); margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2); border: 0 solid #fff; border-radius: 999px; background: #fff; translate: calc(var(--dx) * var(--w) * 1.15) calc(var(--dy) * var(--w) * .7); transition: translate 260ms cubic-bezier(.2, .8, .3, 1), transform var(--fast), border-radius var(--fast); animation: trezire 520ms calc(var(--trezire, 0s) + var(--n) * 220ms) cubic-bezier(.3, 1.5, .5, 1) backwards, clipire 6.5s calc(var(--n) * 1.7s + 3s) infinite; }
+  .privire:is([data-mood="bucuros"], :global(.vesel *)) i { width: calc(var(--w) * 1.9); height: calc(var(--w) * 1.15); margin: calc(var(--w) * -.55) 0 0 calc(var(--w) * -.95); border-width: calc(var(--w) * .62) calc(var(--w) * .62) 0; border-radius: 999px 999px 0 0; background: none; animation: none; }
+  [data-mood="trist"] i { transform: scaleY(.55) rotate(26deg); } [data-mood="trist"] i:last-child { transform: scaleY(.55) rotate(-26deg); }
+  [data-mood="asteapta"] i { animation: asteapta 1.4s ease-in-out infinite alternate; }
+  @keyframes trezire { from { transform: scaleY(.04); opacity: 0; } 30% { opacity: 1; } }
+  @keyframes clipire { 0%, 94%, 100% { scale: 1 1; } 97% { scale: 1 .08; } }
+  @keyframes asteapta { from { transform: translateX(-80%); } to { transform: translateX(80%); } }
+</style>

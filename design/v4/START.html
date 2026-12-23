@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>MAGNUM ROBOTICS · design v4</title>
+<link rel="stylesheet" href="elozetes/fonts/mona.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #121315; color: #fff; font: 400 17px/1.6 "Mona Sans", "Segoe UI", Arial, sans-serif; }
+  main { width: min(1376px, 100% - 40px); margin: 0 auto; padding: 72px 0 96px; }
+  h1, h2 { font-weight: 675; font-stretch: 104%; letter-spacing: -.032em; line-height: 1.04; margin: 0; }
+  h1 { font-size: clamp(2.5rem, 1.4rem + 4vw, 5rem); } h1 span { color: #fdbe02; }
+  h2 { font-size: 1.75rem; margin: 72px 0 24px; }
+  p { color: #d1d2d3; max-width: 44em; margin: 20px 0 0; }
+  a { color: inherit; } a:focus-visible { outline: 3px solid #fdbe02; outline-offset: 4px; border-radius: 6px; }
+  .gombok { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 32px; }
+  .gombok a { display: inline-flex; align-items: center; min-height: 54px; padding: 10px 26px; border: 1px solid #fdbe02; border-radius: 28px; font-weight: 650; text-decoration: none; }
+  .gombok a:first-child { background: #fdbe02; color: #161719; }
+  .gombok a:hover { background: #fff; border-color: #fff; color: #161719; }
+  .kepek { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 24px; }
+  figure { margin: 0; } figure > a { display: block; height: 430px; overflow: hidden; border-radius: 22px; background: #28292c; }
+  figure img { display: block; width: 100%; }
+  figcaption { margin-top: 12px; font-weight: 600; } figcaption a { color: #fdbe02; font-weight: 500; margin-left: 10px; }
+  @media (max-width: 900px) { .kepek { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .kepek { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Fekete és <span>sárga</span></h1>
+  <p>A negyedik változat teljes terve. Minden helyi fájl, telepítés nélkül megnyílik.</p>
+  <div class="gombok">
+    <a href="elozetes/index.html">Kattintható honlap</a>
+    <a href="elozetes/sistem/index.html">Designrendszer</a>
+    <a href="keplista/index.html">Képlista ChatGPT-hez</a>
+  </div>
+  <h2>Asztali, 1440 px</h2>
+  <div class="kepek">
+    <figure><a href="kepek/acasa-desktop-1440.png"><img src="kepek/acasa-desktop-1440.png" alt="A főoldal asztali terve" loading="lazy"></a><figcaption>Acasă <a href="kepek/acasa-tableta-834.png">Tablet</a></figcaption></figure>
+    <figure><a href="kepek/categorie-desktop-1440.png"><img src="kepek/categorie-desktop-1440.png" alt="A kategóriaoldal asztali terve" loading="lazy"></a><figcaption>Categorie <a href="kepek/categorie-tableta-834.png">Tablet</a></figcaption></figure>
+    <figure><a href="kepek/produs-desktop-1440.png"><img src="kepek/produs-desktop-1440.png" alt="A termékoldal asztali terve" loading="lazy"></a><figcaption>Produs <a href="kepek/produs-tableta-834.png">Tablet</a></figcaption></figure>
+    <figure><a href="kepek/aplicatie-desktop-1440.png"><img src="kepek/aplicatie-desktop-1440.png" alt="Az alkalmazásoldal asztali terve" loading="lazy"></a><figcaption>Aplicație <a href="kepek/aplicatie-tableta-834.png">Tablet</a></figcaption></figure>
+  </div>
+  <h2>Mobil, 390 px</h2>
+  <div class="kepek">
+    <figure><a href="kepek/acasa-mobil-390.png"><img src="kepek/acasa-mobil-390.png" alt="A főoldal mobilterve" loading="lazy"></a><figcaption>Acasă</figcaption></figure>
+    <figure><a href="kepek/categorie-mobil-390.png"><img src="kepek/categorie-mobil-390.png" alt="A kategóriaoldal mobilterve" loading="lazy"></a><figcaption>Categorie</figcaption></figure>
+    <figure><a href="kepek/produs-mobil-390.png"><img src="kepek/produs-mobil-390.png" alt="A termékoldal mobilterve" loading="lazy"></a><figcaption>Produs</figcaption></figure>
+    <figure><a href="kepek/aplicatie-mobil-390.png"><img src="kepek/aplicatie-mobil-390.png" alt="Az alkalmazásoldal mobilterve" loading="lazy"></a><figcaption>Aplicație</figcaption></figure>
+  </div>
+</main>
+</body>
+</html>

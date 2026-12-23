@@ -1,0 +1,11 @@
+---
+import Site from '../../../layouts/Site.astro';
+import PageHead from '../../../components/PageHead.astro';
+import ApplicationCards from '../../../components/ApplicationCards.astro';
+import Callout from '../../../components/Callout.astro';
+---
+<Site title="Aplicații" world="laguna">
+  <PageHead title="Aplicații" world="laguna" lead="Alege domeniul tău de activitate și vezi ce sarcini pot prelua roboții." />
+  <section aria-label="Domenii de activitate" class="wrap block"><div class="tiles pairs evantai"><ApplicationCards /></div></section>
+  <Callout world="laguna" />
+</Site>

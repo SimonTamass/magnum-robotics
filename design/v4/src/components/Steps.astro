@@ -1,0 +1,47 @@
+---
+import { steps } from '@data/site';
+import SectionHead from './SectionHead.astro';
+import Pic from './Pic.astro';
+---
+<section class="block process on w-alb">
+  <div class="wrap">
+    <SectionHead title="Cum lucrăm" href="/ro/servicii/" label="Soluții & servicii" />
+    {/* A robot görgetésre végigmegy a három lépésen. Mozgás nélkül az első kapunál áll, a sorrend akkor is olvasható. */}
+    <div class="traseu" style={`--n:${steps.length}`}>
+      <div class="drum" aria-hidden="true"><i class="linie"></i><span class="merge"><Pic name="robot-livrare" alt="" sizes="280px" class="calator" /></span></div>
+      <ol>{steps.map((item, i) => <li>
+        <span class="arc" aria-hidden="true">{i + 1}</span>
+        <h3>{item.name}</h3><p>{item.text}</p>
+      </li>)}</ol>
+    </div>
+  </div>
+</section>
+<style>
+  .process { overflow: clip; }
+  .traseu { --h: clamp(230px, 21vw, 300px); --w: calc(var(--h) * .74); position: relative; view-timeline: --traseu block; }
+  ol { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--gap); }
+  .arc { display: grid; place-items: center; width: var(--w); height: var(--h); padding-top: 6%; border-radius: var(--poarta); background: var(--negru); color: var(--galben); font-size: calc(var(--h) * .5); font-weight: 720; font-stretch: 108%; line-height: 1; letter-spacing: -.05em; }
+  h3 { margin-top: 44px; font-size: 1.625rem; }
+  p { margin-top: 10px; max-width: 25em; }
+  /* Padlóvonal és sárga nyomvonal */
+  .drum { position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: var(--h); }
+  .drum::before { content: ""; position: absolute; left: -50vw; right: -50vw; bottom: -3px; height: 3px; background: var(--ink); }
+  .linie { position: absolute; right: calc(100% - var(--w) - 40px); width: 220vw; bottom: -9px; height: 9px; border-radius: 0 5px 5px 0; background: var(--galben); }
+  .merge { position: absolute; left: calc(var(--w) - var(--h) * .16); bottom: -14px; width: var(--h); height: var(--h); }
+  .merge :global(.calator) { width: 100%; height: 100%; filter: drop-shadow(0 12px 9px rgb(18 19 21 / 22%)); }
+  @supports (animation-timeline: view()) {
+    @media (min-width: 720px) and (prefers-reduced-motion: no-preference) {
+      .linie, .merge { animation: drum linear both; animation-timeline: --traseu; animation-range: cover 34% cover 66%; }
+    }
+  }
+  @keyframes drum { to { transform: translateX(calc((min(var(--width), 100vw - var(--edge) * 2) + var(--gap)) / var(--n) * (var(--n) - 1))); } }
+  @media (max-width: 1119px) and (min-width: 720px) { .traseu { --h: 190px; } h3 { font-size: 1.25rem; } p { font-size: 1rem; } }
+  @media (max-width: 719px) {
+    .traseu { --h: 112px; }
+    .drum { display: none; }
+    ol { grid-template-columns: 1fr; gap: 24px; }
+    li { display: grid; grid-template-columns: var(--w) minmax(0, 1fr); column-gap: 20px; align-content: center; }
+    .arc { grid-row: span 2; }
+    h3 { margin-top: 6px; font-size: 1.25rem; align-self: end; } p { margin-top: 4px; }
+  }
+</style>

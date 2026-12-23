@@ -1,0 +1,25 @@
+---
+import { steps } from '@data/site';
+import SectionHead from './SectionHead.astro';
+import Fata from './Fata.astro';
+const moods = ['cauta', 'atent', 'bucuros'];
+---
+<section class="block process">
+  <div class="wrap">
+    <SectionHead title="Cum lucrăm" href="/ro/servicii/" label="Soluții & servicii" />
+    {/* Az arc végigjátssza a folyamatot: körülnéz, összpontosít, örül. */}
+    <ol class="tiles">{steps.map((item, i) => <li>
+      <Fata screen mood={moods[i] ?? 'neutral'} class="ecran" />
+      <h3><span>{i + 1}.</span> {item.name}</h3><p>{item.text}</p>
+    </li>)}</ol>
+  </div>
+</section>
+<style>
+  ol { list-style: none; padding: 0; }
+  .process :global(.ecran) { --e: clamp(22px, 2.3vw, 32px); aspect-ratio: 16 / 9.4; }
+  h3 { margin-top: 26px; font-size: 1.5rem; }
+  h3 span { color: var(--rosu); }
+  p { margin-top: 10px; padding-right: 10%; }
+  @media (max-width: 1119px) and (min-width: 720px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } h3 { font-size: 1.25rem; } p { padding-right: 0; } }
+  @media (max-width: 719px) { .tiles { row-gap: 28px; } li { display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 18px; } .process :global(.ecran) { --e: 11px; aspect-ratio: 1 / .82; grid-row: span 2; border-radius: 20px; align-self: start; } h3 { margin-top: 2px; font-size: 1.25rem; } p { margin-top: 4px; padding: 0; } }
+</style>

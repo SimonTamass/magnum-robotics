@@ -1,0 +1,108 @@
+---
+import Site from '../../layouts/Site.astro';
+import Poarta from '../../components/Poarta.astro';
+import Fata from '../../components/Fata.astro';
+import Icon from '../../components/Icon.astro';
+import { requestPath } from '@data/site';
+
+const palette = [
+  { name: 'Grafit', hex: '#121315', color: 'cerneala', use: 'Nyitókép és lábléc' },
+  { name: 'Sárga', hex: '#FDBE02', color: 'galben', use: 'Kapu és fő művelet' },
+  { name: 'Tinta', hex: '#161719', color: 'ink', use: 'Szöveg világos alapon' },
+  { name: 'Világosszürke', hex: '#F5F5F3', color: 'gri', use: 'Szakaszok háttere' },
+  { name: 'Fehér', hex: '#FFFFFF', color: 'alb', use: 'Robotburkolat és űrlapok' }
+];
+const faces = [
+  { mood: 'neutral', label: 'Figyelem' },
+  { mood: 'asteapta', label: 'Feldolgozás' },
+  { mood: 'bucuros', label: 'Siker' },
+  { mood: 'trist', label: 'Hiba' }
+];
+---
+<Site title="Sistem de design" world="cerneala">
+  <div lang="hu">
+    <section class="on w-cerneala intro">
+      <div class="wrap grid">
+        <div class="seven">
+          <p class="eyebrow">MAGNUM ROBOTICS · Arculati útmutató</p>
+          <h1>Grafit és <span>sárga</span></h1>
+          <p class="lead">A sárga kapu a robotot emeli ki. A főoldalon a sárga gomb a katalógusba vezet, az ajánlatkérést vékony körvonal jelöli. A termékoldalakon az ajánlatkérés kap hangsúlyt.</p>
+          <div class="actions" lang="ro">
+            <a class="btn" href="/ro/roboti/">Descoperă roboții<Icon name="right" /></a>
+            <a class="btn secondary" href={requestPath('oferta')}>Solicită ofertă</a>
+          </div>
+        </div>
+        <div class="five">
+          <Poarta gate world="rosu" image="robot-livrare" eager sizes="(max-width: 719px) 85vw, 440px"
+            alt="Fehér felszolgálórobot sárga kapuban. Koncepciókép." />
+        </div>
+      </div>
+    </section>
+
+    <section class="on w-alb">
+      <div class="wrap block">
+        <h2>Színek</h2>
+        <p>Sárga felületen sötét betűket használunk. Grafiton a fehér szöveg és a sárga kiemelés is jól olvasható.</p>
+        <ul class="palette">
+          {palette.map(({ name, color, hex, use }) => <li>
+            <div class="swatch" style={`background:var(--${color})`} aria-hidden="true"></div>
+            <strong>{name}</strong>
+            <p class="small">{hex}</p>
+            <p class="small">{use}</p>
+          </li>)}
+        </ul>
+        <div class="grid type">
+          <div class="five">
+            <h2>Mona Sans</h2>
+            <p>A széles, félkövér címeket rövidre fogjuk. A leírások normál szélességű betűkkel, lazább sorközzel követik őket.</p>
+          </div>
+          <div class="seven" lang="ro">
+            <h3>Robot de livrare cu tăvi modulare</h3>
+            <p>Transportă comenzi sau consumabile pe tăvi detașabile și anunță sosirea la destinație.</p>
+            <a class="more" href="/ro/roboti/categorie/livrare/">Livrare și transport<Icon name="right" size={18} /></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="on w-rosu">
+      <div class="wrap block">
+        <h2>A robot arca</h2>
+        <p>A szemek a mutatót és a billentyűzet fókuszát követik. Az állapotot szöveggel is jelezzük, így mozgás nélkül is érthető.</p>
+        <div class="faces">
+          {faces.map(({ mood, label }) => <figure>
+            <Fata screen mood={mood} track={mood === 'neutral'} />
+            <figcaption>{label}</figcaption>
+          </figure>)}
+        </div>
+      </div>
+    </section>
+  </div>
+</Site>
+
+<style>
+  .intro { padding-block: max(84px, var(--space)) var(--space); }
+  .intro .grid { align-items: center; }
+  .eyebrow { font-size: .9375rem; font-weight: 600; margin-bottom: 20px; }
+  h1 span { color: var(--galben); }
+  h1 + p { margin-top: 24px; }
+  .actions { margin-top: 32px; }
+  .intro :global(.poarta) { width: min(100%, 340px); aspect-ratio: 1 / 1.3; margin-inline: auto; }
+  h2 + p, h3 + p { max-width: 56ch; margin-top: 14px; }
+  .palette, .faces { display: grid; gap: var(--gap); margin-top: 36px; }
+  .palette { list-style: none; padding: 0; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .swatch { height: clamp(88px, 10vw, 144px); border-radius: var(--radius-m); margin-bottom: 14px; box-shadow: inset 0 0 0 1px rgb(22 23 25 / 15%); }
+  .palette li { overflow-wrap: anywhere; }
+  .type { margin-top: var(--space); padding-top: var(--space); border-top: 1px solid var(--rule); }
+  .type .seven { grid-column-end: -1; align-self: center; }
+  .more { margin-top: 12px; }
+  .faces { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .faces :global(.fata) { display: flex; height: clamp(100px, 11vw, 150px); --e: clamp(10px, 1.35vw, 20px); }
+  figcaption { margin-top: 10px; font-size: 1rem; font-weight: 600; text-align: center; }
+  @media (max-width: 900px) { .palette { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 719px) {
+    .intro :global(.poarta) { width: min(68%, 240px); margin-top: 24px; }
+    .palette, .faces { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .type { row-gap: 28px; }
+  }
+</style>

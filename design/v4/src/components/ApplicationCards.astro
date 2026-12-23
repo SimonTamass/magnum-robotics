@@ -1,0 +1,47 @@
+---
+import { applications, applicationPath } from '@data/site';
+import { sceneOf } from '../data/media';
+import Pic from './Pic.astro';
+import Icon from './Icon.astro';
+interface Props { selected?: string[]; }
+const { selected } = Astro.props;
+const items = applications.filter(item => !selected || selected.includes(item.slug));
+---
+{items.map(item => {
+  const scene = sceneOf(item.slug);
+  return <a class:list={['domain', 'on', 'w-carbune']} href={applicationPath(item.slug)}>
+    <span class="view" style={'view-transition-name:aplicatie-' + item.slug}><Pic name={scene.card} alt={scene.alt} sizes="(max-width: 719px) 100vw, (max-width: 1119px) 48vw, 450px" /></span>
+    <span class="panel">
+      <span><h3>{item.name}</h3><p>{item.summary}</p></span>
+      <span class="go"><Icon name="right" size={24} /></span>
+    </span>
+  </a>;
+})}
+<style>
+  /* Az álló kártyaképeken a fő robot az ív közepén marad. */
+  .domain { position: relative; display: flex; flex-direction: column; border-radius: 50% 50% var(--radius) var(--radius) / 27% 27% var(--radius) var(--radius); overflow: hidden; min-width: 0; }
+  .view { position: relative; aspect-ratio: 1/1.26; overflow: hidden; }
+  .view :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 30%; transition: transform var(--glide); }
+  .domain:hover :global(img) { transform: scale(1.04); }
+  .panel { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; min-height: 162px; padding: 26px 26px 28px 30px; }
+  h3 { font-size: clamp(1.625rem, 1.3rem + 1vw, 2.125rem); letter-spacing: -.034em; line-height: 1.05; }
+  p { margin-top: 10px; font-size: 1rem; line-height: 1.5; max-width: 19em; }
+  .go { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: var(--galben); color: var(--ink); transition: transform var(--fast); }
+  /* Rámutatva a kártya talpa is felkapcsolódik. */
+  .panel { transition: background-color var(--fast), color var(--fast); }
+  .domain:is(:hover, :focus-visible) .panel { background: var(--galben); color: var(--ink); --soft: #332808; }
+  .domain:is(:hover, :focus-visible) .go { background: var(--ink); color: var(--galben); }
+  .domain:is(:hover, :focus-visible) .go { transform: translateX(6px); }
+  .domain:focus-visible { border-radius: var(--radius); }
+  @media (min-width:720px) and (max-width:1119px) {
+    :global(.tiles):has(> .domain:nth-child(3)) { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+    .panel { padding:18px 16px 24px; gap:9px; }
+    h3 { font-size:1.35rem; } .go { width:36px; height:36px; }
+    p { font-size:.9375rem; }
+  }
+  @media (max-width: 719px) {
+    .domain { width:min(100%, 440px); margin:auto; }
+    .panel { min-height:0; padding: 20px 18px 24px 22px; }
+    .go { width:48px; height:48px; } p { margin-top:6px; }
+  }
+</style>

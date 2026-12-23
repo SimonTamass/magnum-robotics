@@ -1,0 +1,22 @@
+---
+/** Az arc: két kapszulaszem, a robotok képernyőjéről. Az oldal állapotait is ez mutatja.
+    mood: neutral | cauta (körülnéz) | atent (összpontosít) | bucuros (kész) | trist (hiba) | asteapta (dolgozik)
+    screen: fekete képernyőn ül · track: a mutatót és a fókuszt követi · face: az űrlap állítja a hangulatát */
+interface Props { mood?: string; screen?: boolean; track?: boolean; face?: boolean; class?: string; }
+const { mood = 'neutral', screen, track, face, class: cls } = Astro.props;
+---
+<span class:list={['fata', { screen }, cls]} data-mood={mood} data-track={track ? '' : undefined} data-face={face ? '' : undefined} aria-hidden="true"><i></i><i></i></span>
+<style>
+  .fata { --e: 20px; --dx: 0; --dy: 0; display: inline-flex; align-items: center; justify-content: center; gap: calc(var(--e) * 1.7); min-height: calc(var(--e) * 2.8); color: var(--alb); }
+  .screen { width: 100%; background: var(--cerneala); border-radius: var(--radius); }
+  i { flex: none; width: var(--e); height: calc(var(--e) * 2.5); border: 0 solid currentColor; border-radius: 999px; background: currentColor; translate: calc(var(--dx) * var(--e) * 1.1) calc(var(--dy) * var(--e) * .6); transition: translate 260ms cubic-bezier(.2, .8, .3, 1), height var(--fast), width var(--fast), border-radius var(--fast); animation: clipeste 7s infinite; }
+  [data-mood="atent"] i { height: calc(var(--e) * 1.15); }
+  [data-mood="bucuros"] i { width: calc(var(--e) * 1.9); height: calc(var(--e) * 1.15); border-width: calc(var(--e) * .62) calc(var(--e) * .62) 0; border-radius: 999px 999px 0 0; background: none; animation: none; }
+  [data-mood="bucuros"] { gap: calc(var(--e) * 1.1); }
+  [data-mood="trist"] i { height: calc(var(--e) * 1.3); rotate: 24deg; } [data-mood="trist"] i:last-child { rotate: -24deg; }
+  [data-mood="cauta"] i { animation: clipeste 7s infinite, cauta 7s infinite; }
+  [data-mood="asteapta"] i { animation: asteapta 1.4s ease-in-out infinite alternate; }
+  @keyframes clipeste { 0%, 93%, 100% { scale: 1 1; } 96% { scale: 1 .08; } }
+  @keyframes cauta { 0%, 18% { transform: none; } 24%, 40% { transform: translateX(-90%); } 46%, 62% { transform: translateX(90%); } 68%, 80% { transform: translate(50%, 22%); } 88%, 100% { transform: none; } }
+  @keyframes asteapta { from { transform: translateX(-80%); } to { transform: translateX(80%); } }
+</style>

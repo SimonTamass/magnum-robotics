@@ -1,0 +1,37 @@
+---
+import { steps } from '@data/site';
+import Icon from './Icon.astro';
+---
+<section class="block on-tencuiala">
+  <div class="wrap">
+    <div class="section-head"><h2>Cum lucrăm</h2><a class="more" href="/ro/servicii/">Soluții & servicii<Icon name="right" size={18} /></a></div>
+    <ol class="tiles steps">{steps.map((item, i) => <li><span class="stop" aria-hidden="true">{i + 1}</span><h3>{item.name}</h3><p>{item.text}</p></li>)}</ol>
+  </div>
+</section>
+<style>
+  .steps { list-style: none; padding: 0; }
+  li { position: relative; padding-top: 72px; }
+  /* Az útvonal a három megállón át halad; görgetéskor rajzolódik ki, ahol a böngésző támogatja. */
+  li::before { content: ""; position: absolute; top: 22px; left: 0; width: calc(100% + var(--gap)); height: 3px; background: var(--azurit-600); transform-origin: left; }
+  li:last-child::before { width: 100%; background: linear-gradient(90deg, var(--azurit-600) 0 46px, var(--azurit-200) 46px); }
+  .stop { position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--var); border: 3px solid var(--azurit-600); color: var(--azurit-600); font: 700 1.125rem/1 var(--display); }
+  li:first-child .stop { background: var(--ocru); color: var(--ink); }
+  h3 { font-size: 1.5rem; }
+  p { margin-top: 10px; padding-right: 10%; }
+  @media (max-width: 1119px) and (min-width: 720px) { .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } h3 { font-size: 1.3125rem; } p { padding-right: 0; } }
+  @media (max-width: 719px) {
+    .steps { gap: 0; }
+    li { padding: 8px 0 32px 68px; }
+    li:last-child { padding-bottom: 0; }
+    li::before { top: 0; left: 22px; width: 3px; height: 100%; }
+    li:last-child::before { display: none; }
+    h3 { font-size: 1.3125rem; }
+    p { padding-right: 0; margin-top: 6px; }
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) and (min-width: 720px) {
+      li::before { animation: draw linear both; animation-timeline: view(); animation-range: entry 40% cover 38%; }
+    }
+  }
+  @keyframes draw { from { transform: scaleX(0); } }
+</style>

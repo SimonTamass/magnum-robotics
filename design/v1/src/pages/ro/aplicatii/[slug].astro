@@ -1,0 +1,108 @@
+---
+import Site from '../../../layouts/Site.astro';
+import ProductCard from '../../../components/ProductCard.astro';
+import Inquiry from '../../../components/Inquiry.astro';
+import Pic from '../../../components/Pic.astro';
+import Icon from '../../../components/Icon.astro';
+import { applications, products } from '@data/site';
+import { sceneOf, CONCEPT } from '../../../data/media';
+export function getStaticPaths() {
+  return applications.map(application => ({ params: { slug: application.slug }, props: { application } }));
+}
+const { application } = Astro.props;
+const relevant = products.filter(product => product.applications.includes(application.slug));
+const scene = sceneOf(application.slug);
+const rest = relevant.length % 3;
+---
+<Site title={application.name} crumbs={[{ label: 'Aplicații', href: '/ro/aplicatii/' }]}>
+  <div class="on-tencuiala">
+    <section class="wrap grid intro">
+      <div class="five text">
+        <h1>{application.name}</h1>
+        <p class="lead">{application.summary}</p>
+        <a class="btn" href="#inquiry">Discută un proiect<Icon name="down" size={18} class="down" /></a>
+      </div>
+      <div class="seven">
+        <div class="scene">
+          <Pic name={scene.wide} alt={scene.alt} sizes="(max-width: 719px) 100vw, 860px" eager />
+          <ul aria-label="Puncte pe traseu">{scene.labels.map(label => <li class={label.side} style={`left:${label.x}%;top:${label.y}%`}>{label.text}</li>)}</ul>
+          <span class="concept">{CONCEPT}</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="wrap block grid challenge">
+    <div class="five"><h2>Provocarea</h2><p class="problem">{application.problem}</p></div>
+    <div class="seven benefits"><h2>Beneficii</h2><ul class="checks">{application.benefits.map(text => <li><Icon name="check" size={22} /><span>{text}</span></li>)}</ul></div>
+  </section>
+
+  {relevant.length > 0 && <section class="block on-tencuiala">
+    <div class="wrap">
+      <div class="section-head"><h2>Roboți pentru acest domeniu</h2><a href="/ro/roboti/" class="more">Vezi catalogul<Icon name="right" size={18} /></a></div>
+      <div class="tiles pairs">
+        {relevant.map(product => <ProductCard product={product} />)}
+        {rest > 0 &&  <a class:list={['open', 'on-azurit', { odd: relevant.length % 2 === 1 }]} href="#inquiry" style={`--span:${3 - rest}`}>
+          {rest === 1 && <Pic name="hero" alt="" sizes="1100px" class="plan" />}
+          <h3>Ce vrei să automatizezi?</h3>
+          <span>Discută un proiect<Icon name="down" size={22} /></span>
+        </a>}
+      </div>
+    </div>
+  </section>}
+
+  <section class="block ask">
+    <div class="wrap grid">
+      <div class="four">
+        <h2>Descrie proiectul tău</h2>
+        <p>Ce activitate vrei să automatizezi? <span class="nb">Spune-ne</span> cum se desfășoară acum și ce ai vrea să schimbi.</p>
+      </div>
+      <div class="eight"><div class="inquiry-box"><Inquiry application={application.name} /></div></div>
+    </div>
+  </section>
+</Site>
+<style>
+  .intro { align-items: center; padding-block: 24px var(--space); }
+  .text .lead { margin: 18px 0 32px; }
+  .text { padding-right: 6%; }
+  /* A jelenet a jobb képernyőszélig kifut, a szöveg a rácson marad. */
+  .scene { position: relative; margin-right: calc((min(var(--width), 100vw - var(--edge) * 2) - 100vw) / 2); }
+  .scene :global(img) { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius) 0 0 var(--radius); }
+  .scene ul { list-style: none; padding: 0; }
+  .scene li { position: absolute; transform: translate(-50%, calc(-100% - 16px)); padding: 6px 12px; border-radius: var(--radius); background: var(--azurit-600); color: var(--var); font-size: .9375rem; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+  .scene li::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; height: 14px; margin-left: -1px; background: var(--azurit-600); }
+  .scene li.right { transform: translate(-14px, calc(-100% - 16px)); }
+  .scene li.right::after { left: 14px; }
+  .scene .concept { right: 20px; }
+
+  .challenge h2, .ask h2 { margin-bottom: 22px; }
+  .problem { font-size: 1.3125rem; line-height: 1.5; color: var(--ink); padding-right: 8%; }
+  .benefits .checks { font-size: 1.125rem; }
+
+  /* Ha a kártyasor nem telik ki, a maradék helyen az érdeklődés útja folytatódik. */
+  .open { position: relative; overflow: hidden; grid-column: span var(--span); display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: 36px; border-radius: var(--radius); transition: background-color var(--fast); }
+  .open:hover { background: var(--azurit-700); }
+  .open h3 { font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.75rem); max-width: 12ch; letter-spacing: -.02em; line-height: 1.08; }
+  .open :global(.plan) { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 100% 60%; transition: transform var(--glide); }
+  .open:hover :global(.plan) { transform: scale(1.02); }
+  .open :is(h3, span) { position: relative; }
+  .open span { display: flex; align-items: center; gap: 16px; font-weight: 600; font-size: 1.125rem; }
+  .open span::before { content: ""; order: 1; flex: 1; height: 3px; background: var(--azurit-200); }
+  .open:has(:global(.plan)) span::before { display: none; }
+  .open :global(.icon) { order: 2; transition: transform var(--fast); }
+  .open:hover :global(.icon) { transform: translateY(4px); }
+
+  .ask { background: var(--azurit-100); }
+  .ask p { color: var(--ink); }
+
+  @media (max-width: 1119px) { .open { grid-column: auto; padding: 28px; } .open:not(.odd), .open :global(.plan) { display: none; } .scene li { font-size: .8125rem; padding: 4px 8px; } .text { padding-right: 0; } .text .lead { margin: 14px 0 24px; } .problem { font-size: 1.1875rem; padding-right: 0; } .benefits .checks { font-size: 1.0625rem; } .ask .grid > div { grid-column: 1 / -1; } }
+  @media (max-width: 719px) {
+    .open { display: none; }
+    .intro { padding-block: 16px 0; row-gap: 28px; }
+    .scene { margin-inline: calc(var(--edge) * -1); }
+    .scene :global(img) { border-radius: 0; }
+    .scene .concept { right: 10px; bottom: 10px; }
+    .challenge { row-gap: 36px; }
+    .challenge h2, .ask h2 { margin-bottom: 12px; }
+  }
+</style>

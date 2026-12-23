@@ -1,0 +1,21 @@
+---
+import Pic from './Pic.astro';
+/** Díszlet egy kivágott robotnak: grafit fal, világító kapu, padló.
+    light: világos fal · gate: csak a kapu, fal nélkül · step: oldalváltáskor ez a név köti össze a kártyát a termékoldallal */
+interface Props { image: string; alt: string; sizes: string; light?: boolean; gate?: boolean; eager?: boolean; step?: string; class?: string; }
+const { image, alt, sizes, light, gate, eager, step, class: cls } = Astro.props;
+---
+<div class:list={['poarta', { light, gate }, cls]} style={step && `view-transition-name:${step}`}>
+  <span class="usa" aria-hidden="true"></span>
+  <span class="umbra" aria-hidden="true"></span>
+  <Pic name={image} alt={alt} sizes={sizes} eager={eager} class="robot" />
+</div>
+<style>
+  .poarta { --perete: #202124; --podea: #2b2c2f; --prag: 20%; position: relative; overflow: hidden; aspect-ratio: 1 / 1.02; border-radius: var(--radius); background: linear-gradient(var(--perete) calc(100% - var(--prag)), var(--podea) calc(100% - var(--prag))); }
+  .usa { position: absolute; left: 24%; right: 24%; top: 13%; bottom: var(--prag); border-radius: var(--poarta); background: radial-gradient(ellipse at 60% 54%, #ffda4a, #ffbe05 65%, #ce8700); box-shadow: inset 9px 8px 0 #67380155, inset 0 14px 30px #894c0044; transition: left var(--glide), right var(--glide), top var(--glide); }
+  .umbra { position: absolute; left: 24%; right: 24%; bottom: 5.5%; height: 7%; border-radius: 50%; background: #15130e80; filter: blur(10px); }
+  .poarta :global(.robot) { position: absolute; left: 50%; bottom: 4%; height: 84%; width: auto; max-width: none; aspect-ratio: 1; translate: -50% 0; transform-origin: 50% 95%; transition: transform var(--glide); }
+  .light { --perete: #e7e7e6; --podea: #d6d6d5; }
+  .gate { overflow: visible; background: none; border-radius: 0; --prag: 0%; }
+  .gate .usa { inset: 0; }
+</style>

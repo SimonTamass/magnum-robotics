@@ -1,0 +1,73 @@
+---
+import Site from '../../../layouts/Site.astro';
+import PageHead from '../../../components/PageHead.astro';
+import Icon from '../../../components/Icon.astro';
+import { requestPath, services } from '@data/site';
+
+export function getStaticPaths() {
+  return services.map(service => ({ params: { slug: service.slug }, props: { service } }));
+}
+
+interface Props { service: (typeof services)[number] }
+const { service } = Astro.props;
+
+const questions: Record<string, string[]> = {
+  consultanta: [
+    'Ce activitate se repetă cel mai des?',
+    'În ce spațiu se desfășoară?',
+    'Ce rezultat ai vrea să obții prin automatizare?'
+  ],
+  demonstratii: [
+    'Ce robot sau tip de activitate vrei să testezi?',
+    'Cum arată un traseu obișnuit?',
+    'Ce rezultat vrei să verifici la demonstrație?'
+  ],
+  instalare: [
+    'Ce model de robot urmează să instalezi?',
+    'Care sunt punctele de plecare și de oprire?',
+    'Există praguri, uși sau alte obstacole pe traseu?'
+  ],
+  instruire: [
+    'Cu ce model de robot va lucra echipa?',
+    'Câte persoane vor participa?',
+    'Ce operațiuni vrei să exerseze echipa?'
+  ],
+  service: [
+    'Ce model de robot folosești?',
+    'Ce se întâmplă și în ce moment apare problema?',
+    'Ce mesaj de eroare apare pe ecran, dacă există unul?'
+  ],
+  inchiriere: [
+    'Pentru ce activitate ai nevoie de robot?',
+    'În ce tip de spațiu va fi folosit?',
+    'Ce perioadă ai în vedere?'
+  ]
+};
+const prompts = questions[service.slug] ?? ['Pentru ce activitate ai nevoie de ajutor?'];
+const actions: Record<string, { type: string; label: string }> = {
+  demonstratii: { type: 'demonstratie', label: 'Solicită o demonstrație' },
+  inchiriere: { type: 'oferta', label: 'Solicită o ofertă' },
+  service: { type: 'contact', label: 'Descrie problema' }
+};
+const action = actions[service.slug] ?? { type: 'proiect', label: 'Discută un proiect' };
+---
+
+<Site title={service.name} world="pruna" crumbs={[{ label: 'Soluții & servicii', href: '/ro/servicii/' }]}>
+  <PageHead title={service.name} world="pruna" lead={service.summary} />
+  <section class="wrap block grid">
+    <div class="seven">
+      <h2>Ce să incluzi în solicitare</h2>
+      <ul class="checks">{prompts.map(question => <li><Icon name="check" size={22} /><span>{question}</span></li>)}</ul>
+    </div>
+    <div class="five side on w-pruna">
+      <p>Menționează serviciul „{service.name}” în mesaj și adaugă detaliile pe care le ai deja.</p>
+      <a class="btn" href={requestPath(action.type)}>{action.label}<Icon name="right" size={18} /></a>
+      <a class="more" href="/ro/servicii/">Vezi toate serviciile<Icon name="right" size={18} /></a>
+    </div>
+  </section>
+</Site>
+<style>
+  .checks { margin-top: 36px; }
+  .side { align-self: start; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; padding: 40px; border-radius: var(--radius); }
+  .side p { font-size: 1.25rem; font-weight: 500; line-height: 1.4; }
+</style>

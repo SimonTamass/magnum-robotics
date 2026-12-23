@@ -1,0 +1,35 @@
+---
+import { applications, applicationPath } from '@data/site';
+import { sceneOf } from '../data/media';
+import Pic from './Pic.astro';
+import Icon from './Icon.astro';
+interface Props { selected?: string[]; }
+const { selected } = Astro.props;
+const items = applications.filter(item => !selected || selected.includes(item.slug));
+---
+{items.map(item => {
+  const scene = sceneOf(item.slug);
+  return <a class="domain" href={applicationPath(item.slug)}>
+    <span class="view"><Pic name={scene.card} alt={scene.alt} sizes="(max-width: 719px) 92vw, (max-width: 1119px) 46vw, 400px" /></span>
+    <h3>{item.name}<Icon name="right" size={24} /></h3>
+    <p>{item.summary}</p>
+  </a>;
+})}
+<style>
+  .domain { display: block; }
+  .view { display: block; overflow: hidden; border-radius: var(--radius); aspect-ratio: 4 / 3; background: var(--tencuiala-2); }
+  .view :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform var(--glide); }
+  .domain:hover .view :global(img) { transform: scale(1.035); }
+  h3 { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 20px; font-size: 1.5rem; }
+  h3 :global(.icon) { color: var(--azurit-600); transition: transform var(--fast); }
+  .domain:hover h3 { color: var(--azurit-600); }
+  .domain:hover h3 :global(.icon) { transform: translateX(4px); }
+  p { margin-top: 8px; padding-right: 12%; }
+  @media (min-width: 720px) and (max-width: 1119px) {
+    :global(.pairs) > .domain:last-child:nth-child(odd) { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto auto 1fr; column-gap: var(--gap); }
+    :global(.pairs) > .domain:last-child:nth-child(odd) .view { grid-row: 1 / -1; }
+    :global(.pairs) > .domain:last-child:nth-child(odd) h3 { grid-row: 2; grid-column: 2; }
+    :global(.pairs) > .domain:last-child:nth-child(odd) p { grid-row: 3; grid-column: 2; }
+  }
+  @media (max-width: 719px) { h3 { margin-top: 14px; font-size: 1.375rem; } p { margin-top: 4px; padding-right: 0; } }
+</style>

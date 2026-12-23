@@ -1,0 +1,26 @@
+---
+import { links } from '@data/site';
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+/** A nyitott mobilmenü állóképe a designrendszer oldalához. Az élő változat a Site.astro fejlécében van. */
+---
+<div class="phone">
+  <div class="top"><Logo /><span class="btn">Solicită ofertă</span><span class="close"><span>Meniu</span><Icon name="close" size={22} /></span></div>
+  <ul>{links.map((link, i) => <li class={i === 1 ? 'now' : undefined}><a href={link.href}>{link.label}</a></li>)}</ul>
+</div>
+<style>
+  .phone { width: 390px; max-width: 100%; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--azurit-600); --focus: #fff; }
+  .top { display: flex; align-items: center; gap: 8px; height: 64px; padding-inline: 20px; background: var(--var); }
+  .top :global(.logo) { margin-right: auto; gap: 9px; }
+  .top :global(.logo svg) { width: 30px; height: 24px; }
+  .top :global(.logo span) { font-size: .8125rem; line-height: 1.15; }
+  .top :global(.logo b) { display: block; font-size: .9375rem; }
+  .top .btn { min-height: 44px; padding: 8px 14px; font-size: .875rem; }
+  .close { display: flex; align-items: center; gap: 6px; padding-left: 6px; font-size: .875rem; font-weight: 600; }
+  ul { list-style: none; padding: 28px 20px 40px; }
+  li { position: relative; }
+  li:not(:last-child)::before { content: ""; position: absolute; left: 9px; top: 50%; height: 100%; width: 2px; background: var(--azurit-400); }
+  li::after { content: ""; position: absolute; left: 2px; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; background: var(--azurit-600); border: 2px solid var(--azurit-200); }
+  .now::after { left: -1px; width: 22px; height: 22px; margin-top: -11px; background: var(--ocru); border: 5px solid var(--var); }
+  a { display: flex; align-items: center; min-height: 64px; padding-left: 40px; color: var(--var); font: 600 1.625rem/1.2 var(--display); letter-spacing: -.015em; }
+</style>

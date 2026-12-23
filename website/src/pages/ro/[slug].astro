@@ -1,0 +1,70 @@
+---
+import content from '@data/content.json';
+import Site from '../../layouts/Site.astro';
+import PageHead from '../../components/PageHead.astro';
+import Icon from '../../components/Icon.astro';
+import { legal } from '@data/site';
+import { languageFor, translations } from '../../i18n';
+
+export function getStaticPaths() {
+  return legal.map(page => ({ params: { slug: page.slug }, props: { page } }));
+}
+
+interface Props { page: (typeof legal)[number] }
+const { page } = Astro.props;
+const documents: Record<string, { approved:boolean; updated:string; intro:string; sections:{heading:string; text:string}[] }> = content.legal;
+const doc = documents[page.slug];
+const { page: translation, title, t, locale } = languageFor(Astro.url.pathname);
+const heading = title(page.name);
+const sections = translation?.sections ?? doc?.sections ?? [];
+// Describe the test interface separately from the documents awaiting review.
+const trial: Record<string, { heading: string; text: string }[]> = {
+  confidentialitate: [
+    { heading:'Cum testezi formularul', text:'Folosește un nume fictiv și o adresă de test, cum ar fi test@example.org. Lasă deoparte datele despre clienți, pacienți sau angajați și orice informații confidențiale.' },
+    { heading:'Ce conține o solicitare', text:'Formularul cere numele, e-mailul, mesajul și răspunsul la verificarea anti-spam. Poți adăuga compania, modelul, domeniul și detalii despre proiect. În versiunea locală, solicitările de test și copiile e-mailurilor se păstrează pe serverul local. În previzualizarea fără salvare, formularul simulează trimiterea.' },
+    { heading:'Ce conține un link', text:'Căutările, filtrele și modelele selectate pot apărea în adresa paginii. Verifică termenii de căutare înainte de a distribui un link. Calculatorul adaugă rezultatul în mesaj doar la cererea ta.' }
+  ],
+  cookie: [
+    { heading:'Preferințele din browser', text:'Panoul de preferințe folosește stocarea locală a browserului pentru a reține alegerea ta pe acest dispozitiv. Poți modifica alegerea mai jos sau din subsolul oricărei pagini.' },
+    { heading:'Statistici în versiunea de test', text:'Măsurarea vizitelor este dezactivată aici. De aceea, opțiunea pentru statistici nu este disponibilă în acest mediu.' },
+    { heading:'Cum resetezi alegerea', text:'Poți șterge datele acestui site din setările browserului. Dacă browserul blochează salvarea, panoul afișează un mesaj, iar statisticile rămân dezactivate.' }
+  ],
+  'date-legale': [
+    { heading:'Despre catalog', text:'Modelele și imaginile ilustrează activități care pot fi discutate cu echipa MAGNUM. Fișele prezintă exemple de configurații. Pentru o ofertă, trebuie confirmate modelul, accesoriile, disponibilitatea și serviciile incluse.' },
+    { heading:'Cum verifici datele tehnice', text:'Consultă tabelul de specificații din pagina fiecărui model. Dacă există o legătură către producător, o găsești sub tabel. Verifică în special condițiile în care au fost măsurate autonomia, capacitatea și viteza.' }
+  ]
+};
+---
+
+<Site title={heading} world="grafit">
+  <PageHead title={heading} face={false} lead={translation?.lead ?? (doc?.approved ? doc.intro : 'Document în pregătire. Textul va fi publicat aici după aprobarea MAGNUM.')} />
+  <div class="wrap block grid">
+    <article class="eight">
+      {(translation || doc?.approved) ? <>
+        {doc?.updated && <p>{t('Actualizat la')} <time datetime={doc.updated}>{doc.updated}</time></p>}
+        {sections.map(section => <section><h2>{section.heading}</h2><p>{section.text}</p></section>)}
+      </> : <>
+        <h2>Despre versiunea de test</h2>
+        {trial[page.slug]?.map(item => <section><h3>{item.heading}</h3><p>{item.text}</p></section>)}
+        <section><h3>Informații în curs de confirmare</h3><p>{page.scope}</p></section>
+      </>}
+      {page.slug === 'cookie' && <button class="btn secondary" type="button" data-cookie-open>{t("Modifică preferințele")}</button>}
+    </article>
+    <nav class="four" aria-label={t("Alte informații legale")}>
+      <h2>{t("Alte informații")}</h2>
+      {legal.filter(item => item.slug !== page.slug).map(item => {
+        const link = translations.link('/ro/' + item.slug + '/', locale, item.name);
+        return <a class="more" href={link.href} hreflang={link.fallback ? 'ro' : undefined}>{link.label}<Icon name="right" size={18} /></a>;
+      })}
+    </nav>
+  </div>
+</Site>
+<style>
+  .grid { overflow-wrap: anywhere; }
+  article section, article button { margin-top:28px; }
+  article p { white-space: pre-line; max-width: 70ch; }
+  h2 { font-size: 1.75rem; margin-bottom: 14px; }
+  h3 { margin-bottom:10px; font-size:1.25rem; }
+  nav .more { display: flex; width: fit-content; }
+  @media (max-width: 719px) { .grid { row-gap: 40px; } }
+</style>

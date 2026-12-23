@@ -1,0 +1,148 @@
+---
+import { type Category, products, categories, categoryOf, applications, categoryPath } from '../data/site';
+import Site from '../layouts/Site.astro';
+import Callout from './Callout.astro';
+import ProductCard from './ProductCard.astro';
+import Frame from './Frame.astro';
+interface Props { category?: Category; }
+const { category } = Astro.props;
+const items = products.filter(item => !category || item.category === category.slug);
+const children = category?.subcategories ?? [];
+const types = [...new Set(items.map(item => item.type))];
+const features = [...new Set(items.flatMap(item => item.features))];
+const domains = applications.filter(app => items.some(item => item.applications.includes(app.slug)));
+const crumbs = category ? [{label: 'Roboți', href: '/ro/roboti/'}] : [];
+const title = category?.name ?? 'Catalog de roboți';
+---
+<Site title={title} crumbs={crumbs}>
+  <div class="wrap page-title grid heading">
+    <div class:list={['stack', category ? 'seven' : 'eight']}>
+      {category && <span class="label">Categorie</span>}
+      <h1>{title}</h1>
+      <p class="lead">{category?.description ?? 'Caută după denumire sau restrânge lista în funcție de activitate și de spațiul de lucru.'}</p>
+    </div>
+    {category && <div class="five"><Frame model={category.slug} caption="Imagine de categorie" /></div>}
+  </div>
+  <section class="wrap block" aria-label="Selectare produse">
+    {category && <nav class="categories" aria-label="Categorii">
+      <a href="/ro/roboti/">Toți roboții</a>
+      {categories.map(item => <a href={categoryPath(item.slug)} aria-current={category.slug === item.slug ? 'page' : undefined}>{item.name}</a>)}
+    </nav>}
+    <form class:list={['filters', { compact: !!category && !children.length }]} id="filters" role="search">
+      <label>Caută
+        <input type="search" name="q" placeholder="Nume sau funcție" autocomplete="off" />
+      </label>
+      {!category && <label>Categorie<select name="categorie">
+        <option value="">Toate categoriile</option>
+        {categories.map(item => <option value={item.slug}>{item.name}</option>)}
+      </select></label>}
+      {children.length > 0 && <label>Subcategorie<select name="subcategorie">
+        <option value="">Toate</option>
+        {children.map(item => <option value={item.slug}>{item.name}</option>)}
+      </select></label>}
+      <label>Tip<select name="tip">
+        <option value="">Toate tipurile</option>
+        {types.map(type => <option value={type}>{type}</option>)}
+      </select></label>
+      <label>Domeniu<select name="domeniu">
+        <option value="">Toate domeniile</option>
+        {domains.map(item => <option value={item.slug}>{item.name}</option>)}
+      </select></label>
+      <label>Funcționalitate<select name="functie">
+        <option value="">Toate funcțiile</option>
+        {features.map(feature => <option value={feature}>{feature}</option>)}
+      </select></label>
+    </form>
+    <div class="section-head">
+      <h2 id="count" aria-live="polite" aria-atomic="true">{items.length} {items.length === 1 ? 'rezultat' : 'rezultate'}</h2>
+      <button class="more" id="clear" type="button">Resetează filtrele</button>
+    </div>
+    <div id="results" class="tiles">
+      {items.map(item => <div data-categorie={item.category} data-subcategorie={item.subcategory ?? ''} data-tip={item.type}
+        data-domeniu={item.applications.join('|')} data-functie={item.features.join('|')}
+        data-q={[item.name, item.summary, categoryOf(item).name, item.type, ...item.features,
+          ...domains.filter(app => item.applications.includes(app.slug)).map(app => app.name)].join(' ')}>
+        <ProductCard product={item} />
+      </div>)}
+    </div>
+    <div id="empty" class="stack" hidden>
+      <h3>Nu am găsit produse pentru această selecție.</h3>
+      <p>Încearcă un alt cuvânt sau elimină un filtru.</p>
+      <a class="btn secondary" href="/ro/roboti/">Vezi catalogul complet</a>
+    </div>
+  </section>
+  <Callout />
+</Site>
+<script is:inline>
+  (() => {
+    const form = document.getElementById('filters');
+    const cards = Array.from(document.querySelectorAll('#results > div'));
+    const controls = Array.from(form.elements);
+    const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+    const update = () => {
+      const url = new URL(location.href);
+      const filters = controls.map(({name,value}) => {
+        if (value) url.searchParams.set(name, value);
+        else url.searchParams.delete(name);
+        return [name, value];
+      });
+      let total = 0;
+      for (const card of cards) {
+        card.hidden = !filters.every(([name,value]) => !value || (name === 'q'
+          ? normalize(card.dataset.q).includes(normalize(value))
+          : card.dataset[name].split('|').includes(value)));
+        if (!card.hidden) total++;
+      }
+      document.querySelector('#count').textContent = total + (total === 1 ? ' rezultat' : ' rezultate');
+      document.querySelector('#empty').hidden = total !== 0;
+      document.querySelector('#results').hidden = total === 0;
+      if (url.href !== location.href) {
+        try { history.replaceState(history.state, '', url.href); } catch { /* Offline browser restriction. */ }
+      }
+    };
+    function restore() {
+      const params = new URLSearchParams(location.search);
+      for (const control of controls) {
+        control.value = params.get(control.name) || '';
+        if (control.selectedIndex === -1) control.selectedIndex = 0;
+      }
+      update();
+    }
+    form.addEventListener('submit', event => {event.preventDefault(); update();});
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+    document.querySelector('#clear').addEventListener('click', () => {
+      form.reset();
+      update();
+      form.elements.q.focus();
+    });
+    window.addEventListener('popstate', restore);
+    restore();
+  })();
+</script>
+<style>
+  .heading { align-items: center; }
+  .categories { display: flex; flex-wrap: wrap; gap: 4px 24px; padding-block: 0 20px; }
+  .categories a { display: flex; align-items: center; min-height: 44px; font-size: .95rem; }
+  .categories [aria-current] { font-weight: 600; box-shadow: inset 0 -2px; }
+  .filters { border-block: 1px solid var(--line); display: grid; grid-template-columns: 1.15fr repeat(4,1fr); gap: 16px; padding-block: 22px; }
+  .filters.compact { grid-template-columns: repeat(4,1fr); }
+  label { display: grid; gap: 6px; min-width: 0; font-size: .88rem; font-weight: 600; }
+  input, select { font-size: 1rem; font-weight: 400; width: 100%; min-width: 0; background: var(--paper); border: 1px solid #8796a0; border-radius: 4px; padding: 9px; min-height: 46px; }
+  .section-head { margin-top: 24px; }
+  h2 { font-size: 1.35rem; letter-spacing: -.02em; }
+  #empty { background: var(--soft); padding: 32px; }
+  @media(max-width:1119px) {
+    .filters,.filters.compact { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .filters:not(.compact) label:first-child { grid-column: 1 / -1; }
+  }
+  @media(max-width:719px) {
+    .categories { gap: 0 16px; }
+    .categories a { font-size: .9rem; }
+    .filters.compact label:first-child, .filters.compact label:last-child { grid-column: 1 / -1; }
+    .filters { gap: 12px; }
+    .section-head { margin-top: 12px; }
+    #empty { padding: 20px; }
+  }
+  @media(max-width:374px) { .filters,.filters.compact { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,20 @@
+---
+/** Lamellafal: a Magnum-hullám függőleges sárga lécekből. Tiszta vektor, a színét a szülő adja (color). */
+interface Props { n?: number; peak?: number; class?: string; }
+const { n = 56, peak = .56, class: cls } = Astro.props;
+const bell = (t: number, c: number, w: number) => Math.exp(-(((t - c) / w) ** 2));
+const bars = Array.from({ length: n }, (_, i) => {
+  const t = i / (n - 1);
+  return Math.round((8 + 88 * bell(t, peak, .25) + 34 * bell(t, peak + .56, .16) + 7 * t) * 10) / 10;
+}).map(h => Math.min(100, h));
+---
+<svg class:list={['zid', cls]} viewBox={`0 0 ${n * 10} 100`} preserveAspectRatio="none" aria-hidden="true">
+  {bars.map((h, i) => <g style={`--i:${i}`}><rect x={i * 10 + 1} y={100 - h} width="5.6" height={h} fill="currentColor" /><rect x={i * 10 + 6.6} y={100 - h} width="2" height={h} fill="currentColor" opacity=".55" /></g>)}
+</svg>
+<style>
+  .zid { position: absolute; bottom: 0; width: 100%; height: 100%; color: var(--galben); pointer-events: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .zid g { transform-box: view-box; transform-origin: 0 100%; animation: zid-rise 900ms cubic-bezier(.2, .7, .2, 1) calc(var(--i) * 9ms) backwards; }
+  }
+  @keyframes zid-rise { from { transform: scaleY(.55); } }
+</style>

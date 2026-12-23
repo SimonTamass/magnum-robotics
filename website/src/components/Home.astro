@@ -1,0 +1,307 @@
+---
+import { languageFor } from '../i18n';
+const language = languageFor(Astro.url.pathname);
+import Site from '../layouts/Site.astro';
+import ProductCard from './ProductCard.astro';
+import ApplicationCards from './ApplicationCards.astro';
+import SectionHead from './SectionHead.astro';
+import Steps from './Steps.astro';
+import Callout from './Callout.astro';
+import Poarta from './Poarta.astro';
+import Fata from './Fata.astro';
+import Icon from './Icon.astro';
+import Privire from './Privire.astro';
+import Questions from './Questions.astro';
+import {home} from '@data/content.json';
+import { files, categoryImage, fitOf, CONCEPT, isConcept } from '../data/media';
+import { categories, products, categoryPath, productPath } from '@data/site';
+const pins = [
+  { slug: 'robot-de-livrare', wide: [55, 59], tall: [27, 70] },
+  { slug: 'robot-de-ghidare', wide: [76, 48], tall: [60, 63] },
+  { slug: 'robot-de-curatenie', wide: [91, 67], tall: [82, 77] }
+].flatMap(pin => {
+  const product = products.find(p => p.slug === pin.slug);
+  return product ? [{...pin, product}] : [];
+});
+const featured = products.filter(product => product.featured);
+const heading = language.copy(home.title);
+const lines = heading.trim().replace(/\.$/, '').split(/\r?\n/);
+const wide = files.hero, tall = files['hero-mobil'];
+// Keep cached artwork in sync with the eye positions when replacing the hero.
+const heroUrl = (name: string, width: number) => `/img/${name}-${width}.webp?v=studio`;
+const set = (name: string) => files[name].widths.map(w => `${heroUrl(name, w)} ${w}w`).join(', ');
+const { t, copy, title, lead, href, quoteHref } = language;
+---
+<Site title={title(t('Acasă'))} world="grafit" over>
+  <section class="hero on w-grafit">
+    <div class="scene" style={`--lat:${wide.w / wide.h};--inalt:${tall.w / tall.h}`}>
+      <picture>
+        <source media="(min-width: 720px)" srcset={set('hero')} sizes="(max-width: 920px) 100vw, (max-width: 1119px) 94vw, 92vw" width={wide.w} height={wide.h} />
+        <img src={heroUrl('hero-mobil', tall.w)} srcset={set('hero-mobil')} sizes="100vw" width={tall.w} height={tall.h} fetchpriority="high"
+          alt={copy(wide.alt)} />
+      </picture>
+      {/* A robotok képernyője a képen sötét; a szemek élő elemek, hogy pislogni és a látogatóra nézni tudjanak. */}
+      <Privire image="hero-desktop" class="lat" /><Privire image="hero-mobil" class="inalt" />
+      <i class="stins unu" aria-hidden="true"></i><i class="stins doi" aria-hidden="true"></i>
+      {pins.map(({ wide, tall, product }) =>
+        <a class="pin" href={href(productPath(product.slug))} style={`--x:${wide[0]}%;--y:${wide[1]}%;--mx:${tall[0]}%;--my:${tall[1]}%`}>
+          <Icon name="plus" size={19} /><span>{copy(product.name)}<Icon name="right" size={17} /></span>
+        </a>
+      )}
+      <script is:inline>
+        // A slow first paint can consume the whole opening sequence. Only hold
+        // its two overlays and the eyes. The image and content paint normally.
+        if (matchMedia('(max-width: 719px) and (prefers-reduced-motion: no-preference)').matches) {
+          const scene = document.currentScript.parentElement;
+          const photo = scene.querySelector('img');
+          scene.dataset.arriving = '';
+          let observer;
+          const play = () => {
+            observer?.disconnect();
+            clearTimeout(limit);
+            delete scene.dataset.arriving;
+          };
+          const limit = setTimeout(play, 4000);
+          const ready = new Promise(resolve => {
+            if (window.PerformanceObserver?.supportedEntryTypes?.includes('paint')) {
+              observer = new PerformanceObserver(entries => {
+                if (entries.getEntriesByName('first-contentful-paint').length) resolve();
+              });
+              observer.observe({ type: 'paint', buffered: true });
+            } else {
+              requestAnimationFrame(() => requestAnimationFrame(resolve));
+            }
+          });
+          Promise.all([ready, photo.decode()]).then(play, play);
+        }
+      </script>
+    </div>
+    <div class="wrap intro">
+      <h1 class:list={{ planned: lines.length > 1 }}>{lines.map((line, i) => <>{i > 0 && <><br />{' '}</>}{line}</>)}{heading.trim().endsWith('.') && <span>.</span>}</h1>
+      <p class="lead">{lead(home.lead)}</p>
+      <div class="actions">
+        <a class="btn" href={quoteHref('oferta')}>{t("Solicită ofertă")}<Icon name="right" size={20} /></a>
+        <a class="btn secondary" href={href('/ro/roboti/')}>{t("Descoperă roboții")}</a>
+      </div>
+      {language.locale === 'ro' && products.length > 0 && <a class="find-fit" href="/ro/ghid/"><Icon name="guide" size={21} />Ajută-mă să aleg un robot<Icon name="right" size={17} /></a>}
+    </div>
+    {(isConcept('hero') || isConcept('hero-mobil')) && <div class="wrap floor"><span>{t(CONCEPT)}</span></div>}
+  </section>
+
+  <section class="block sala on w-grafit">
+    <div class="wrap">
+      <SectionHead title={copy(home.directions)} href={href('/ro/roboti/')} label={t("Vezi catalogul")} />
+      <div class="directions">
+        {categories.map((category, i) => <a href={href(categoryPath(category.slug))} style={`--fit:${fitOf(categoryImage(category.slug).image)};--i:${i}`}>
+          <Poarta gate image={categoryImage(category.slug).image} alt="" sizes="(max-width: 719px) 50vw, 300px" />
+          <h3>{copy(category.name)}</h3><p>{copy(category.description)}</p>
+        </a>)}
+        {/* Két és három hasábnál ez tölti ki a hatodik helyet, a felső hivatkozás helyett. */}
+        <a class="all" href={href('/ro/roboti/')}><span class="toate"><Fata mood="cauta" /></span><h3>{t("Vezi catalogul")}</h3></a>
+      </div>
+      <script is:inline>
+        // The labels and links are always present. Fetch the first pair of
+        // robots normally, but paint the stage only as the grid approaches.
+        if ('IntersectionObserver' in window && matchMedia('screen and (max-width: 719px)').matches) {
+          const grid = document.currentScript.previousElementSibling;
+          const reveal = () => {
+            delete grid.dataset.offscreen;
+            observer.disconnect();
+            removeEventListener('scroll', reveal);
+            grid.removeEventListener('focusin', reveal);
+          };
+          const observer = new IntersectionObserver(entries => {
+            if (entries.some(entry => entry.isIntersecting)) reveal();
+          }, {rootMargin:'48px 0px'});
+          grid.dataset.offscreen = '';
+          addEventListener('scroll', reveal, {passive:true, once:true});
+          grid.addEventListener('focusin', reveal);
+          observer.observe(grid);
+        }
+      </script>
+    </div>
+  </section>
+
+  <section class="block on w-gri">
+    <div class="wrap">
+      <SectionHead title={copy(home.domains)} href={href('/ro/aplicatii/')} label={t("Toate aplicațiile")} />
+      <div class="tiles pairs use-cases"><ApplicationCards /></div>
+    </div>
+  </section>
+
+  {featured.length > 0 && <section class="block prim on w-galben" style={`--slots:${featured.length}`}>
+    <div class="wrap">
+      <SectionHead title={copy(home.featured)} href={href('/ro/roboti/')} label={t("Toți roboții")} />
+      <div class="tiles pairs">{featured.map(product => <ProductCard product={product} />)}</div>
+    </div>
+  </section>}
+  <Steps />
+  {language.locale === 'ro' && <Questions />}
+  <Callout />
+</Site>
+<style>
+  .hero { position: relative; isolation: isolate; overflow: hidden; --h: max(55vw, calc(49vw + 130px)); min-height: var(--h); display: flex; align-items: center; }
+  /* A kép és a szemek közös dobozban ülnek, így a tekintet minden szélességnél a képernyőn marad. */
+  .scene { position: absolute; z-index: -1; right: 0; top: max(0px, 124px - 7.3vw); width: 92%; mask-image: linear-gradient(90deg, transparent, black 23%),linear-gradient(transparent, black 9%); mask-composite:intersect; aspect-ratio: var(--lat); container-type: inline-size; }
+  .scene img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+  .scene :global(.inalt) { display: none; }
+  /* Felkapcsolódnak a kapuk, utána ébrednek a robotok. Egyszer fut le, betöltéskor. */
+  .scene { --trezire: 1.25s; }
+  .stins { position: absolute; inset: 0 34% 0 0; background: linear-gradient(90deg, #121315 90%, #12131500); opacity: 0; animation: aprinde 560ms 260ms ease-out backwards; }
+  .doi { inset: 0 0 0 60%; animation-delay: 700ms; background: linear-gradient(270deg, #121315 88%, #12131500); }
+  @keyframes aprinde { from { opacity: .88; } 22% { opacity: .3; } 40% { opacity: .66; } to { opacity: 0; } }
+  .intro { padding-block: 156px 102px; }
+  .hero h1:not(.planned) { max-width: 8.5em; text-wrap: balance; margin-inline: auto; }
+  @media(min-width:720px) { .hero h1:not(.planned) { margin-inline: 0; } }
+  .hero h1 span { color: var(--galben); }
+  .hero { background: #17181a; }
+  .floor { display:flex; align-items:center; justify-content:flex-end; position:absolute; bottom:12px; left:0; right:0; font-size:.8125rem; color:#d5d5d6; }
+  .floor span { font-size:.75rem; background: #141414a6; padding: 3px 9px; border-radius: 12px; }
+  .hero .btn.secondary { border-color:#ffffff60; }
+  @media(min-width:1565px) { .hero .wrap { width:88%; } }
+  @media(min-width:1850px) { .hero .lead { font-size: 1.34vw; } .hero .btn { font-size:1.04vw; padding: .8vw 1.6vw; border-radius:3vw; } }
+  .hero h1 { font-size:4.86vw; letter-spacing:-.035em; word-spacing: .025em; line-height:1.06; font-weight:660; font-stretch:102%; text-wrap:wrap; max-width: 8.9em; }
+  .hero .lead { margin-top: 26px; max-width: min(36vw,25em); font-size:clamp(1.05rem,1.34vw,1.7rem); line-height:1.55; }
+  .hero .actions { margin-top: 36px; }
+  .intro { pointer-events:none; }
+  .intro :is(h1, p, a) { pointer-events:auto; }
+  .find-fit { display:inline-flex; align-items:center; gap:9px; font-size:.96rem; font-weight:550; min-height:44px; margin-top:16px; }
+  .find-fit :global(svg), .find-fit:hover { color:var(--galben); }
+  .pin { position:absolute; left:var(--x); top:var(--y); translate:-50% -50%; width:44px; height:44px; display:grid; place-items:center; color:var(--ink); border-radius:50%; background:#1516195c; box-shadow:0 2px 10px #0003; animation:appear .4s 1.15s backwards; }
+  .pin > :global(svg) { background:var(--galben); width:32px; height:32px; padding:6px; border-radius:50%; stroke-width:2.5; }
+  .pin span { position:absolute; display:flex; gap:8px; align-items:center; width:max-content; background:var(--alb); padding:7px 14px; border-radius:25px; bottom:calc(100% + 6px); font-size:.9375rem; font-weight:650; opacity:0; transform:translateY(4px); transition:opacity var(--fast), transform var(--fast); pointer-events:none; }
+  .pin:is(:hover, :focus-visible) span { opacity:1; transform:none; }
+  .pin:is(:hover, :focus-visible) > :global(svg) { background:var(--alb); }
+  @keyframes appear { from { opacity:0; transform:scale(.75); } }
+  @media(max-width:719px) {
+    .pin { left:var(--mx); top:var(--my); }
+    .pin > :global(svg) { width:27px; height:27px; padding:5px; }
+    .find-fit { margin-top:5px; font-size:.89rem; }
+    .pin:last-of-type span { right:0; }
+  }
+
+  /* Bemutatóterem: öt feladat, öt világító kapu közös padlón */
+  .sala { overflow: clip; padding-top: calc(var(--space) + 8px); }
+  .directions { --h: clamp(330px, 29.5vw, 470px); position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--gap); view-timeline: --sala block; }
+  .directions::before { content: ""; position: absolute; z-index: 0; left: -50vw; right: -50vw; top: var(--h); bottom: -400px; background: linear-gradient(#232427, var(--negru) 260px); }
+  .directions > a { position: relative; isolation: isolate; min-width: 0; }
+  .directions :global(.poarta) { height: var(--h); aspect-ratio: auto; transition: filter var(--glide); }
+  /* fényfolt a padlón */
+  .directions :global(.poarta)::after { content: ""; position: absolute; z-index: -1; left: -14%; right: -14%; top: 100%; height: 108px; background: radial-gradient(50% 100% at 50% 0, rgb(253 190 2 / 58%), rgb(253 190 2 / 16%) 46%, transparent 74%); }
+  .directions :global(.robot) { bottom: -5%; height: auto; width: calc(84% * var(--fit)); }
+  .directions :global(.umbra) { left: 8%; right: 8%; bottom: -3%; height: 5%; background: #0b0c0dcc; }
+  .directions :global(.usa) { transform-origin: 50% 100%; transition: transform var(--glide); }
+  .directions > a:is(:hover, :focus-visible) :global(.usa) { transform: scale(1.06, 1.05); }
+  .directions > a:is(:hover, :focus-visible) :global(.robot) { transform: scale(1.1) translateY(2%); }
+  /* A kiválasztott kapu égve marad, a többi elhalványul. */
+  .directions:has(> a:is(:hover, :focus-visible)) > a:not(:hover, :focus-visible) :global(.poarta) { filter: brightness(.34) saturate(.8); }
+  .directions h3 { margin-top: 54px; font-size: 1.375rem; }
+  .directions p { margin-top: 10px; font-size: 1rem; line-height: 1.5; padding-right: 4%; }
+  .directions > a:is(:hover, :focus-visible) h3 { color: var(--galben); }
+  .directions > a:focus-visible { outline-offset: 10px; }
+  .directions > .all { display: none; }
+  .toate { display: grid; place-items: center; height: var(--h); border-radius: var(--poarta); background: var(--grafit); }
+  /* Ahogy a terem beér a képbe, sorban felkapcsolódnak a fények. */
+  @supports (animation-timeline: view()) {
+    @media (min-width: 1120px) and (prefers-reduced-motion: no-preference) {
+      .directions :global(.usa), .directions :global(.robot) { animation-name: lumina; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --sala; animation-range: entry calc(26% + var(--i) * 10%) entry calc(38% + var(--i) * 10%); }
+      .directions :global(.poarta)::after { animation-name: pata; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --sala; animation-range: entry calc(30% + var(--i) * 10%) entry calc(44% + var(--i) * 10%); }
+    }
+  }
+  @keyframes lumina { from { filter: brightness(.2) saturate(.6); } }
+  @keyframes pata { from { opacity: 0; } }
+
+  /* A kártyák kapuja ugyanaz a sárga, mint a fal: kivágásnak látszik a grafitban. */
+  .prim :global(.usa) { background: var(--galben); box-shadow: inset 10px 9px 0 #67380138; }
+  .prim :global(.poarta) { aspect-ratio: 1 / 1.08; }
+
+  @media (max-width: 1119px) {
+    .hero { --h: calc(49vw + 120px); }
+    .scene { top: calc(106px - 7.5vw); width: 94%; }
+    .intro { padding-block: 106px 84px; }
+    .hero h1 { font-size: 4.65vw; }
+    .hero .lead { max-width: 37vw; margin-top: 20px; font-size:1rem; }
+    .hero .actions { margin-top: 26px; gap:10px; }
+    .hero .btn { min-height:48px; padding-inline:17px; font-size:.92rem; gap:9px; }
+    .floor { bottom:12px; }
+    .directions { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 48px; }
+    .directions { --h: clamp(230px, 40vw, 400px); }
+    .directions::before { display: none; }
+    .directions > .all { display: block; }
+    .directions :global(.robot) { width: calc(74% * var(--fit)); }
+    .directions h3 { margin-top: 40px; }
+    .sala :global(.more) { display: none; }
+  }
+  @media (min-width:720px) and (max-width:920px) {
+    .hero { --h: 570px; }
+    .scene { width:100%; top: auto; bottom:0; translate:none; mask-image:linear-gradient(transparent, black 13%); }
+    .hero .actions { flex-direction:column; align-items:start; }
+    .intro { padding-block: 112px 86px; }
+    .hero .btn { min-width:188px; }
+    .hero h1 { font-size:4.75vw; }
+  }
+  @media screen and (max-width: 719px) {
+    /* Each portal already has a fixed height. Remove all containment on
+       approach so the robots and their floor lights can overflow as before. */
+    .directions[data-offscreen]:not(:focus-within) :global(.poarta:has(img[loading="lazy"])) { visibility: hidden; }
+    .directions[data-offscreen]:not(:focus-within) > a:nth-child(n+3) :global(.poarta:has(img[loading="lazy"])) { content-visibility: hidden; }
+    /* Reserve photo ratios and typical text/gap heights until the browser has
+       measured the section. Use one level of containment: nesting it on the
+       photo as well prevents WebKit from scrolling to an offscreen card. */
+    .use-cases :global(.view:has(img[loading="lazy"])) { content-visibility: auto; }
+    @supports (contain-intrinsic-block-size: auto 1px) {
+      /* Keep the link itself available to focus and scrollIntoView. Its
+         caption is a sibling of the photo, not another containing layer. */
+      .use-cases :global(.domain:not(:focus-within) .view:has(img[loading="lazy"]) + .panel) {
+        content-visibility: auto;
+        contain-intrinsic-block-size: auto 7rem;
+      }
+      :global(main:has(> .hero + .sala img[loading="lazy"]) > .sala ~ section:not(:has(.use-cases))),
+      :global(main:has(> .hero + .sala img[loading="lazy"]) + footer.pult) {
+        content-visibility: auto;
+        contain-intrinsic-block-size: auto calc(var(--reserve, 44rem) + var(--wrap-lines, 0px));
+      }
+      .prim {
+        --photo: calc(100vw - var(--edge) * 2);
+        --reserve: calc(78px + var(--slots) * (1.08 * var(--photo) + 272px));
+      }
+      .sala ~ :global(.process) { --reserve: calc(70px + var(--slots) * 136px); }
+      .sala ~ :global(.callout) { --reserve: 220px; }
+      @media (max-width: 400px) {
+        :global(main:has(> .hero + .sala) + footer.pult) { --reserve: 49rem; }
+      }
+      /* Allow for extra line wraps on narrow phones, fewer on wide ones. */
+      @media (max-width: 350px) {
+        .prim, .sala ~ :global(.process) { --wrap-lines: 5rem; }
+      }
+      @media (min-width: 480px) {
+        .prim { --wrap-lines: -4rem; }
+      }
+    }
+  }
+  @media (max-width: 719px) {
+    .hero { min-height:0; display:block; }
+    .scene { inset: auto 0 0 0; width: 100%; aspect-ratio: var(--inalt); translate:none; mask-image: none; }
+    /* The fade covers only the upper 27% of the photo. The eyes and the two
+       lights keep their own animation timelines without a shared full-size mask. */
+    .scene::after { content: ""; position: absolute; inset: 0 0 73%; pointer-events: none; background: linear-gradient(#17181a, #17181a00); }
+    .scene :global(.lat) { display: none; } .scene :global(.inalt) { display: block; }
+    .stins { inset: 0 48% 0 0; } .doi { inset: 0 0 0 46%; }
+    @media (prefers-reduced-motion: no-preference) {
+      .scene[data-arriving] .stins { animation: none; opacity: .88; }
+      .scene[data-arriving] :global(.privire i) { animation: none; opacity: 0; }
+    }
+    .intro { padding-block: clamp(104px,22vw,126px) 96vw; text-align:center; }
+    .hero h1 { font-size:min(10.1vw,3.8rem); max-width:none; font-weight:655; }
+    .hero .lead { max-width:min(95%,28em); margin:18px auto 0; font-size:clamp(.95rem,3.9vw,1.125rem); line-height:1.48; }
+    .hero .actions { margin-top:24px; gap:10px; justify-content:center; }
+    .hero .btn { font-size:clamp(.84rem,3.6vw,1rem); padding-inline:4.2vw; min-height:49px; }
+    .floor { bottom:9px; justify-content:center; }
+    .floor span { font-size:.75rem; padding:2px 9px; }
+    .directions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px var(--gap); }
+    .directions { --h: 58vw; }
+    .directions h3 { margin-top: 30px; font-size: 1.1875rem; }
+    .directions p { display: none; }
+  }
+  @media(max-width:365px) { .hero .btn { padding-inline: 10px; } .hero .actions { gap:6px; } }
+</style>

@@ -1,0 +1,16 @@
+---
+interface Props { rows: { label: string; value: string }[]; labelledby?: string; }
+const { rows, labelledby } = Astro.props;
+---
+<table class="specs" aria-labelledby={labelledby}>
+  <tbody>{rows.map(row => <tr><th scope="row">{row.label}</th><td>{row.value}</td></tr>)}</tbody>
+</table>
+<style>
+  .specs { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; color: var(--ink); font-size: 1.0625rem; font-variant-numeric: tabular-nums; border-top: 3px solid var(--ink); }
+  th, td { padding: 20px 0; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; line-height: 1.4; }
+  th { width: 44%; padding-right: 20px; font-weight: 400; color: var(--muted); }
+  td { width: 56%; font-weight: 650; }
+  tr { transition: background-color var(--fast); }
+  tr:hover { background: var(--tint); }
+  @media (max-width: 719px) { .specs { font-size: 1rem; } th, td { padding-block: 15px; } }
+</style>

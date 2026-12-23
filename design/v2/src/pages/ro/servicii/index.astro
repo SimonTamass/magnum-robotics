@@ -1,0 +1,40 @@
+---
+import Site from '../../../layouts/Site.astro';
+import PageHead from '../../../components/PageHead.astro';
+import Callout from '../../../components/Callout.astro';
+import Icon from '../../../components/Icon.astro';
+import SectionHead from '../../../components/SectionHead.astro';
+import { services } from '@data/site';
+---
+<Site title="Soluții & servicii">
+  <PageHead title="Soluții" rest="& servicii" lead="Vrei să testezi un robot sau ai nevoie de ajutor cu unul pe care îl folosești deja? Alege serviciul potrivit pentru etapa în care te afli." />
+  <section class="wrap block">
+    <SectionHead title="Servicii" rest="disponibile" />
+    <div class="tiles">
+      {services.map(service => <a class="service" href={'/ro/servicii/' + service.slug + '/'}>
+        <h3>{service.name}</h3>
+        <p>{service.summary}</p>
+        <span class="go"><Icon name="right" size={22} /></span>
+      </a>)}
+    </div>
+    {services.length === 0 && <p>Momentan nu sunt publicate servicii. Descrie-ne proiectul tău în formularul de contact.</p>}
+  </section>
+  <Callout />
+</Site>
+<style>
+  /* A hat szolgáltatás felváltva fekete, sárga és szürke lapon; hoverre a nyíltól melegszik fel */
+  .service { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; min-height: 290px; padding: 30px; border-radius: var(--radius); background: var(--gri); --hot: var(--galben); transition: color var(--fast); }
+  .service:nth-child(4n + 1) { background: var(--carbune); color: var(--alb); --soft: #d2d2d2; }
+  .service:nth-child(4n + 2) { background: var(--galben); --soft: #2b2309; --hot: var(--carbune); }
+  .service::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--hot); clip-path: circle(0 at calc(100% - 56px) calc(100% - 56px)); transition: clip-path var(--heat); }
+  .service h3 { font-size: 1.75rem; }
+  .service p { margin-top: 12px; max-width: 28ch; }
+  .go { margin-top: auto; align-self: flex-end; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--galben); color: var(--ink); }
+  .service:nth-child(4n + 2) .go { background: var(--ink); color: var(--galben); }
+  .service:hover::before { clip-path: circle(150% at calc(100% - 56px) calc(100% - 56px)); }
+  .service:hover { color: var(--ink); --soft: #2b2309; }
+  .service:hover .go { background: var(--ink); color: var(--galben); }
+  .service:nth-child(4n + 2):hover { color: var(--alb); --soft: #d2d2d2; }
+  .service:nth-child(4n + 2):hover .go { background: var(--galben); color: var(--ink); }
+  @media (max-width: 719px) { .service { min-height: 200px; gap: 4px; padding: 22px; } .service h3 { font-size: 1.5rem; } }
+</style>

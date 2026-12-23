@@ -1,0 +1,200 @@
+---
+import '../styles/form.css';
+import catalog from '@data/catalog.json';
+import { products, categoryOf } from '@data/site';
+import { productImage } from '../data/media';
+import Icon from './Icon.astro';
+/** Egy űrlap, négy mód. Az URL csak nyilvános azonosítót vihet (tip, produs, aplicatie), személyes adatot soha. */
+interface Props { application?: string; }
+const { application } = Astro.props;
+const types = [
+  { id: 'oferta', label: 'Ofertă', icon: 'quote' },
+  { id: 'demonstratie', label: 'Demonstrație', icon: 'calendar' },
+  { id: 'proiect', label: 'Proiect', icon: 'project' },
+  { id: 'contact', label: 'Contact general', icon: 'mail' }
+];
+---
+<form id="inquiry" method="dialog" autocomplete="off" novalidate>
+  <noscript>Activează JavaScript pentru a verifica formularul demonstrativ.</noscript>
+  <fieldset id="inquiry-fields" disabled>
+    <legend>Ce dorești să soliciți?</legend>
+    <div class="request-types">
+      {types.map(({ id, label, icon }) => <label>
+        <input type="radio" name="tip" value={id} />
+        <span><Icon name={icon} size={24} />{label}</span>
+      </label>)}
+    </div>
+
+    <div id="picked" class="picked" hidden>
+      <span class="photo"><img id="picked-image" alt="" width="96" height="96" /></span>
+      <span><small id="picked-kind"></small><b id="picked-name"></b></span>
+      <button type="button" id="picked-clear" class="more">Renunță la produs</button>
+    </div>
+
+    <div class="inquiry-grid">
+      <div class="f">
+        <label for="inquiry-product">Produs</label>
+        <select id="inquiry-product">
+          <option value="">Fără produs selectat</option>
+          {products.map(item => <option value={item.slug} data-kind={categoryOf(item).name} data-image={`/img/${productImage(item).image}-320.webp`}>{item.name}</option>)}
+        </select>
+        <Icon name="chevron" />
+      </div>
+      <div class="f">
+        <label for="inquiry-application">Aplicație</label>
+        <select id="inquiry-application">
+          <option value="">Fără aplicație selectată</option>
+          {catalog.applications.map(item => <option value={item.slug} selected={application === item.name}>{item.name}</option>)}
+        </select>
+        <Icon name="chevron" />
+      </div>
+      <div class="f">
+        <label for="inquiry-name">Nume și prenume <i aria-hidden="true">*</i></label>
+        <input id="inquiry-name" required type="text" maxlength="120" aria-describedby="name-error" />
+        <small id="name-error" class="error" hidden><Icon name="alert" size={18} />Completează numele.</small>
+      </div>
+      <div class="f">
+        <label for="inquiry-email">E-mail <i aria-hidden="true">*</i></label>
+        <input id="inquiry-email" required type="email" maxlength="254" aria-describedby="email-error" />
+        <small id="email-error" class="error" hidden><Icon name="alert" size={18} />Introdu o adresă de e-mail validă.</small>
+      </div>
+      <div class="f">
+        <label for="inquiry-company">Companie</label>
+        <input id="inquiry-company" type="text" maxlength="160" />
+      </div>
+      <div class="f" data-for="oferta" hidden>
+        <label for="inquiry-quantity">Număr de unități</label>
+        <input id="inquiry-quantity" type="number" min="1" step="1" inputmode="numeric" aria-describedby="quantity-error" />
+        <small id="quantity-error" class="error" hidden><Icon name="alert" size={18} />Introdu un număr întreg mai mare decât zero.</small>
+      </div>
+      <div class="f" data-for="demonstratie" hidden>
+        <label for="inquiry-place">Locul demonstrației</label>
+        <input id="inquiry-place" type="text" maxlength="160" placeholder="Oraș sau online" />
+      </div>
+      <div class="f" data-for="proiect" hidden>
+        <label for="inquiry-period">Perioadă de implementare</label>
+        <input id="inquiry-period" type="text" maxlength="120" />
+      </div>
+      <div class="f" data-for="contact" hidden>
+        <label for="inquiry-subject">Subiect</label>
+        <input id="inquiry-subject" type="text" maxlength="160" />
+      </div>
+      <div class="f wide">
+        <label for="inquiry-message">Mesaj <i aria-hidden="true">*</i></label>
+        <textarea id="inquiry-message" rows="5" required maxlength="2000" aria-describedby="message-error"></textarea>
+        <small id="message-error" class="error" hidden><Icon name="alert" size={18} />Scrie câteva detalii despre solicitare.</small>
+      </div>
+    </div>
+    <div class="inquiry-actions">
+      <button class="btn" type="submit"><span class="spin" aria-hidden="true"></span><span class="text">Verifică solicitarea</span></button>
+      <p class="small">Câmpurile marcate cu * sunt obligatorii. Prototip: folosește date fictive, nimic nu se trimite și nu se salvează.</p>
+    </div>
+    <label class="simulate"><input type="checkbox" id="simulate-error" /> Simulează o eroare la următoarea verificare</label>
+  </fieldset>
+  <p id="inquiry-progress" class="sr" role="status" hidden>Se verifică datele de test…</p>
+  <p id="inquiry-failure" class="notice bad" role="alert" hidden><Icon name="alert" size={24} /><span><b>Eroare simulată.</b> Datele au rămas în formular. Încearcă din nou.</span></p>
+  <div id="inquiry-result" class="notice good" tabindex="-1" role="status" hidden>
+    <Icon name="check" size={28} />
+    <div>
+      <h3>Formular completat corect</h3>
+      <p>Verificarea s-a încheiat. Datele de test au fost șterse. Nu s-a trimis niciun e-mail.</p>
+      <button class="btn secondary" type="button">Solicitare nouă</button>
+    </div>
+  </div>
+</form>
+
+<script is:inline>
+  (() => {
+    const form = document.getElementById('inquiry');
+    const $ = selector => form.querySelector(selector);
+    const fields = $('#inquiry-fields'), result = $('#inquiry-result'), progress = $('#inquiry-progress'), failure = $('#inquiry-failure');
+    const simulate = $('#simulate-error'), product = $('#inquiry-product'), application = $('#inquiry-application'), submit = $('[type="submit"]');
+    const label = submit.querySelector('.text');
+    const params = new URLSearchParams(location.search);
+    const types = form.querySelectorAll('input[name="tip"]');
+    // Az űrlap melletti arc ugyanazt az állapotot mutatja, mint a szöveges visszajelzés.
+    const mood = value => document.querySelectorAll('[data-face]').forEach(face => { face.dataset.mood = value; });
+
+    function preselect(select, value) {
+      if (value && Array.from(select.options).some(option => option.value === value)) select.value = value;
+    }
+    // A kiválasztott robot képpel és névvel látszik, így egyértelmű, mire kér ajánlatot.
+    function showProduct() {
+      const option = product.selectedOptions[0];
+      $('#picked').hidden = !product.value;
+      if (!product.value) return;
+      $('#picked-image').src = option.dataset.image;
+      $('#picked-kind').textContent = option.dataset.kind;
+      $('#picked-name').textContent = option.textContent;
+    }
+    function showType(type) {
+      form.querySelectorAll('[data-for]').forEach(box => {
+        box.hidden = box.dataset.for !== type;
+        box.querySelector('input').disabled = box.hidden;
+      });
+    }
+    function start() {
+      form.reset();
+      preselect(product, params.get('produs'));
+      preselect(application, params.get('aplicatie'));
+      const defaultType = product.value ? 'oferta' : application.value ? 'proiect' : 'contact';
+      const requested = Array.from(types).find(radio => radio.value === params.get('tip'));
+      const selected = requested || Array.from(types).find(radio => radio.value === defaultType);
+      selected.checked = true;
+      showType(selected.value);
+      showProduct();
+      mood('neutral');
+      result.hidden = true;
+      fields.hidden = false;
+      fields.disabled = false;
+    }
+    function validate(field) {
+      const valid = field.validity.valid && (!field.required || field.value.trim().length > 0);
+      field.setAttribute('aria-invalid', String(!valid));
+      document.getElementById(field.getAttribute('aria-describedby')).hidden = valid;
+      return valid;
+    }
+    function busy(state) {
+      fields.disabled = state;
+      progress.hidden = !state;
+      submit.classList.toggle('busy', state);
+      label.textContent = state ? 'Se verifică…' : 'Verifică solicitarea';
+    }
+    types.forEach(radio => radio.addEventListener('change', () => showType(radio.value)));
+    product.addEventListener('change', showProduct);
+    $('#picked-clear').addEventListener('click', () => { product.value = ''; showProduct(); product.focus(); });
+    const checkedFields = form.querySelectorAll('[aria-describedby]');
+    checkedFields.forEach(field => field.addEventListener('input', () => { if (field.hasAttribute('aria-invalid') && validate(field)) mood('neutral'); }));
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (fields.disabled) return;
+      failure.hidden = true;
+      const errors = Array.from(checkedFields).filter(field => !field.disabled && !validate(field));
+      if (errors.length) { mood('trist'); errors[0].focus(); return; }
+      mood('asteapta');
+      busy(true);
+      await new Promise(resolve => setTimeout(resolve, 900));
+      busy(false);
+      if (simulate.checked) {
+        simulate.checked = false;
+        failure.hidden = false;
+        mood('trist');
+        submit.focus();
+        return;
+      }
+      form.reset();
+      checkedFields.forEach(field => {
+        field.removeAttribute('aria-invalid');
+        document.getElementById(field.getAttribute('aria-describedby')).hidden = true;
+      });
+      fields.hidden = true;
+      fields.disabled = true;
+      result.hidden = false;
+      mood('bucuros');
+      result.focus();
+    });
+    result.querySelector('button').addEventListener('click', () => { start(); $('input:checked').focus(); });
+    start();
+  })();
+</script>

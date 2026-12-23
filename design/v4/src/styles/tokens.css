@@ -1,0 +1,48 @@
+/* MAGNUM ROBOTICS · design v4 · tokenek
+   Sötét bemutatóterem, sárga fénnyel. A fal és a padló grafit, a kapuk világítanak, a robotok fehérek. */
+:root {
+  /* Sárga: fény, elsődleges művelet, kiemelt szakasz */
+  --galben: #fdbe02;  --galben-viu: #ffd447;  --galben-adanc: #c98500;  --galben-50: #fff4d1;
+  /* Grafit: fal, padló, képernyő */
+  --negru: #121315;   --negru-adanc: #0b0c0d; --carbune: #1c1d20;       --grafit: #28292c;   --grafit-2: #414346;
+  /* Világos felületek és szöveg */
+  --alb: #ffffff;     --gri: #f4f4f2;         --gri-2: #e5e5e3;
+  --ink: #161719;     --muted: #56595e;       --line: #dedfdf;          --line-strong: #76787b;
+  /* Visszajelzés */
+  --succes: #1a6b50;  --succes-50: #e2f1eb;   --eroare: #b3261e;        --eroare-50: #fbecea;
+
+  --font: "Mona Sans", "Segoe UI", Arial, sans-serif;
+
+  /* 12/8/4 oszlopos rács · értékek az OLDALTERV 2. pontja szerint, 1440 px fölött a széllel együtt nő */
+  --cols: 12;
+  --gap: 24px;
+  --edge: 6vw;
+  --space: 72px;
+  --width: 1376px;
+
+  --radius: 26px;
+  --radius-m: 18px;
+  --radius-s: 14px;
+  --poarta: 999px 999px 0 0;
+  --fast: 180ms cubic-bezier(.2, .7, .3, 1);
+  --glide: 620ms cubic-bezier(.2, .8, .2, 1);
+}
+@media (max-width: 1119px) { :root { --cols: 8; --gap: 20px; --edge: 32px; --space: 54px; --radius: 24px; } }
+@media (max-width: 719px) { :root { --cols: 4; --gap: 16px; --edge: 20px; --space: 40px; --radius: 22px; } }
+@media (max-width: 370px) { :root { --edge: 14px; } }
+
+/* Felületek. A w-… osztály csak a változókat állítja, az .on festi ki. */
+:root, .w-alb, .w-gri {
+  --bg: var(--alb); --floor: #e8e9eb; --tint: var(--gri); --fg: var(--ink); --soft: var(--muted); --rule: var(--line); --accent: var(--ink); --focus: var(--ink);
+  --btn: var(--galben); --btn-fg: var(--ink); --btn-hot: var(--ink); --btn-hot-fg: var(--alb);
+}
+.w-gri { --bg: var(--gri); }
+.w-grafit, .w-carbune {
+  --bg: var(--negru); --floor: var(--carbune); --tint: var(--carbune); --fg: var(--alb); --soft: #d1d2d3; --rule: #434548; --accent: var(--galben); --focus: var(--galben);
+  --btn: var(--galben); --btn-fg: var(--ink); --btn-hot: var(--alb); --btn-hot-fg: var(--ink);
+}
+.w-carbune { --bg: var(--carbune); --floor: var(--grafit); }
+.w-galben {
+  --bg: var(--galben); --floor: #edac01; --tint: var(--galben-50); --fg: var(--ink); --soft: #332808; --rule: rgb(25 25 25 / 35%); --accent: var(--ink); --focus: var(--ink);
+  --btn: var(--ink); --btn-fg: var(--alb); --btn-hot: var(--alb); --btn-hot-fg: var(--ink);
+}

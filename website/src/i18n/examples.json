@@ -1,0 +1,272 @@
+[
+  {
+    "locale": "hu",
+    "source": "/ro/",
+    "slug": "",
+    "published": true,
+    "title": "MAGNUM ROBOTICS · magyar minta",
+    "description": "Robotok bemutatása helyi próbaadatokkal.",
+    "lead": "Robotok bemutatása helyi próbaadatokkal."
+  },
+  {
+    "locale": "en",
+    "source": "/ro/",
+    "slug": "",
+    "published": true,
+    "title": "MAGNUM ROBOTICS · English sample",
+    "description": "Robotics site with local sample content.",
+    "lead": "Robotics site with local sample content."
+  },
+  {
+    "locale": "hu",
+    "source": "/ro/roboti/",
+    "slug": "robotok",
+    "published": true,
+    "title": "Robotkatalógus",
+    "description": "A helyi minta katalógusában név és feladat szerint kereshetsz.",
+    "lead": "A helyi minta katalógusában név és feladat szerint kereshetsz."
+  },
+  {
+    "locale": "en",
+    "source": "/ro/roboti/",
+    "slug": "robots",
+    "published": true,
+    "title": "Robot catalogue",
+    "description": "Search this sample catalogue by name or task.",
+    "lead": "Search this sample catalogue by name or task."
+  },
+  {
+    "locale": "hu",
+    "source": "/ro/roboti/categorie/livrare/",
+    "slug": "robotok/szallitas",
+    "published": true,
+    "title": "Kiszállítás és szállítás",
+    "description": "Szűrés a szállítórobotok helyi mintakategóriájában.",
+    "lead": "Szűrés a szállítórobotok helyi mintakategóriájában."
+  },
+  {
+    "locale": "en",
+    "source": "/ro/roboti/categorie/livrare/",
+    "slug": "robots/delivery",
+    "published": true,
+    "title": "Delivery and transport",
+    "description": "Filters for the sample transport category.",
+    "lead": "Filters for the sample transport category."
+  },
+  {
+    "locale": "hu",
+    "source": "/ro/roboti/robot-de-livrare/",
+    "slug": "robotok/talcas-robot",
+    "published": true,
+    "title": "Moduláris tálcás szállítórobot",
+    "description": "Helyi minta a termékadatlap és az ajánlatkérés kipróbálásához.",
+    "lead": "Helyi minta a termékadatlap és az ajánlatkérés kipróbálásához."
+  },
+  {
+    "locale": "en",
+    "source": "/ro/roboti/robot-de-livrare/",
+    "slug": "robots/tray-robot",
+    "published": true,
+    "title": "Modular tray delivery robot",
+    "description": "Local sample for trying the product page and quote request.",
+    "lead": "Local sample for trying the product page and quote request."
+  },
+  {
+    "locale": "hu",
+    "source": "/ro/aplicatii/",
+    "slug": "alkalmazasok",
+    "published": true,
+    "title": "Alkalmazási területek",
+    "description": "Helyi minták a robotok felhasználásához.",
+    "lead": "Helyi minták a robotok felhasználásához."
+  },
+  {
+    "locale": "en",
+    "source": "/ro/aplicatii/",
+    "slug": "applications",
+    "published": true,
+    "title": "Application areas",
+    "description": "Local examples of robotics applications.",
+    "lead": "Local examples of robotics applications."
+  },
+  {
+    "locale": "hu",
+    "source": "/ro/aplicatii/hoteluri/",
+    "slug": "alkalmazasok/szallodak",
+    "published": true,
+    "title": "Szállodák",
+    "description": "Helyi szállodai minta a projektűrlap kipróbálásához.",
+    "lead": "Helyi szállodai minta a projektűrlap kipróbálásához."
+  },
+  {
+    "locale": "en",
+    "source": "/ro/aplicatii/hoteluri/",
+    "slug": "applications/hotels",
+    "published": true,
+    "title": "Hotels",
+    "description": "Local hotel sample for trying the project form.",
+    "lead": "Local hotel sample for trying the project form."
+  },
+  {
+    "locale": "hu",
+    "source": "/ro/contact/",
+    "slug": "kapcsolat",
+    "published": true,
+    "title": "Kapcsolat",
+    "description": "Válassz megkereséstípust a helyi próbához.",
+    "lead": "Válassz megkereséstípust a helyi próbához."
+  },
+  {
+    "locale": "en",
+    "source": "/ro/contact/",
+    "slug": "contact",
+    "published": true,
+    "title": "Contact",
+    "description": "Choose a request type for the local test.",
+    "lead": "Choose a request type for the local test."
+  },
+  {
+    "locale": "hu",
+    "source": "/ro/servicii/",
+    "slug": "szolgaltatasok",
+    "published": true,
+    "title": "Megoldások és szolgáltatások",
+    "description": "Próbaváltozat a szolgáltatások navigációjához.",
+    "lead": "Próbaváltozat a szolgáltatások navigációjához."
+  },
+  {
+    "locale": "en",
+    "source": "/ro/servicii/",
+    "slug": "services",
+    "published": true,
+    "title": "Solutions & services",
+    "description": "Local sample for the services navigation.",
+    "lead": "Local sample for the services navigation."
+  },
+  {
+    "locale": "hu",
+    "source": "/ro/servicii/demonstratii/",
+    "slug": "szolgaltatasok/bemutato",
+    "published": true,
+    "title": "Bemutatók",
+    "description": "Helyi minta a bemutatókéréshez.",
+    "lead": "Helyi minta a bemutatókéréshez."
+  },
+  {
+    "locale": "en",
+    "source": "/ro/servicii/demonstratii/",
+    "slug": "services/demonstrations",
+    "published": true,
+    "title": "Demonstrations",
+    "description": "Local sample for the demo request.",
+    "lead": "Local sample for the demo request."
+  },
+  {
+    "locale": "hu",
+    "source": "/ro/despre-noi/",
+    "slug": "rolunk",
+    "published": true,
+    "title": "Rólunk",
+    "description": "Magyar próbaoldal. A szöveg kizárólag helyi ellenőrzésre szolgál.",
+    "lead": "Magyar próbaoldal. A szöveg kizárólag helyi ellenőrzésre szolgál."
+  },
+  {
+    "locale": "en",
+    "source": "/ro/despre-noi/",
+    "slug": "about-us",
+    "published": true,
+    "title": "About us",
+    "description": "This sample page is for local testing only.",
+    "lead": "This sample page is for local testing only."
+  },
+  {
+    "locale": "hu",
+    "source": "/ro/confidentialitate/",
+    "slug": "adatvedelem",
+    "published": true,
+    "title": "Adatvédelem",
+    "description": "Helyi minta, kizárólag tesztelésre.",
+    "lead": "Helyi minta, kizárólag tesztelésre.",
+    "sections": [
+      {
+        "heading": "Helyi nyelvi próba",
+        "text": "Helyi minta, kizárólag tesztelésre."
+      }
+    ]
+  },
+  {
+    "locale": "en",
+    "source": "/ro/confidentialitate/",
+    "slug": "privacy",
+    "published": true,
+    "title": "Privacy",
+    "description": "Local sample, for testing only.",
+    "lead": "Local sample, for testing only.",
+    "sections": [
+      {
+        "heading": "Local language test",
+        "text": "Local sample, for testing only."
+      }
+    ]
+  },
+  {
+    "locale": "hu",
+    "source": "/ro/cookie/",
+    "slug": "sutik",
+    "published": true,
+    "title": "Sütik",
+    "description": "Helyi minta, kizárólag tesztelésre.",
+    "lead": "Helyi minta, kizárólag tesztelésre.",
+    "sections": [
+      {
+        "heading": "Helyi nyelvi próba",
+        "text": "Helyi minta, kizárólag tesztelésre."
+      }
+    ]
+  },
+  {
+    "locale": "en",
+    "source": "/ro/cookie/",
+    "slug": "cookies",
+    "published": true,
+    "title": "Cookies",
+    "description": "Local sample, for testing only.",
+    "lead": "Local sample, for testing only.",
+    "sections": [
+      {
+        "heading": "Local language test",
+        "text": "Local sample, for testing only."
+      }
+    ]
+  },
+  {
+    "locale": "hu",
+    "source": "/ro/date-legale/",
+    "slug": "jogi-adatok",
+    "published": true,
+    "title": "Jogi adatok",
+    "description": "Helyi minta, kizárólag tesztelésre.",
+    "lead": "Helyi minta, kizárólag tesztelésre.",
+    "sections": [
+      {
+        "heading": "Helyi nyelvi próba",
+        "text": "Helyi minta, kizárólag tesztelésre."
+      }
+    ]
+  },
+  {
+    "locale": "en",
+    "source": "/ro/date-legale/",
+    "slug": "legal",
+    "published": true,
+    "title": "Legal information",
+    "description": "Local sample, for testing only.",
+    "lead": "Local sample, for testing only.",
+    "sections": [
+      {
+        "heading": "Local language test",
+        "text": "Local sample, for testing only."
+      }
+    ]
+  }
+]

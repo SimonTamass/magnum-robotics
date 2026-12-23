@@ -1,0 +1,43 @@
+---
+import Model from './Model.astro';
+interface Props { model: string; caption?: string; wide?: boolean; scene?: boolean; }
+const { model, caption, wide, scene } = Astro.props;
+---
+<div class:list={['frame', {wide,scene}]} aria-hidden="true">
+  <div class="guide"></div>
+  <div class="models">
+    {wide && <Model model="curatenie" />}
+    <Model model={model} />
+    {wide && <Model model="asistenta" />}
+  </div>
+  {caption && <span>{caption}</span>}
+</div>
+<style>
+  .frame {
+    background: #eef2f4;
+    position: relative; overflow: hidden; width: 100%;
+    container-type: inline-size;
+    aspect-ratio: 16 / 10;
+  }
+  .wide { aspect-ratio: 1.56; }
+  .guide {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(90deg, #93a6b11c 1px, transparent 1px), linear-gradient(#93a6b11c 1px, transparent 1px);
+    background-size: 6.25cqw 6.25cqw;
+    background-position: center center;
+  }
+  .guide::before { content: ""; position: absolute; top: 81%; inset-inline: 0; border-top: 1px solid #c1cdd5; }
+  .models { position: absolute; inset: 9% 0 16%; display: flex; justify-content: center; align-items: end; }
+  .wide .models { inset: 10% 0 16%; gap: 0; }
+  .wide .models > :global(.model:first-child) { height: 83%; margin-right: -6%; z-index: 1; }
+  .wide .models > :global(.model:last-child) { height: 89%; margin-left: -5%; }
+  .scene .models { inset: 22% 0 16%; }
+  .scene .guide::after {
+    content: ""; position: absolute; bottom: 19%; top: 19%; left: 10%; width: 16%;
+    border: 1px solid #b5c1c9; box-shadow: inset 0 0 0 4px #f4f7f8, 62cqw 0 0 -1px #e2e8ec,62cqw 0 0 #b5c1c9;
+  }
+  .frame span {
+    position: absolute; left: 4%; bottom: 4.5%; line-height: 1;
+    color: #465e6f; font: 500 clamp(10px,2.2cqw,12px)/1.15 "Courier New",monospace; letter-spacing: .04em;
+  }
+</style>

@@ -1,0 +1,311 @@
+---
+import { languageFor } from '../i18n';
+import { type Category, products, categories, catalogIndex, applications, categoryPath, referenceCatalog } from '@data/site';
+import { planning } from '../data/advice';
+import Practical from './Practical.astro';
+import { heroOf, imageInfo } from '../data/media';
+import '../styles/filters.css';
+import Site from '../layouts/Site.astro';
+import Callout from './Callout.astro';
+import ProductCard from './ProductCard.astro';
+import HeroLume from './HeroLume.astro';
+import Fata from './Fata.astro';
+import Icon from './Icon.astro';
+import Empty from './Empty.astro';
+interface Props { category?: Category; }
+const { category } = Astro.props;
+const { t, copy, title, lead, href, page, locale, quoteHref } = languageFor(Astro.url.pathname);
+const advice = category && locale === 'ro' && Object.hasOwn(planning, category.slug) ? planning[category.slug] : null;
+const words = { single: t("rezultat"), plural: t("rezultate"), remove: t("Elimină filtrul {filter}") };
+const items = products.filter(item => !category || item.category === category.slug);
+const children = category?.subcategories ?? [];
+const types = [...new Set(items.map(item => item.type))];
+const features = [...new Set(items.flatMap(item => item.features))];
+const domains = applications.filter(app => items.some(item => item.applications.includes(app.slug)));
+const crumbs = category ? [{ label: t('Roboți'), href: '/ro/roboti/' }] : [];
+const heading = title(category ? copy(category.name) : t('Catalog de roboți'));
+const hero = heroOf(category?.slug);
+const alternate = new Set<string>();
+const cards = items.map(item => {
+  const light = alternate.has(item.category);
+  if (light) alternate.delete(item.category);
+  else alternate.add(item.category);
+  return { item, light };
+});
+const selects = [
+  !category && { name: 'categorie', label: 'Categorie', all: 'Toate categoriile', options: categories.map(i => ({ value: i.slug, text: copy(i.name) })) },
+  children.length > 0 && { name: 'subcategorie', label: 'Subcategorie', all: 'Toate', options: children.map(i => ({ value: i.slug, text: copy(i.name) })) },
+  { name: 'tip', label: 'Tip', all: 'Toate tipurile', options: types.map(t => ({ value: t, text: copy(t) })) },
+  { name: 'domeniu', label: 'Domeniu', all: 'Toate domeniile', options: domains.map(i => ({ value: i.slug, text: copy(i.name) })) },
+  { name: 'functie', label: 'Funcționalitate', all: 'Toate funcțiile', options: features.map(f => ({ value: f, text: copy(f) })) }
+].filter(item => typeof item === 'object');
+---
+<Site title={heading} crumbs={crumbs} world="grafit" over>
+  <HeroLume title={heading} image={hero}
+    lead={category ? lead(category.description) : page?.lead ?? t('Caută după denumire sau restrânge lista în funcție de activitate și de spațiul de lucru.')}
+    alt={copy(imageInfo(hero).alt)}>
+    {items.length > 0 && locale === 'ro' && <div class="start">
+      {!category ? <form role="search" aria-label="Căutare rapidă" action="/ro/roboti/#filters">
+        <input type="search" name="q" aria-label="Nume, sarcină sau specificație" placeholder="Ex. ospătar, PUDU, 300 kg" maxlength="160" />
+        <button type="submit" class="btn" aria-label="Caută în listă"><Icon name="search" size={22} /></button>
+      </form> : <a class="btn" href="#filters">{items.length === 1 ? 'Vezi modelul' : 'Vezi modelele'}<Icon name="down" /></a>}
+      <div class="shortcuts">
+        <a href="/ro/ghid/"><Icon name="guide" size={18} />Ghid de alegere</a>
+        {products.length>1 && <a href={'/ro/compara/?a=' + items[0].slug}><Icon name="compare" size={18} />Compară</a>}
+      </div>
+    </div>}
+  </HeroLume>
+
+  <nav class="switch" aria-label={t("Categorii")}>
+    <ul class="wrap">
+      <li><a href={href('/ro/roboti/')} class="w-grafit" aria-current={!category ? 'page' : undefined}><Icon name="toate" size={24} />{t("Toți roboții")}</a></li>
+      {categories.map(item => <li><a href={href(categoryPath(item.slug))} class="w-grafit" aria-current={category?.slug === item.slug ? 'page' : undefined}><Icon name={item.icon ?? 'toate'} size={24} />{copy(item.name)}</a></li>)}
+    </ul>
+  </nav>
+
+  <section class="wrap results" aria-label={t("Selectare produse")}>
+    {items.length > 0 ? <>
+    <form class="filters" id="filters" role="search" aria-label={t("Filtrează produsele")} autocomplete="off" data-words={JSON.stringify(words)}>
+      <div class="field find">
+        <label for="f-q">{t("Caută")}</label>
+        <Icon name="search" size={20} />
+        <input id="f-q" type="search" name="q" placeholder={t("Nume sau funcție")} autocomplete="off" maxlength="160" aria-controls="results" />
+      </div>
+      <button type="button" id="filter-toggle" class="btn secondary" aria-expanded="false" aria-controls="filter-more"><Icon name="sliders" size={20} />{t("Filtre")}<b id="filter-count" hidden></b></button>
+      <div id="filter-more" class="more-filters" style={`--n:${selects.length}`}>
+        {selects.map(select => <div class="field">
+          <label for={'f-' + select.name}>{t(select.label)}</label>
+          <select id={'f-' + select.name} name={select.name} aria-controls="results">
+            <option value="">{t(select.all)}</option>
+            {select.options.map(option => <option value={option.value}>{option.text}</option>)}
+          </select>
+          <Icon name="chevron" size={20} />
+        </div>)}
+      </div>
+    </form>
+    <noscript><p>{t("Activează JavaScript pentru căutare și filtre. Poți consulta lista de mai jos sau poți alege o categorie.")}</p></noscript>
+    <div class="status">
+      <h2 id="count" aria-live="polite" aria-atomic="true">{items.length} {items.length === 1 ? words.single : words.plural}</h2>
+      <ul id="chips" class="chips" aria-label={t("Filtre active")} hidden></ul>
+      <button class="more" id="clear" type="button" hidden>{t("Resetează filtrele")}</button>
+    </div>
+    {referenceCatalog && items.some(p => p.manufacturerUrl) &&
+      <p class="reference-note">
+        {t("Modele de referință. Disponibilitatea la MAGNUM Robotics se verifică la cerere.")}
+        {items.some(p => p.image.startsWith('robot-studio-')) && <> {t("Galeriile includ randări de concept și imagini de la producători.")}</>}
+      </p>}
+    <div id="results" class="tiles">
+      {cards.map(({ item, light }) => <div data-categorie={item.category} data-subcategorie={item.subcategory ?? ''} data-tip={item.type}
+        data-domeniu={item.applications.join('|')} data-functie={item.features.join('|')}
+        data-q={catalogIndex(item, locale, copy)}>
+        <ProductCard product={item} light={light} />
+      </div>)}
+      {category && <a class="ask on w-grafit" href={href('/ro/roboti/')} hidden={items.length % 3 === 0} style={`--span:${3 - items.length % 3}`}>
+        <Fata mood="cauta" track />
+        <div><h3>{t("Vezi catalogul complet")}</h3><b><Icon name="right" size={24} /></b></div>
+      </a>}
+    </div>
+    <div id="empty" hidden><Empty /></div>
+    </> : <Empty initial={category ? 'category' : 'catalog'} />}
+  </section>
+  {advice && <Practical title={advice.heading} labels={['Activitatea', 'Condițiile de lucru', 'Pregătirea probei']} items={advice.items} link={{href:quoteHref('proiect'),text:'Discută cerințele proiectului'}} />}
+  <Callout galben={!!category} />
+</Site>
+<script>
+  import { matchesSearch, normalizeSearch, searchTerms } from '../data/search';
+  type Control = HTMLInputElement | HTMLSelectElement;
+
+  function initialize(form: HTMLFormElement) {
+    const words = JSON.parse(form.dataset.words!);
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('#results > div'), card => ({
+      card, text: normalizeSearch(card.dataset.q ?? '')
+    }));
+    const controls = Array.from(form.querySelectorAll<Control>('input, select'));
+    const search = form.querySelector<HTMLInputElement>('#f-q')!;
+    const chips = document.querySelector<HTMLElement>('#chips')!;
+    const clear = document.querySelector<HTMLButtonElement>('#clear')!;
+    const toggle = form.querySelector<HTMLButtonElement>('#filter-toggle')!;
+    const badge = form.querySelector<HTMLElement>('#filter-count')!;
+    const count = document.querySelector<HTMLElement>('#count')!;
+    const empty = document.querySelector<HTMLElement>('#empty')!;
+    const results = document.querySelector<HTMLElement>('#results')!;
+    const ask = results.querySelector<HTMLElement>('.ask');
+    let typing = false;
+
+    function setExpanded(open: boolean) {
+      toggle.setAttribute('aria-expanded', String(open));
+      form.classList.toggle('open', open);
+    }
+
+    function drawChips(active: Control[]) {
+      chips.replaceChildren(...active.map(control => {
+        const item = document.createElement('li');
+        const button = document.createElement('button');
+        const text = control instanceof HTMLSelectElement ? control.selectedOptions[0].text : '„' + control.value.trim() + '”';
+        button.type = 'button';
+        button.textContent = text;
+        button.setAttribute('aria-label', words.remove.replace('{filter}', () => text));
+        button.addEventListener('click', () => {
+          control.value = '';
+          update('push');
+          if (control !== search && !control.getClientRects().length) setExpanded(true);
+          control.focus();
+        });
+        item.append(button);
+        return item;
+      }));
+      chips.hidden = clear.hidden = !active.length;
+      const selected = active.filter(control => control !== search).length;
+      badge.hidden = !selected;
+      badge.textContent = String(selected);
+    }
+
+    function update(mode: 'push' | 'type' | 'restore') {
+      const url = new URL(location.href);
+      const active = controls.filter(control => control.value.trim() !== '');
+      const filters = active.filter(control => control !== search);
+      const terms = searchTerms(search.value);
+      const quick = document.querySelector<HTMLInputElement>('.start input');
+      if (quick) quick.value = search.value;
+      for (const control of controls) {
+        const value = control.value.trim();
+        control.classList.toggle('on', !!value);
+        if (value) url.searchParams.set(control.name, value);
+        else url.searchParams.delete(control.name);
+      }
+      // A category page has a fixed scope. Remove parameters that cannot apply here.
+      for (const key of ['categorie', 'subcategorie']) {
+        if (!controls.some(control => control.name === key)) url.searchParams.delete(key);
+      }
+      let total = 0;
+      for (const { card, text } of cards) {
+        card.hidden = !matchesSearch(text, terms) || !filters.every(({ name, value }) =>
+          card.dataset[name]?.split('|').includes(value));
+        if (!card.hidden) total++;
+      }
+      count.textContent = total + ' ' + (total === 1 ? words.single : words.plural);
+      empty.hidden = total !== 0;
+      results.hidden = total === 0;
+      if (ask) {
+        ask.hidden = total % 3 === 0;
+        ask.style.setProperty('--span', String(3 - total % 3));
+      }
+      drawChips(active);
+      // One entry per editing session. Back restores the last set of filters, not every keystroke.
+      if (url.href !== location.href) {
+        if (mode === 'restore' || (mode === 'type' && typing)) history.replaceState(history.state, '', url.href);
+        else history.pushState(history.state, '', url.href);
+      }
+      typing = mode === 'type';
+      document.dispatchEvent(new Event('catalog-change'));
+    }
+
+    function restore() {
+      const params = new URLSearchParams(location.search);
+      for (const control of controls) {
+        const value = params.get(control.name) ?? '';
+        control.value = control === search ? value.slice(0, search.maxLength) : value;
+        if (control instanceof HTMLSelectElement && control.selectedIndex === -1) control.selectedIndex = 0;
+      }
+      update('restore');
+    }
+    function reset() {
+      form.reset();
+      update('push');
+      search.focus();
+    }
+    form.addEventListener('submit', event => { event.preventDefault(); update('push'); });
+    document.querySelector('.start form')?.addEventListener('submit', event => {
+      event.preventDefault();
+      form.reset();
+      search.value = document.querySelector<HTMLInputElement>('.start input')!.value;
+      update('push');
+      form.scrollIntoView();
+      search.focus({preventScroll:true});
+    });
+    search.addEventListener('input', () => update('type'));
+    search.addEventListener('blur', () => { typing = false; });
+    form.addEventListener('change', event => {
+      if (event.target instanceof HTMLSelectElement) update('push');
+    });
+    clear.addEventListener('click', reset);
+    empty.querySelector('[data-reset]')!.addEventListener('click', reset);
+    toggle.addEventListener('click', () => setExpanded(toggle.getAttribute('aria-expanded') !== 'true'));
+    window.addEventListener('popstate', restore);
+    window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+    restore();
+  }
+  const filters = document.querySelector<HTMLFormElement>('#filters');
+  if (filters) initialize(filters);
+</script>
+<style>
+  .start {margin-top:24px; max-width:min(410px,37vw); color:white; --focus:var(--galben);}
+  .start form {display:flex; align-items:center; background:white; padding:5px; border-radius:32px;}
+  .start input {padding:0 12px 0 16px; height:44px; border:none; flex:1; min-width:0; border-radius:24px; font-size:1rem; color:var(--ink);}
+  .start input::placeholder {color:var(--muted);}
+  .start button.btn {width:48px; min-height:48px; padding:0; color:var(--ink); background:var(--galben); border-color:var(--galben);}
+  .start button.btn:hover {background:var(--galben-viu);}
+  .start button :global(.icon) {margin:0;transform:none;}
+  .start form :focus-visible {outline-color:var(--ink);outline-offset:0;}
+  .shortcuts {display:flex; flex-wrap:wrap; gap:0 24px; margin-top:10px;}
+  .shortcuts a {display:inline-flex; gap:8px; align-items:center; font-size:.94rem; font-weight:550; min-height:44px;}
+  .shortcuts :global(svg), .shortcuts a:hover {color:var(--galben);}
+  @media(max-width:1119px) { .start {margin-top:18px;} .shortcuts {gap:0 14px;} .shortcuts a {font-size:.875rem;} }
+  @media(max-width:719px) { .start {max-width:none;} }
+  @media(scripting:none){ .start {display:none;} }
+  .switch { border-bottom: 1px solid var(--line); }
+  .switch ul { list-style: none; padding: 24px 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+  .switch li { min-width: 0; }
+  .switch a { --focus: var(--ink); overflow-wrap: anywhere; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 5px 20px 5px 6px; border-radius: 26px; font-size: 1rem; font-weight: 550; line-height: 1.15; color: var(--ink); transition: background-color var(--fast), color var(--fast); }
+  .switch :global(.icon) { box-sizing: border-box; width: 40px; height: 42px; padding: 10px 8px 8px; border-radius: 20px 20px 8px 8px; background: var(--bg); color: var(--fg); }
+  .switch a:hover { background: var(--gri); }
+  .switch [aria-current], .switch [aria-current]:hover { background: var(--galben); color: var(--ink); }
+  .switch a:hover :global(.icon), .switch [aria-current] :global(.icon) { color: var(--galben); }
+
+  .results { padding-block: 48px calc(var(--space) + 24px); }
+  .reference-note { margin: 0 0 24px; }
+  .reference-note:has(+ #results[hidden]) { display: none; }
+  .filters { display: grid; grid-template-columns: 1.15fr 4fr; gap: 16px; padding: 28px; border-radius: var(--radius); background: var(--tint); }
+  @media (scripting: none) { .filters { display: none; } }
+  .more-filters { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 16px; }
+  #filter-toggle { display: none; align-self: end; }
+  #filter-count { display: grid; place-items: center; min-width: 24px; height: 24px; border-radius: 12px; background: var(--ink); color: var(--alb); font-size: .8438rem; }
+  .status { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 20px; min-height: 48px; margin-block: 40px 28px; }
+  .status h2 { font-size: 1.875rem; }
+  .status .more { margin-left: auto; }
+
+  /* A nem teljes kártyasor helyén egy képernyő vezet tovább. */
+  .ask { grid-column: span var(--span); display: flex; flex-direction: column; justify-content: space-between; min-height: 420px; padding: 36px; border-radius: var(--radius); }
+  .ask :global(.fata) { --e: clamp(34px, 3.6vw, 52px); flex: 1; color: var(--galben); }
+  .ask > div:last-child { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .ask h3 { font-size: 1.75rem; }
+  .ask b { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--galben); color: var(--ink); transition: transform var(--fast); }
+  .ask:is(:hover, :focus-visible) b { transform: translateX(6px); }
+
+  @media (max-width: 1119px) {
+    /* A hat irány görgetés nélkül látszik. */
+    .switch ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px var(--gap); padding-block: 18px; }
+    .filters { grid-template-columns: 1fr; }
+    .more-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ask { display: none; }
+  }
+  @media (max-width: 719px) {
+    .switch ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; padding-block: 14px; }
+    .switch a { font-size: .9375rem; padding-right: 10px; gap: 9px; }
+    .switch :global(.icon) { width: 34px; height: 38px; padding: 9px 7px 7px; border-radius: 17px 17px 7px 7px; }
+    .results { padding-block: 24px calc(var(--space) + 14px); }
+    .filters { grid-template-columns: minmax(0, 1fr) auto; gap: 14px 10px; padding: 16px; }
+    .more-filters { grid-column: 1 / -1; gap: 14px 12px; }
+    #filter-toggle { display: inline-flex; padding-inline: 16px; background: var(--alb); }
+    #filter-toggle:hover { background: var(--ink); }
+    .filters:not(.open) .more-filters { display: none; }
+    .status { margin-block: 24px 20px; }
+    .status h2 { font-size: 1.5rem; }
+    .field :is(input, select) { padding-left: 14px; }
+    .find input { padding-right: 38px; font-size: 1rem; }
+  }
+  @media (max-width: 374px) {
+    .more-filters { grid-template-columns: 1fr; }
+    .switch a { font-size: .875rem; gap: 7px; }
+  }
+</style>

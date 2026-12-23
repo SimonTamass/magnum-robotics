@@ -1,0 +1,699 @@
+{
+  "demo": true,
+  "categories": [
+    {
+      "slug": "livrare",
+      "name": "Livrare și transport",
+      "icon": "livrare",
+      "image": "robot-studio-bellabot",
+      "subcategories": [
+        {
+          "slug": "tavi",
+          "name": "Roboți cu tăvi"
+        },
+        {
+          "slug": "platforme",
+          "name": "Platforme mobile"
+        }
+      ],
+      "description": "Roboți care transportă comenzi, cutii și consumabile între puncte de lucru."
+    },
+    {
+      "slug": "curatenie",
+      "name": "Curățenie",
+      "icon": "curatenie",
+      "image": "robot-studio-cc1-pro",
+      "description": "Soluții pentru întreținerea pardoselilor din holuri, coridoare și spații de lucru."
+    },
+    {
+      "slug": "asistenta",
+      "name": "Asistență și orientare",
+      "icon": "asistenta",
+      "image": "robot-studio-greetingbot-mini",
+      "description": "Roboți care întâmpină vizitatorii și îi conduc la destinație."
+    },
+    {
+      "slug": "inspectie",
+      "name": "Inspecție",
+      "icon": "inspectie",
+      "image": "robot-studio-spot",
+      "description": "Platforme mobile pentru verificări vizuale pe trasee prestabilite."
+    },
+    {
+      "slug": "componente",
+      "name": "Componente",
+      "icon": "componente",
+      "image": "robot-studio-tfmini-s",
+      "visibility": {
+        "gtin": false
+      },
+      "description": "Senzori și module pentru integrarea într-un sistem robotic."
+    }
+  ],
+  "products": [
+    {
+      "slug": "robot-de-livrare",
+      "name": "BellaBot",
+      "category": "livrare",
+      "subcategory": "tavi",
+      "type": "Robot de serviciu",
+      "image": "robot-studio-bellabot",
+      "gallery": [
+        {
+          "image": "detaliu-studio-bellabot",
+          "label": "Detaliu"
+        },
+        {
+          "image": "robot-bellabot",
+          "label": "Producător"
+        },
+        {
+          "image": "detaliu-bellabot",
+          "label": "Ecran"
+        },
+        {
+          "image": "tavi-bellabot",
+          "label": "Tăvi"
+        }
+      ],
+      "optional": {
+        "brand": {
+          "visible": true,
+          "value": "PUDU"
+        }
+      },
+      "manufacturerUrl": "https://www.pudurobotics.com/en/products/bellabot",
+      "features": [
+        "Navigație autonomă",
+        "Detectarea obstacolelor",
+        "Transport pe tăvi"
+      ],
+      "applications": [
+        "hoteluri",
+        "clinici"
+      ],
+      "summary": "Livrează comenzile de la bucătărie la mese pe patru tăvi detașabile. Poate transporta până la 10 kg pe fiecare tavă.",
+      "benefits": [
+        "Personalul poate separa comenzile pe cele patru tăvi și poate scoate tăvile pentru curățare.",
+        "Trei camere RGB-D și un senzor LiDAR ajută robotul să ocolească obstacolele aflate la înălțimi diferite.",
+        "Echipa poate chema robotul din aplicație și poate schimba bateria între ture."
+      ],
+      "specs": [
+        {
+          "label": "Sarcină utilă maximă",
+          "value": "40 kg în total"
+        },
+        {
+          "label": "Sarcină pe tavă",
+          "value": "Maximum 10 kg"
+        },
+        {
+          "label": "Tăvi",
+          "value": "4, cu senzori în infraroșu"
+        },
+        {
+          "label": "Dimensiuni tavă",
+          "value": "41 × 50,01 cm"
+        },
+        {
+          "label": "Autonomie fără încărcătură",
+          "value": "13 h"
+        },
+        {
+          "label": "Viteză maximă",
+          "value": "1,2 m/s"
+        },
+        {
+          "label": "Unghi maxim de urcare",
+          "value": "5°"
+        },
+        {
+          "label": "Navigație",
+          "value": "SLAM vizual sau LiDAR"
+        },
+        {
+          "label": "Dimensiuni",
+          "value": "565 × 537 × 1 290 mm"
+        },
+        {
+          "label": "Masă proprie",
+          "value": "55 kg"
+        }
+      ],
+      "accessories": [
+        "Buton de apel",
+        "Ceas 4G pentru apelarea robotului"
+      ],
+      "featured": true,
+      "published": true
+    },
+    {
+      "slug": "platforma-de-transport",
+      "name": "T300 Standard",
+      "category": "livrare",
+      "subcategory": "platforme",
+      "type": "Platformă mobilă",
+      "image": "robot-studio-t300",
+      "gallery": [
+        {
+          "image": "detaliu-studio-t300",
+          "label": "Detaliu"
+        },
+        {
+          "image": "robot-t300",
+          "label": "Producător"
+        },
+        {
+          "image": "detaliu-t300",
+          "label": "Manevrare"
+        },
+        {
+          "image": "t300-fata",
+          "label": "Vedere frontală"
+        }
+      ],
+      "optional": {
+        "brand": {
+          "visible": true,
+          "value": "PUDU"
+        }
+      },
+      "manufacturerUrl": "https://www.pudurobotics.com/en/products/pudut300",
+      "features": [
+        "Navigație autonomă",
+        "Detectarea obstacolelor",
+        "Transport de cutii"
+      ],
+      "applications": [
+        "logistica",
+        "hoteluri"
+      ],
+      "summary": "Transportă până la 300 kg între depozit și punctele de lucru. La sarcină maximă, platforma are o autonomie de 8 ore.",
+      "benefits": [
+        "Platforma poate circula prin pasaje cu o lățime de cel puțin 60 cm.",
+        "Când se schimbă poziția unui post de lucru, echipa poate actualiza harta și destinațiile.",
+        "La manevrarea manuală, motorul asistă operatorul la împingerea platformei."
+      ],
+      "specs": [
+        {
+          "label": "Sarcină utilă maximă",
+          "value": "300 kg"
+        },
+        {
+          "label": "Autonomie la sarcină maximă",
+          "value": "8 h"
+        },
+        {
+          "label": "Autonomie fără încărcătură",
+          "value": "12 h"
+        },
+        {
+          "label": "Încărcare de la 0 la 90%",
+          "value": "2 h"
+        },
+        {
+          "label": "Lățime minimă de trecere",
+          "value": "60 cm"
+        },
+        {
+          "label": "Înălțime maximă a pragului",
+          "value": "20 mm"
+        },
+        {
+          "label": "Viteză maximă",
+          "value": "1,2 m/s"
+        },
+        {
+          "label": "Navigație",
+          "value": "SLAM vizual și LiDAR"
+        },
+        {
+          "label": "Dimensiuni",
+          "value": "835 × 500 × 1 350 mm"
+        },
+        {
+          "label": "Masă proprie",
+          "value": "65 kg"
+        }
+      ],
+      "configurations": [
+        "Transport autonom",
+        "Urmărirea altui robot",
+        "Împingere asistată electric"
+      ],
+      "featured": false,
+      "published": true
+    },
+    {
+      "slug": "robot-de-curatenie",
+      "name": "CC1 Pro",
+      "category": "curatenie",
+      "type": "Robot de serviciu",
+      "image": "robot-studio-cc1-pro",
+      "gallery": [
+        {
+          "image": "detaliu-studio-cc1-pro",
+          "label": "Detaliu"
+        },
+        {
+          "image": "robot-cc1-pro",
+          "label": "Producător"
+        },
+        {
+          "image": "detaliu-cc1-pro",
+          "label": "Perii"
+        },
+        {
+          "image": "statie-cc1-pro",
+          "label": "Stație opțională"
+        }
+      ],
+      "optional": {
+        "brand": {
+          "visible": true,
+          "value": "PUDU"
+        }
+      },
+      "manufacturerUrl": "https://www.pudurobotics.com/en/products/cc1-pro",
+      "features": [
+        "Navigație autonomă",
+        "Curățare umedă",
+        "Detectarea petelor"
+      ],
+      "applications": [
+        "hoteluri",
+        "clinici",
+        "logistica"
+      ],
+      "summary": "Mătură, aspiră, spală și șterge pardoselile. La curățarea integrală a unei zone acoperă între 700 și 1 000 m² pe oră.",
+      "benefits": [
+        "Pe covoare, robotul trece automat de la măturare și aspirare la aspirare simplă.",
+        "Camera din spate verifică podeaua după trecerea robotului. Dacă rămân pete, acesta poate curăța din nou locul respectiv.",
+        "Cu stația opțională, robotul poate reumple rezervorul de apă curată și evacua apa uzată."
+      ],
+      "specs": [
+        {
+          "label": "Curățare integrală",
+          "value": "700–1 000 m²/h"
+        },
+        {
+          "label": "Curățare punctuală",
+          "value": "1 500–3 000 m²/h"
+        },
+        {
+          "label": "Lățime de curățare cu peria laterală",
+          "value": "500 mm"
+        },
+        {
+          "label": "Lățime minimă de trecere",
+          "value": "70 cm"
+        },
+        {
+          "label": "Rezervoare",
+          "value": "15 l pentru apă curată și 15 l pentru apă uzată"
+        },
+        {
+          "label": "Autonomie la spălare",
+          "value": "5 h"
+        },
+        {
+          "label": "Autonomie la aspirare",
+          "value": "5 h la măturare și aspirare, 4 h pe covoare"
+        },
+        {
+          "label": "Autonomie la ștergere silențioasă",
+          "value": "9 h"
+        },
+        {
+          "label": "Timp de încărcare",
+          "value": "Aproximativ 3 h"
+        },
+        {
+          "label": "Dimensiuni",
+          "value": "629 × 552 × 695 mm"
+        },
+        {
+          "label": "Masă proprie",
+          "value": "75 kg"
+        }
+      ],
+      "accessories": [
+        "Stație opțională pentru încărcare și schimbarea apei"
+      ],
+      "featured": true,
+      "published": true
+    },
+    {
+      "slug": "robot-de-ghidare",
+      "name": "GreetingBot Mini",
+      "category": "asistenta",
+      "type": "Robot de serviciu",
+      "image": "robot-studio-greetingbot-mini",
+      "gallery": [
+        {
+          "image": "detaliu-studio-greetingbot-mini",
+          "label": "Detaliu"
+        },
+        {
+          "image": "robot-greetingbot-mini",
+          "label": "Producător"
+        },
+        {
+          "image": "detaliu-greetingbot-mini",
+          "label": "Ecran"
+        },
+        {
+          "image": "profil-greetingbot-mini",
+          "label": "Profil"
+        }
+      ],
+      "optional": {
+        "brand": {
+          "visible": true,
+          "value": "OrionStar"
+        }
+      },
+      "manufacturerUrl": "https://en.orionstar.com/mini.html",
+      "features": [
+        "Navigație autonomă",
+        "Ghidarea vizitatorilor",
+        "Interacțiune vocală"
+      ],
+      "applications": [
+        "clinici",
+        "hoteluri"
+      ],
+      "summary": "Întâmpină vizitatorii la recepție, afișează informații pe un ecran de 14″ și îi conduce la destinația aleasă.",
+      "benefits": [
+        "Cele șase microfoane identifică direcția din care vine vocea, iar robotul își întoarce ecranul spre interlocutor.",
+        "Pe traseu, senzorul LiDAR și camera de profunzime ajută robotul să ocolească obstacolele.",
+        "Când bateria scade sub 10%, robotul revine singur la stația de încărcare."
+      ],
+      "specs": [
+        {
+          "label": "Ecran",
+          "value": "14″ Full HD"
+        },
+        {
+          "label": "Rezoluție",
+          "value": "1 920 × 1 080 px"
+        },
+        {
+          "label": "Microfoane",
+          "value": "6, cu localizarea sursei sonore la 360°"
+        },
+        {
+          "label": "Sistem audio",
+          "value": "30 W, 5 module"
+        },
+        {
+          "label": "Lățime minimă de trecere",
+          "value": "55 cm"
+        },
+        {
+          "label": "Autonomie tipică în deplasare",
+          "value": "12 h"
+        },
+        {
+          "label": "Timp de încărcare cu robotul oprit",
+          "value": "Cel mult 4,5 h"
+        },
+        {
+          "label": "Dimensiuni",
+          "value": "410 × 410 × 1 000 mm"
+        },
+        {
+          "label": "Masă netă",
+          "value": "21 kg"
+        }
+      ],
+      "configurations": [
+        "Întâmpinare la recepție",
+        "Ghidare mobilă"
+      ],
+      "featured": true,
+      "published": true
+    },
+    {
+      "slug": "robot-de-inspectie",
+      "name": "Spot",
+      "category": "inspectie",
+      "type": "Platformă mobilă",
+      "image": "robot-studio-spot",
+      "gallery": [
+        {
+          "image": "detaliu-studio-spot",
+          "label": "Detaliu"
+        },
+        {
+          "image": "robot-spot",
+          "label": "Pe stație"
+        },
+        {
+          "image": "detaliu-spot",
+          "label": "Senzori"
+        },
+        {
+          "image": "spot-inspectie",
+          "label": "În fabrică"
+        }
+      ],
+      "optional": {
+        "brand": {
+          "visible": true,
+          "value": "Boston Dynamics"
+        }
+      },
+      "manufacturerUrl": "https://bostondynamics.com/products/spot/",
+      "features": [
+        "Trasee programate",
+        "Inspecție vizuală",
+        "Detectarea obstacolelor"
+      ],
+      "applications": [
+        "logistica"
+      ],
+      "summary": "Robot patruped pentru inspecții industriale. Urcă scări și poate transporta până la 20,43 kg de echipamente pe traseu.",
+      "benefits": [
+        "Echipa poate programa ronduri repetate pentru a compara observațiile din aceleași puncte de control.",
+        "Robotul își poate adapta traseul atunci când întâlnește un obstacol.",
+        "Pentru inspecții termice se poate monta o cameră suplimentară. Stația Spot Dock permite încărcarea între misiuni."
+      ],
+      "specs": [
+        {
+          "label": "Sarcină utilă maximă recomandată",
+          "value": "20,43 kg"
+        },
+        {
+          "label": "Autonomie medie",
+          "value": "90 min, în funcție de echipamente și de mediu"
+        },
+        {
+          "label": "Capacitatea bateriei",
+          "value": "564 Wh"
+        },
+        {
+          "label": "Viteză maximă",
+          "value": "1,6 m/s"
+        },
+        {
+          "label": "Înălțime maximă a treptei",
+          "value": "300 mm"
+        },
+        {
+          "label": "Înclinare maximă",
+          "value": "±30°"
+        },
+        {
+          "label": "Câmp vizual orizontal",
+          "value": "360°"
+        },
+        {
+          "label": "Grad de protecție",
+          "value": "IP54"
+        },
+        {
+          "label": "Dimensiuni în mers la înălțimea standard",
+          "value": "1 100 × 500 × 610 mm"
+        }
+      ],
+      "accessories": [
+        "Stație de încărcare Spot Dock",
+        "Cameră termică opțională"
+      ],
+      "configurations": [
+        "Control manual",
+        "Misiuni autonome"
+      ],
+      "featured": false,
+      "published": true
+    },
+    {
+      "slug": "senzor-de-proximitate",
+      "name": "TFmini-S",
+      "category": "componente",
+      "type": "Senzor",
+      "image": "robot-studio-tfmini-s",
+      "gallery": [
+        {
+          "image": "detaliu-studio-tfmini-s",
+          "label": "Detaliu"
+        },
+        {
+          "image": "robot-tfmini-s",
+          "label": "Producător"
+        },
+        {
+          "image": "tfmini-s-dimensiuni",
+          "label": "Dimensiuni"
+        }
+      ],
+      "optional": {
+        "brand": {
+          "visible": true,
+          "value": "Benewake"
+        }
+      },
+      "manufacturerUrl": "https://ai.benewake.com/en/products/tfmini-s/",
+      "features": [
+        "Măsurarea distanței",
+        "Frecvență reglabilă",
+        "Detecție într-un singur punct"
+      ],
+      "applications": [
+        "logistica"
+      ],
+      "summary": "Senzor LiDAR de proximitate pentru măsurători într-o singură direcție. Raza ajunge la 12 m pe o suprafață cu reflectivitate de 90%.",
+      "benefits": [
+        "Câmpul vizual de 2° permite măsurarea distanței într-o direcție precisă.",
+        "Frecvența de măsurare se poate adapta la ritmul în care controlerul citește datele.",
+        "La alegerea poziției de montare, ține cont că senzorul măsoară de la 10 cm în sus."
+      ],
+      "specs": [
+        {
+          "label": "Domeniu la reflectivitate de 90%",
+          "value": "0,1–12 m"
+        },
+        {
+          "label": "Domeniu la reflectivitate de 10%",
+          "value": "0,1–7 m"
+        },
+        {
+          "label": "Precizie la 25 °C pe o suprafață albă cu reflectivitate de 90%",
+          "value": "±6 cm între 0,1 și 6 m, ±1% între 6 și 12 m"
+        },
+        {
+          "label": "Rezoluție",
+          "value": "1 cm"
+        },
+        {
+          "label": "Câmp vizual",
+          "value": "2°"
+        },
+        {
+          "label": "Frecvență de măsurare",
+          "value": "1–1 000 Hz prin UART sau I/O, 1–100 Hz prin I²C"
+        },
+        {
+          "label": "Tensiune de alimentare",
+          "value": "5 ± 0,1 V"
+        },
+        {
+          "label": "Dimensiuni",
+          "value": "42 × 15 × 16 mm"
+        },
+        {
+          "label": "Masă",
+          "value": "5 ± 0,3 g"
+        }
+      ],
+      "featured": false,
+      "published": true
+    }
+  ],
+  "applications": [
+    {
+      "slug": "hoteluri",
+      "name": "Hoteluri",
+      "scene": {
+        "card": "card-studio-hoteluri",
+        "wide": "scena-studio-hoteluri"
+      },
+      "summary": "Livrarea comenzilor, orientarea oaspeților și curățenia în zonele comune.",
+      "problem": "În orele aglomerate, drumurile dintre bucătărie, recepție și sălile de evenimente ocupă timpul personalului care se ocupă de oaspeți.",
+      "benefits": [
+        "Comenzile pot fi grupate pe trasee între punctele de servire.",
+        "Oaspeții pot fi însoțiți de la recepție până la intrarea în sala aleasă.",
+        "Curățarea holurilor poate fi programată după încheierea evenimentelor."
+      ]
+    },
+    {
+      "slug": "clinici",
+      "name": "Clinici",
+      "scene": {
+        "card": "card-studio-clinici",
+        "wide": "scena-studio-clinici"
+      },
+      "summary": "Ghidarea vizitatorilor și transportul consumabilelor între zonele de lucru.",
+      "problem": "Într-o clădire cu mai multe cabinete, personalul de la recepție răspunde frecvent la întrebări despre trasee și coordonează mutarea consumabilelor.",
+      "benefits": [
+        "Vizitatorii pot selecta o destinație direct de la intrare.",
+        "Consumabilele pot circula pe trasee definite de personal.",
+        "Programul de curățenie poate fi adaptat orelor de acces."
+      ]
+    },
+    {
+      "slug": "logistica",
+      "name": "Logistică",
+      "scene": {
+        "card": "card-studio-logistica",
+        "wide": "scena-studio-logistica"
+      },
+      "summary": "Transportul cutiilor și verificarea vizuală a culoarelor din depozit.",
+      "problem": "Deplasările repetate dintre recepția mărfii, rafturi și zona de expediere se suprapun adesea cu verificările de rutină ale depozitului.",
+      "benefits": [
+        "Cutiile pot fi transportate între punctele stabilite pentru fiecare tură.",
+        "Personalul poate verifica imaginile colectate pe traseul de inspecție.",
+        "Curățarea se poate programa separat pentru fiecare culoar."
+      ]
+    }
+  ],
+  "services": [
+    {
+      "slug": "consultanta",
+      "name": "Consultanță",
+      "summary": "Analiza spațiului, a traseelor și a sarcinilor care se repetă în activitatea zilnică.",
+      "enabled": true
+    },
+    {
+      "slug": "demonstratii",
+      "name": "Demonstrații",
+      "summary": "Testarea unui robot într-un scenariu apropiat de activitatea echipei tale.",
+      "enabled": true
+    },
+    {
+      "slug": "instalare",
+      "name": "Instalare",
+      "summary": "Pregătirea spațiului, configurarea hărții și verificarea traseelor de lucru.",
+      "enabled": true
+    },
+    {
+      "slug": "instruire",
+      "name": "Instruire",
+      "summary": "Exerciții practice pentru pornirea robotului, alegerea traseelor și întreținerea zilnică.",
+      "enabled": true
+    },
+    {
+      "slug": "service",
+      "name": "Service",
+      "summary": "Identificarea cauzei unei defecțiuni și planificarea intervenției tehnice.",
+      "enabled": true
+    },
+    {
+      "slug": "inchiriere",
+      "name": "Închiriere",
+      "summary": "Utilizarea unui robot pentru un eveniment, un proiect temporar sau o perioadă de testare.",
+      "enabled": true
+    }
+  ]
+}

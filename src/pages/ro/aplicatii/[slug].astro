@@ -1,0 +1,48 @@
+---
+import Site from '../../../layouts/Site.astro';
+import Frame from '../../../components/Frame.astro';
+import ProductCard from '../../../components/ProductCard.astro';
+import Inquiry from '../../../components/Inquiry.astro';
+import { applications, products, modelForScene } from '../../../data/site';
+export function getStaticPaths() {
+  return applications.map(application => ({ params: { slug: application.slug }, props: { application } }));
+}
+const { application } = Astro.props;
+const relevant = products.filter(product => product.applications.includes(application.slug));
+---
+<Site title={application.name} crumbs={[{label:'Aplicații', href:'/ro/aplicatii/'}]}>
+  <section class="wrap page-title grid intro">
+    <div class="five stack">
+      <span class="label">Aplicații</span>
+      <h1>{application.name}</h1>
+      <p class="lead">{application.summary}</p>
+      <a class="btn" href="#inquiry">Discută un proiect ↓</a>
+    </div>
+    <div class="seven"><Frame model={modelForScene(application.slug)} scene caption="Robot în mediul de lucru" /></div>
+  </section>
+  <section class="wrap block grid challenge">
+    <div class="five stack"><h2>Provocarea</h2><p>{application.problem}</p></div>
+    <div class="seven stack"><h2>Beneficii</h2><ul class="bullets">{application.benefits.map(text => <li>{text}</li>)}</ul></div>
+  </section>
+  {relevant.length > 0 && <section class="wrap block">
+    <div class="section-head"><h2>Roboți pentru acest domeniu</h2><a href="/ro/roboti/" class="more">Vezi catalogul →</a></div>
+    <div class="tiles">{relevant.map(product => <ProductCard product={product} />)}</div>
+  </section>}
+  <section class="wrap block grid inquiry-block">
+    <div class="four stack">
+      <span class="label">{application.name}</span>
+      <h2>Descrie proiectul tău</h2>
+      <p>Ce activitate vrei să automatizezi? Spune-ne cum se desfășoară acum și ce ai vrea să schimbi.</p>
+    </div>
+    <div class="eight"><Inquiry application={application.name} /></div>
+  </section>
+</Site>
+<style>
+  .intro { align-items: center; padding-bottom: var(--space); }
+  .intro + .challenge { border-top: 1px solid var(--line); padding-top: var(--space); }
+  .stack { padding-right: 6%; }
+  @media(max-width:719px) {
+    .stack { padding-right: 0; }
+    .grid { row-gap: 28px; }
+  }
+</style>

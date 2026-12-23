@@ -1,0 +1,24 @@
+---
+import { links } from '@data/site';
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+/** A nyitott mobilmenü állóképe a designrendszer oldalához. Az élő változat a Site.astro fejlécében van. */
+---
+<div class="phone on w-rosu">
+  <div class="top"><Logo /><span class="btn">Solicită ofertă</span><span class="close"><span>Meniu</span><Icon name="close" size={22} /></span></div>
+  <ul>{links.map((link, i) => <li><a href={link.href}>{link.label}{i === 1 && <b aria-hidden="true"><i></i><i></i></b>}</a></li>)}</ul>
+</div>
+<style>
+  .phone { width: 390px; max-width: 100%; border-radius: var(--radius); overflow: hidden; }
+  .top { display: flex; align-items: center; gap: 8px; height: 72px; padding-inline: 20px; }
+  .top :global(.logo) { margin-right: auto; gap: 9px; }
+  .top :global(.logo svg) { width: 34px; height: 34px; }
+  .top :global(.logo span) { font-size: .9688rem; line-height: 1.02; }
+  .top :global(.logo b) { display: block; }
+  .top .btn { min-height: 46px; padding: 8px 17px; font-size: .9063rem; }
+  .close { display: flex; align-items: center; gap: 6px; padding-left: 6px; font-size: .9063rem; font-weight: 600; }
+  ul { list-style: none; padding: 20px 20px 36px; margin: 0; }
+  a { display: flex; align-items: center; justify-content: space-between; min-height: 70px; font-size: 1.875rem; font-stretch: 116%; font-weight: 700; line-height: 1.05; letter-spacing: -.035em; border-bottom: 1px solid var(--rule); }
+  a b { display: flex; gap: 11px; margin-right: 4px; } a i { width: 9px; height: 26px; border-radius: 5px; background: currentColor; }
+  li:last-child a { border: 0; }
+</style>

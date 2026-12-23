@@ -1,0 +1,228 @@
+---
+import { type Category, products, categories, categoryOf, applications, categoryPath } from '@data/site';
+import { productImage, CONCEPT } from '../data/media';
+import '../styles/filters.css';
+import Site from '../layouts/Site.astro';
+import Callout from './Callout.astro';
+import ProductCard from './ProductCard.astro';
+import Pic from './Pic.astro';
+import Icon from './Icon.astro';
+import Empty from './Empty.astro';
+interface Props { category?: Category; }
+const { category } = Astro.props;
+const items = products.filter(item => !category || item.category === category.slug);
+const children = category?.subcategories ?? [];
+const types = [...new Set(items.map(item => item.type))];
+const features = [...new Set(items.flatMap(item => item.features))];
+const domains = applications.filter(app => items.some(item => item.applications.includes(app.slug)));
+const crumbs = category ? [{ label: 'Roboți', href: '/ro/roboti/' }] : [];
+const title = category?.name ?? 'Catalog de roboți';
+const cast = (category ? items : products.filter(item => item.featured)).slice(0, 3);
+const selects = [
+  !category && { name: 'categorie', label: 'Categorie', all: 'Toate categoriile', options: categories.map(i => ({ value: i.slug, text: i.name })) },
+  children.length > 0 && { name: 'subcategorie', label: 'Subcategorie', all: 'Toate', options: children.map(i => ({ value: i.slug, text: i.name })) },
+  { name: 'tip', label: 'Tip', all: 'Toate tipurile', options: types.map(t => ({ value: t, text: t })) },
+  { name: 'domeniu', label: 'Domeniu', all: 'Toate domeniile', options: domains.map(i => ({ value: i.slug, text: i.name })) },
+  { name: 'functie', label: 'Funcționalitate', all: 'Toate funcțiile', options: features.map(f => ({ value: f, text: f })) }
+].filter(item => !!item);
+---
+<Site title={title} crumbs={crumbs}>
+  <div class="on-tencuiala head">
+    <div class="wrap grid heading">
+      <div class="seven intro">
+        <h1>{title}</h1>
+        <p class="lead">{category?.description ?? 'Caută după denumire sau restrânge lista în funcție de activitate și de spațiul de lucru.'}</p>
+      </div>
+      <div class:list={['five', 'cast', 'n' + cast.length]}>
+        {cast.map(item => <Pic name={productImage(item).image} alt={productImage(item).alt} sizes="(max-width: 719px) 60vw, 380px" eager />)}
+        <span class="concept">{CONCEPT}</span>
+      </div>
+    </div>
+  </div>
+
+  <nav class="switch" aria-label="Categorii">
+    <ul class="wrap">
+      <li><a href="/ro/roboti/" aria-current={!category ? 'page' : undefined}><Icon name="toate" size={24} />Toți roboții</a></li>
+      {categories.map(item => <li><a href={categoryPath(item.slug)} aria-current={category?.slug === item.slug ? 'page' : undefined}><Icon name={item.slug} size={24} />{item.name}</a></li>)}
+    </ul>
+  </nav>
+
+  <section class="wrap block results" aria-label="Selectare produse">
+    <form class="filters" id="filters" role="search">
+      <div class="field find">
+        <label for="f-q">Caută</label>
+        <Icon name="search" size={20} />
+        <input id="f-q" type="search" name="q" placeholder="Nume sau funcție" autocomplete="off" />
+      </div>
+      <button type="button" id="filter-toggle" class="btn secondary" aria-expanded="false" aria-controls="filter-more"><Icon name="sliders" size={20} />Filtre<b id="filter-count" hidden></b></button>
+      <div id="filter-more" class="more-filters" style={`--n:${selects.length}`}>
+        {selects.map(select => <div class="field">
+          <label for={'f-' + select.name}>{select.label}</label>
+          <select id={'f-' + select.name} name={select.name}>
+            <option value="">{select.all}</option>
+            {select.options.map(option => <option value={option.value}>{option.text}</option>)}
+          </select>
+          <Icon name="chevron" size={20} />
+        </div>)}
+      </div>
+    </form>
+    <div class="status">
+      <h2 id="count" aria-live="polite" aria-atomic="true">{items.length} {items.length === 1 ? 'rezultat' : 'rezultate'}</h2>
+      <ul id="chips" class="chips" aria-label="Filtre active" hidden></ul>
+      <button class="more" id="clear" type="button" hidden>Resetează filtrele</button>
+    </div>
+    <div id="results" class="tiles">
+      {items.map(item => <div data-categorie={item.category} data-subcategorie={item.subcategory ?? ''} data-tip={item.type}
+        data-domeniu={item.applications.join('|')} data-functie={item.features.join('|')}
+        data-q={[item.name, item.summary, categoryOf(item).name, item.type, ...item.features,
+          ...domains.filter(app => item.applications.includes(app.slug)).map(app => app.name)].join(' ')}>
+        <ProductCard product={item} />
+      </div>)}
+    </div>
+    <div id="empty" hidden><Empty /></div>
+  </section>
+  <Callout />
+</Site>
+<script is:inline>
+  (() => {
+    const form = document.getElementById('filters');
+    const cards = Array.from(document.querySelectorAll('#results > div'));
+    const controls = Array.from(form.elements).filter(el => el.name);
+    const chips = document.querySelector('#chips');
+    const clear = document.querySelector('#clear');
+    const toggle = document.querySelector('#filter-toggle');
+    const badge = document.querySelector('#filter-count');
+    const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+    const textOf = control => control.selectedOptions ? control.selectedOptions[0].textContent : '„' + control.value.trim() + '”';
+
+    function drawChips(active) {
+      chips.replaceChildren(...active.map(control => {
+        const item = document.createElement('li');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = textOf(control);
+        button.setAttribute('aria-label', 'Elimină filtrul ' + textOf(control));
+        button.addEventListener('click', () => { control.value = ''; update(); control.focus(); });
+        item.append(button);
+        return item;
+      }));
+      chips.hidden = clear.hidden = !active.length;
+      const count = active.filter(control => control.name !== 'q').length;
+      badge.hidden = !count;
+      badge.textContent = count;
+    }
+    const update = () => {
+      const url = new URL(location.href);
+      const filters = controls.map(control => {
+        const { name, value } = control;
+        control.classList.toggle('on', !!value);
+        if (value) url.searchParams.set(name, value); else url.searchParams.delete(name);
+        return [name, value];
+      });
+      let total = 0;
+      for (const card of cards) {
+        card.hidden = !filters.every(([name, value]) => !value || (name === 'q'
+          ? normalize(card.dataset.q).includes(normalize(value))
+          : card.dataset[name].split('|').includes(value)));
+        if (!card.hidden) total++;
+      }
+      document.querySelector('#count').textContent = total + (total === 1 ? ' rezultat' : ' rezultate');
+      document.querySelector('#empty').hidden = total !== 0;
+      document.querySelector('#results').hidden = total === 0;
+      drawChips(controls.filter(control => control.value.trim()));
+      if (url.href !== location.href) {
+        try { history.replaceState(history.state, '', url.href); } catch { /* Offline browser restriction. */ }
+      }
+    };
+    function restore() {
+      const params = new URLSearchParams(location.search);
+      for (const control of controls) {
+        control.value = params.get(control.name) || '';
+        if (control.selectedIndex === -1) control.selectedIndex = 0;
+      }
+      update();
+    }
+    function reset() { form.reset(); update(); form.elements.q.focus(); }
+    form.addEventListener('submit', event => { event.preventDefault(); update(); });
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+    clear.addEventListener('click', reset);
+    document.querySelector('#empty [data-reset]').addEventListener('click', reset);
+    toggle.addEventListener('click', () => {
+      const open = toggle.getAttribute('aria-expanded') !== 'true';
+      toggle.setAttribute('aria-expanded', String(open));
+      form.classList.toggle('open', open);
+    });
+    form.classList.add('ready');
+    window.addEventListener('popstate', restore);
+    restore();
+  })();
+</script>
+<style>
+  .head { overflow: hidden; }
+  .heading { align-items: end; min-height: 340px; }
+  .intro { align-self: center; padding-block: 24px 48px; }
+  .intro .lead { margin-top: 18px; }
+  .cast { position: relative; display: flex; justify-content: flex-end; align-self: end; height: 340px; }
+  .cast::before { content: ""; position: absolute; left: 0; right: -50vw; bottom: 13%; height: 2px; background: var(--azurit-600); opacity: .55; }
+  .cast :global(img) { position: relative; height: 100%; width: auto; aspect-ratio: 1; max-width: none; margin-left: -110px; }
+  .cast.n1 { justify-content: center; }
+  .cast.n1 :global(img) { margin: 0; }
+  .cast.n3 :global(img) { margin-left: -170px; }
+  .cast .concept { right: 0; bottom: 8px; padding: 0; background: none; }
+
+  /* Kategóriaváltó: ugyanaz a vonal és okker pont, mint a fejlécben */
+  .switch { background: var(--var); border-bottom: 1px solid var(--line); }
+  .switch ul { list-style: none; padding: 0; display: flex; justify-content: space-between; gap: 8px; }
+  .switch a { position: relative; display: flex; align-items: center; gap: 10px; min-height: 76px; font-size: 1rem; font-weight: 500; color: var(--muted); transition: color var(--fast); }
+  .switch a:hover { color: var(--azurit-600); }
+  .switch [aria-current] { color: var(--azurit-600); font-weight: 650; }
+  .switch [aria-current]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--azurit-600); }
+  .switch [aria-current]::before { content: ""; position: absolute; z-index: 1; left: 50%; bottom: -9px; width: 19px; height: 19px; margin-left: -9.5px; border-radius: 50%; background: var(--ocru); border: 4px solid var(--azurit-600); box-shadow: 0 0 0 2px var(--var); }
+
+  .results { padding-top: 44px; }
+  .filters { display: grid; grid-template-columns: 1.15fr 4fr; gap: 16px; }
+  .more-filters { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 16px; }
+  #filter-toggle { display: none; align-self: end; }
+  #filter-count { display: grid; place-items: center; min-width: 24px; height: 24px; border-radius: 12px; background: var(--azurit-600); color: var(--var); font-size: .8125rem; }
+  .status { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 20px; min-height: 48px; margin-block: 32px 24px; }
+  .status h2 { font-size: 1.5rem; }
+  .status .more { margin-left: auto; }
+  @media (max-width: 1119px) {
+    .heading, .cast { min-height: 0; height: auto; }
+    .cast { height: 280px; justify-content: center; }
+    .cast :global(img) { margin-left: -150px; margin-right: -20px; }
+    .cast.n3 :global(img) { margin-left: -190px; }
+    /* A hat irány görgetés nélkül látszik; az aktuálisat itt is az okker pont jelöli. */
+    .switch ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--gap); padding-block: 10px; }
+    .switch a { min-height: 52px; }
+    .switch [aria-current]::after { display: none; }
+    .switch [aria-current]::before { position: static; order: 2; margin: 0; flex: none; }
+    .filters { grid-template-columns: 1fr; }
+    .more-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 719px) {
+    .intro { padding-block: 20px 0; }
+    .cast { height: 270px; margin-inline: calc(var(--edge) * -1); }
+    .cast::before { left: 0; }
+    .cast .concept { right: var(--edge); }
+    .cast :global(img) { margin: 0 0 0 -120px; }
+    .cast.n3 :global(img) { margin-left: -158px; }
+    .cast.n2 :global(img:first-child), .cast.n3 :global(img:first-child) { margin-left: 0; }
+    .switch ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; padding-block: 10px; }
+    .switch a { min-height: 48px; font-size: .9375rem; line-height: 1.2; }
+    .results { padding-top: 28px; }
+    .filters { grid-template-columns: minmax(0, 1fr) auto; gap: 14px 10px; }
+    .more-filters { grid-column: 1 / -1; gap: 14px 12px; }
+    #filter-toggle { display: inline-flex; padding-inline: 16px; }
+    .filters.ready:not(.open) .more-filters { display: none; }
+    .status { margin-block: 20px 16px; }
+    .field :is(input, select) { padding-left: 14px; }
+  }
+  @media (max-width: 374px) {
+    .more-filters { grid-template-columns: 1fr; }
+    .switch ul { column-gap: 12px; }
+    .switch a { gap: 7px; font-size: .875rem; }
+    .switch :global(.icon) { width: 20px; height: 20px; }
+  }
+</style>

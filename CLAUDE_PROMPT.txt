@@ -1,0 +1,17 @@
+Tervezd meg a MAGNUM ROBOTICS román nyelvű weboldalának vizuális megjelenését a mellékelt Astro-drótvázra. A feladat a HexaLab-ajánlat 2. szakasza, a látványtervezés. A struktúrát és a működést már megterveztük. Most készítsd el az első, szerkeszthető, látványában kidolgozott designváltozatot.
+
+Olvasd el a CLAUDE.md, docs/OLDALTERV.md és docs/FUNKCIOK.md fájlokat. A START.html képpárokban mutatja az alapot. Az elozetes/index.html fájlban próbáld ki az útvonalakat és a Grilă kapcsolót. A forrás a src/ mappában van.
+
+A négy teljes oldaltípus mindegyikét dolgozd ki 1440 és 390 px szélességen, és ellenőrizd a köztes táblagépes elrendezést.
+1. Acasă — /ro/
+2. Kategória — /ro/roboti/categorie/livrare/
+3. Termék — /ro/roboti/robot-de-livrare/
+4. Alkalmazás — /ro/aplicatii/hoteluri/
+
+Egyetlen következetes, saját vizuális rendszert tervezz egy romániai B2B robotikai márkának. Legyen modern, műszaki és könnyen áttekinthető. Te válaszd meg a tipográfiát, palettát, képi irányt, kompozíciós részleteket, gombokat, kártyákat és finom mozgásokat. Tartsd meg a 12/8/4 oszlopos rácsot, a tartalmi sorrendet, a főmenüt és az útvonalakat. A rendszer a meglévő katalógusra, szolgáltatásokra és kapcsolatoldalra is legyen kiterjeszthető.
+
+A felület maradjon román. A fő művelet a „Solicită ofertă”. A termékoldalon maradjon meg az ajánlat, demonstráció és projekt három útvonala a kiválasztott robottal. Az alkalmazásoldalnak legyen saját, előre kitöltött űrlapja. Készíts komponenspéldákat a mobilmenüre, a szűrők és űrlapok állapotaira, a rövid termékadatlapra és a hozzájárulási sávra is. A szürke robotábrák, a színvilág és a szöveges logó munkaminták. A hiányzó gyári képeket jelöld, és írd meg, milyen anyag kell a helyükre. Ne találj ki termékspecifikációkat, ügyfélneveket vagy tanúsítványokat.
+
+A kicsomagolt projektben külön design/v1/ munkamappába tedd a szerkeszthető látványtervet, a nyolc megtekinthető nézetet, a komponensmintákat és a vizuális szabályok rövid leírását. A meglévő drótváz és a képernyőképek maradjanak meg összehasonlításhoz. Ha nincs fájlrendszer-hozzáférésed, adj önálló, szerkeszthető HTML/CSS-prototípust a négy oldal és a két képernyőméret közti váltással. Magyarul foglald össze a döntéseidet és a még hiányzó anyagokat.
+
+Ne hozz létre CMS-t, adminfelületet, látogatói AI-chatet vagy webshopot. Ne csatlakozz éles szolgáltatásokhoz, ne küldj űrlapot és ne publikálj. Két visszajelzési körre készülj. Most az első változatot add át véleményezésre, majd várj a visszajelzésre.

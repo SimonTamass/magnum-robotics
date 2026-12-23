@@ -1,0 +1,118 @@
+---
+import Site from '../../../layouts/Site.astro';
+import Frame from '../../../components/Frame.astro';
+import ApplicationCards from '../../../components/ApplicationCards.astro';
+import { products, categoryOf, categoryPath, requestPath, modelFor, extraFields } from '../../../data/site';
+export function getStaticPaths() {
+  return products.map(product => ({ params: { slug: product.slug }, props: { product } }));
+}
+const { product } = Astro.props;
+const category = categoryOf(product);
+const specs = [...product.specs, ...extraFields(product)];
+const media = product.mediaSlots;
+const crumbs = [{label:'Roboți',href:'/ro/roboti/'},{label:category.name, href:categoryPath(category.slug)}];
+const options = [
+  { title: 'Variante', values: product.variants },
+  { title: 'Accesorii', values: product.accessories },
+  { title: 'Configurații', values: product.configurations }
+].filter(option => option.values.length > 0);
+const slides = ['Ansamblu', 'Detaliu', 'În utilizare'];
+---
+<Site title={product.name} crumbs={crumbs} product={product}>
+  <section class="wrap page-title grid overview">
+    <div class="half stack info">
+      <a class="label" href={categoryPath(category.slug)}>{category.name}</a>
+      <h1>{product.name}</h1>
+      <p class="lead">{product.summary}</p>
+      <div class="actions">
+        <a class="btn" href={requestPath('oferta', product)}>Solicită ofertă ↗</a>
+        <a class="btn secondary" href={requestPath('demonstratie', product)}>Solicită demonstrație</a>
+        <a class="more" href={requestPath('proiect', product)}>Discută un proiect →</a>
+      </div>
+    </div>
+    <div class="half gallery" aria-label="Galerie demonstrativă" role="group">
+      {slides.map((slide, i) => <div data-slide hidden={i !== 0}>
+        <Frame model={modelFor(product)} scene={i === 2} />
+      </div>)}
+      <div class="views">
+        {slides.map((slide, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>{slide}</button>)}
+      </div>
+    </div>
+  </section>
+  <section class="wrap block grid facts">
+    <div class="five stack">
+      <h2>Avantaje</h2>
+      <ul class="bullets">{product.benefits.map(text => <li>{text}</li>)}</ul>
+    </div>
+    {specs.length > 0 && <div class="seven stack">
+      <h2 id="specs">Specificații tehnice</h2>
+      <table aria-labelledby="specs">
+        <tbody>
+          {specs.map(row => <tr><th scope="row">{row.label}</th><td>{row.value}</td></tr>)}
+        </tbody>
+      </table>
+    </div>}
+  </section>
+  {options.length > 0 && <section class="wrap block tiles">
+    {options.map(option => <div class="stack">
+      <h2>{option.title}</h2>
+      <ul class="bullets">{option.values.map(value => <li>{value}</li>)}</ul>
+    </div>)}
+  </section>}
+  {(media?.video || media?.pdf) && <section class="wrap block">
+    <div class="section-head"><h2>Materiale de prezentare</h2></div>
+    <div class="grid media">
+      {media.video && <div class="seven"><span class="label">Loc pentru video · 16:9</span></div>}
+      {media.pdf && <div class="five"><span class="label">Loc pentru broșura PDF</span></div>}
+    </div>
+  </section>}
+  {product.applications.length > 0 && <section class="wrap block">
+    <div class="section-head"><h2>Unde se folosește</h2><a class="more" href="/ro/aplicatii/">Toate aplicațiile →</a></div>
+    <ApplicationCards selected={product.applications} />
+  </section>}
+  <section class="band">
+    <div class="wrap section-head">
+      <h2>Vrei să vezi robotul în acțiune?</h2>
+      <a class="btn" href={requestPath('demonstratie', product)}>Solicită demonstrație ↗</a>
+    </div>
+  </section>
+</Site>
+<script is:inline>
+  (() => {
+    const buttons = document.querySelectorAll('.views button');
+    const slides = document.querySelectorAll('[data-slide]');
+    buttons.forEach((button, index) => button.addEventListener('click', () => {
+      buttons.forEach((item, i) => item.setAttribute('aria-pressed', String(i === index)));
+      slides.forEach((slide, i) => slide.hidden = i !== index);
+    }));
+  })();
+</script>
+<style>
+  .overview { align-items: center; padding-bottom: var(--space); }
+  .info { grid-column: 7 / -1; grid-row: 1; padding-left: 6%; }
+  .gallery { grid-row: 1; grid-column: 1 / 7; }
+  [data-slide]:nth-child(2) :global(.models) { transform: scale(1.9); transform-origin: center 20%; }
+  .views { display: flex; gap: 16px; }
+  .views button { min-height: 46px; font-size: .9rem; }
+  .views button[aria-pressed=true] { box-shadow: inset 0 -2px; font-weight: 600; }
+  .page-title + .facts { border-top: 1px solid var(--line); padding-top: var(--space); }
+  .facts .seven { grid-column: 7 / -1; }
+  table { width: 100%; text-align: left; border-collapse: collapse; table-layout: fixed; }
+  th, td { padding: 14px 12px; border-block: 1px solid var(--line); overflow-wrap: anywhere; vertical-align: top; }
+  th { width: 45%; font-weight: 600; background: var(--soft); }
+  .media > div { background: var(--soft); display: grid; place-items: center; min-height: 130px; border: 1px dashed #92a2ac; }
+  .media .seven { aspect-ratio: 16 / 9; width: 100%; }
+  @media(max-width:1119px) {
+    .info,.facts .seven { grid-column: 5 / -1; padding-left: 0; }
+    .gallery { grid-column: 1 / 5; }
+    .actions { justify-content: flex-start; }
+  }
+  @media(max-width:719px) {
+    .overview,.facts { row-gap: 28px; }
+    .info,.gallery,.facts .seven { grid-row: auto; grid-column: 1 / -1; }
+    .actions .btn { flex: 1 1 180px; }
+    .actions .more { align-self: start; }
+    .views { justify-content: space-between; gap: 6px; }
+    th,td { font-size: .94rem; padding: 12px 8px; }
+  }
+</style>

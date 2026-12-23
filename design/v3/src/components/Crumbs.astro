@@ -1,0 +1,21 @@
+---
+interface Props { items: { label: string; href: string }[]; current: string; world: string; }
+const { items, current, world } = Astro.props;
+---
+<nav class:list={['crumbs', 'w-' + world]} aria-label="Parcurs">
+  <ol class="wrap">
+    <li><a href="/ro/">Acasă</a></li>
+    {items.map(item => <li><a href={item.href}>{item.label}</a></li>)}
+    <li><span aria-current="page">{current}</span></li>
+  </ol>
+</nav>
+<style>
+  /* A nyitószakasz fölött ül, annak a hátterén. */
+  .crumbs { position: absolute; z-index: 3; top: var(--crumbs, 0px); left: 0; right: 0; color: var(--fg); pointer-events: none; }
+  ol { list-style: none; padding: 14px 0 0; display: flex; flex-wrap: wrap; align-items: center; font-size: .9375rem; }
+  li { display: flex; align-items: center; min-height: 32px; pointer-events: auto; color: var(--soft); }
+  li + li::before { content: ""; width: 7px; height: 7px; margin-inline: 12px 14px; border-top: 2px solid currentColor; border-right: 2px solid currentColor; transform: rotate(45deg); }
+  a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  span { font-weight: 600; color: var(--fg); }
+  @media (max-width: 719px) { ol { padding-top: 8px; font-size: .875rem; flex-wrap: nowrap; white-space: nowrap; } li { flex: none; } li:last-child { flex: 0 1 auto; min-width: 0; } li:last-child span { overflow: hidden; text-overflow: ellipsis; } li + li::before { width: 6px; height: 6px; margin-inline: 7px 9px; } li { min-height: 28px; } }
+</style>

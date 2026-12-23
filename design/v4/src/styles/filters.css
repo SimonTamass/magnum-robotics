@@ -1,0 +1,14 @@
+/* Szűrőmezők és aktív szűrők. A katalógus és a /sistem/ állapotmintái közösen használják. */
+.field { position: relative; }
+.field label { display: block; margin-bottom: 8px; font-size: .9375rem; font-weight: 600; }
+.field :is(input, select) { appearance: none; width: 100%; height: 56px; padding: 0 44px 0 18px; border: 1px solid var(--line-strong); border-radius: var(--radius-s); background: var(--alb); color: var(--ink); font-size: 1rem; text-overflow: ellipsis; transition: border-color var(--fast), background-color var(--fast), box-shadow var(--fast); }
+.field input::placeholder { color: var(--muted); opacity: 1; }
+.field :is(input, select):hover { border-color: var(--ink); }
+.field :is(input, select):focus-visible { outline-offset: 0; border-color: var(--ink); border-radius: var(--radius-s); }
+.field .icon { position: absolute; right: 14px; bottom: 18px; pointer-events: none; }
+.field .on { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); font-weight: 650; }
+
+.chips { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 16px 0 18px; border-radius: 22px; background: var(--ink); color: var(--alb); font-size: .9375rem; font-weight: 600; transition: background-color var(--fast), color var(--fast); }
+.chips button::after { content: ""; width: 12px; height: 12px; background: linear-gradient(45deg, transparent 42%, currentColor 42% 58%, transparent 58%), linear-gradient(-45deg, transparent 42%, currentColor 42% 58%, transparent 58%); }
+.chips button:hover { background: var(--ink); color: var(--alb); }
