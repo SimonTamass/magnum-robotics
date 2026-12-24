@@ -1,0 +1,67 @@
+name: Technical preview review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'website/**'
+      - '.github/workflows/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preview-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: github.repository_id == '1508697682' && github.event.pull_request.head.repo.id == github.event.repository.id
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: website
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+      CANDIDATE: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          sparse-checkout: website
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: test "$(git rev-parse HEAD)" = "$CANDIDATE"
+      - run: npm ci --no-fund --no-audit
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+        env:
+          SITE_MODE: preview
+          ADMIN_HOSTED: '1'
+          SITE_URL: ${{ vars.PREVIEW_URL }}
+      # For review only. No environment, deployment credential or activation step.
+      - name: Record Linux build for independent comparison
+        run: |
+          printf '%s\n' "$CANDIDATE" > REVISION
+          mkdir -p "$RUNNER_TEMP/preview/src/data"
+          node --input-type=module <<'NODE'
+          import {readFileSync, writeFileSync} from 'node:fs';
+          import {previewCatalog} from './ops/policy.mjs';
+          const catalog = previewCatalog(JSON.parse(readFileSync('src/data/catalog.json')));
+          writeFileSync(process.env.RUNNER_TEMP + '/preview/src/data/catalog.json', JSON.stringify(catalog), {flag: 'wx'});
+          NODE
+          tar --format=ustar -czf ../candidate.tar.gz REVISION dist -C "$RUNNER_TEMP/preview" src/data/catalog.json
+          sha256sum ../candidate.tar.gz >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: technical-preview-${{ github.event.pull_request.head.sha }}
+          path: candidate.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+      - name: Check separately installed runtime
+        run: node ops/hosted/check-runtime.mjs

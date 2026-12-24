@@ -2,12 +2,15 @@ import { strict as assert } from 'node:assert';
 import { mkdir, writeFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { testApp, origin, engine } from './test-app.mjs';
+import { errorStatus } from '../server/error-pages.mjs';
+import { checkErrorPages } from './check-error-pages.mjs';
 import { products, categories, applications, requestPath, searchText } from '../src/data/site.ts';
 
 const folder=engine==='chromium' ? 'reports' : 'reports/'+engine;
 await mkdir(folder+'/screens',{recursive:true});
 await testApp(async ({launch,release})=>{
   const browser=await launch();
+  await checkErrorPages(browser,origin,folder+'/screens',release.mode==='local' && !!release.local);
   const context=await browser.newContext({reducedMotion:'reduce'});
   const page=await context.newPage();
   const issues=[];
@@ -37,7 +40,7 @@ await testApp(async ({launch,release})=>{
   assert.equal((await fetch(origin+'/.release.json')).status,404);
   assert.equal((await fetch(origin+'/ro/absent/')).status,404);
   assert.match((await fetch(origin+'/ro/')).headers.get('content-security-policy'),/script-src 'self'/);
-  const routes=Object.keys(release.hashes).filter(k=>k!=='/404.html').map(k=>k.replace(/index\.html$/,''));
+  const routes=Object.keys(release.hashes).filter(k=>!errorStatus(k)).map(k=>k.replace(/index\.html$/,''));
   for(const path of routes) {
     await open(path);
     for(const width of [ 320,390,720,834,1024,1120,1440]) {

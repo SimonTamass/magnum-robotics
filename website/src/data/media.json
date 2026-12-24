@@ -1,4 +1,13 @@
 {
+  "magnum-robotics": {
+    "w": 800,
+    "h": 267,
+    "widths": [
+      800
+    ],
+    "alt": "Magnum Robotics",
+    "concept": true
+  },
   "cap-robot": {
     "w": 1254,
     "h": 1254,

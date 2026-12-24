@@ -5,6 +5,7 @@ import extendedFont from '@fontsource-variable/mona-sans/files/mona-sans-latin-e
 import '../styles/tokens.css';
 import { metadata, production } from '@data/meta';
 import { demo } from '@data/content.json';
+import { editorialPages } from '@data/pages';
 import '../styles/base.css';
 import type { Product } from '@data/site';
 import { links, legal, categories, categoryPath, products, catalogIndex, productPath } from '@data/site';
@@ -33,7 +34,15 @@ const versions = translations.variants(path);
 const alternates = translations.alternates(path, origin);
 const source = translated?.source ?? path;
 const nav = links.map(item => ({ ...translations.link(item.href, locale, item.label), source: item.href }));
-if (locale === 'ro') nav.splice(2, 0, { label:'Ghid de alegere', href:'/ro/ghid/', source:'/ro/ghid/', fallback:false });
+if (locale === 'ro' && !nav.some(item => item.source === '/ro/ghid/')) {
+  nav.splice(2, 0, { label:'Ghid de alegere', href:'/ro/ghid/', source:'/ro/ghid/', fallback:false });
+}
+const footerLinks = nav.slice(1);
+for (const page of editorialPages) {
+  if (!nav.some(item => item.source === page.href)) {
+    footerLinks.push({ ...translations.link(page.href, locale, page.title), source: page.href });
+  }
+}
 const policies = legal.map(item => translations.link('/ro/' + item.slug + '/', locale, item.name));
 const active = (href: string) => source === href || (href !== '/ro/' && source.startsWith(href));
 const meta = metadata(Astro.url, origin, title, product);
@@ -71,6 +80,10 @@ const studioBlue = '.20 .14 .66 0 0   .03 .54 .43 0 0   .63 .49 -.12 0 0';
         választja ki, az atop megőrzi a kivágott robotok átlátszó széleit. */}
     <svg width="0" height="0" aria-hidden="true" style="position:absolute">
       <defs>
+        {/* Sötét felületen a fehér háttér átlátszó, a sötétkék felirat fehér, a türkiz megmarad. */}
+        <filter id="logo-light" color-interpolation-filters="sRGB">
+          <feColorMatrix values="1.46 -1.46 0 0 1.12   .32 -.32 0 0 1.02   .4 -.4 0 0 1.03   -1.08 0 0 1.025 0" />
+        </filter>
         <filter id="studio-blue" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
           <feColorMatrix values={studioBlue + ' 0 10 -10 0 0'} />
           <feComposite in2="SourceGraphic" operator="atop" />
@@ -124,7 +137,7 @@ const studioBlue = '.20 .14 .66 0 0   .03 .54 .43 0 0   .63 .49 -.12 0 0';
     <footer class="on w-grafit pult">
       <div class="wrap grid foot">
         <div class="foot-brand"><Logo href={href('/ro/')} label="MAGNUM ROBOTICS" /><a class="btn" href={quoteHref('oferta', product)}>{labels.quote}</a></div>
-        <nav aria-label={labels.sitemap}><ul>{nav.slice(1).map(link => <li><a href={link.href} hreflang={link.fallback ? 'ro' : undefined}>{link.label}</a></li>)}
+        <nav aria-label={labels.sitemap}><ul>{footerLinks.map(link => <li><a href={link.href} hreflang={link.fallback ? 'ro' : undefined}>{link.label}</a></li>)}
           {locale === 'ro' && products.length > 1 && <li><a href="/ro/compara/">Compară modele</a></li>}
           {locale === 'ro' && <li><a href="/ro/#intrebari">Întrebări frecvente</a></li>}
         </ul></nav>
@@ -337,7 +350,6 @@ const studioBlue = '.20 .14 .66 0 0   .03 .54 .43 0 0   .63 .49 -.12 0 0';
   .site-head.over + main { --crumbs:96px; }
   .nav-row { border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
   .site-head.over:not(.solid, .open, .opaque) { background: transparent; }
-  .site-head.over :global(:is(.ochi, .picior)) { fill: var(--bg); }
   .nav-row { display: flex; align-items: center; gap: 24px; height: 96px; }
   #navigation { margin-inline: auto; height: 100%; }
   #navigation ul { list-style: none; padding: 0; display: flex; height: 100%; gap: clamp(17px, 2vw, 32px); }
@@ -345,7 +357,13 @@ const studioBlue = '.20 .14 .66 0 0   .03 .54 .43 0 0   .63 .49 -.12 0 0';
   .mark { color:var(--semnal); position: absolute; left: 50%; bottom: 20px; display: flex; gap: 5px; margin-left: -5.5px; }
   .mark i { width: 3px; height: 9px; border-radius: 2px; background: currentColor; transform: scaleY(0); transition: transform var(--fast); }
   #navigation a:is(:hover, [aria-current]) .mark i { transform: none; }
-  .quote { min-height: 46px; gap: 12px; padding-inline: 22px; font-size: .9375rem; }
+  #navigation a, .foot nav a { overflow-wrap: anywhere; }
+  @media (min-width: 1120px) {
+    #navigation { min-width: 0; overflow-x: auto; scrollbar-width: thin; }
+    #navigation ul { width: max-content; }
+    #navigation a:focus-visible { outline-offset: -2px; }
+  }
+  .quote { flex: none; min-height: 46px; gap: 12px; padding-inline: 22px; font-size: .9375rem; }
   #menu-button { display: none; }
   #search-button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; transition: background-color var(--fast); }
   #search-button:focus-visible { outline-offset: -1px; }
@@ -412,19 +430,15 @@ const studioBlue = '.20 .14 .66 0 0   .03 .54 .43 0 0   .63 .49 -.12 0 0';
   .legal-note { font-size: .8125rem; border-top: 1px solid var(--rule); padding: 18px 0 24px; }
   .foot > * { grid-column: span 2; }
   .foot > .foot-brand { grid-column: span 6; display: flex; flex-direction: column; align-items: flex-start; gap: 36px; }
-  .foot-brand :global(.logo) { gap: 20px; }
-  .foot-brand :global(.logo svg) { width: 72px; height: 72px; }
-  .foot-brand :global(.logo span) { font-size: 2.125rem; line-height: 1; }
-  .foot-brand :global(.logo b) { display: block; }
+  .foot-brand { --logo-width: 268px; }
   .foot ul { list-style: none; padding: 0; }
   .foot nav :is(a, button) { display: inline-flex; align-items: center; min-height: 40px; font-size: 1rem; text-align: left; color: var(--soft); text-decoration: underline transparent; text-decoration-thickness: 2px; text-underline-offset: 6px; transition: color var(--fast), text-decoration-color var(--fast); }
   .foot nav :is(a, button):hover { color: var(--alb); text-decoration-color: var(--albastru-luminos); }
 
   @media (min-width: 1120px) and (max-width: 1359px) {
-    .nav-row { gap: 10px; }
+    .nav-row { gap: 10px; --logo-width: 174px; }
     #navigation ul { gap: clamp(12px,1.3vw,18px); }
     #navigation a {font-size:.875rem; white-space:nowrap;}
-    .nav-row > :global(.logo span) {font-size:1.04rem;}
     .quote {padding-inline:16px; font-size:.875rem;}
   }
   @media (max-width: 1119px) {
@@ -447,7 +461,7 @@ const studioBlue = '.20 .14 .66 0 0   .03 .54 .43 0 0   .63 .49 -.12 0 0';
     .foot > nav:last-child, .foot > nav:nth-last-child(2) { grid-column: span 3; }
   }
   @media (max-width: 719px) {
-    .nav-row { height: 72px; gap: 8px; }
+    .nav-row { height: 72px; gap: 8px; --logo-width: 176px; }
     .site-head.over { margin-bottom: -72px; }
     .site-head.over + main { --crumbs:72px; }
     .quote { min-height: 46px; padding: 8px 17px; font-size: .9063rem; }
@@ -456,8 +470,7 @@ const studioBlue = '.20 .14 .66 0 0   .03 .54 .43 0 0   .63 .49 -.12 0 0';
     .foot { padding-block: 52px 56px; row-gap: 32px; }
     .foot > *, .foot > nav:last-child { grid-column: 1 / -1; }
     .foot > .foot-brand { flex-wrap: wrap; gap: 24px; }
-    .foot-brand :global(.logo svg) { width: 54px; height: 54px; } .foot-brand :global(.logo) { gap: 14px; }
-    .foot-brand :global(.logo span) { font-size: 1.5rem; }
+    .foot-brand { --logo-width: 210px; }
     .foot > nav:nth-child(2), .foot > nav:nth-last-child(2) { grid-column: span 2; }
     .foot nav :is(a, button) { min-height: 44px; }
   }
@@ -466,14 +479,11 @@ const studioBlue = '.20 .14 .66 0 0   .03 .54 .43 0 0   .63 .49 -.12 0 0';
     #menu-button span { display: none; }
     #menu-button { min-width: 44px; padding: 0; justify-content: center; }
   }
-  @media (max-width: 399px) {
+  @media (max-width: 419px) {
     .quote { padding-inline: 12px; font-size: .8438rem; }
   }
   @media (max-width: 359px) {
     .nav-row { gap: 2px; }
-    .nav-row > :global(.logo) { gap: 6px; }
-    .nav-row > :global(.logo svg) { width: 28px; height: 28px; }
-    .nav-row > :global(.logo span) { font-size: .8125rem; }
     .quote { padding-inline: 7px; font-size: .8125rem; }
   }
   @keyframes menu-in { from { clip-path: inset(100% 0 0 0 round 50% 50% 0 0 / 40vw 40vw 0 0); } to { clip-path: inset(0 0 0 0 round 0 0 0 0 / 0 0 0 0); } }

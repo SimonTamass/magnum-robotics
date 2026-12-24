@@ -1,7 +1,7 @@
 ---
 import { languageFor } from '../i18n';
 import { type Product, categoryOf, products, productPath } from '@data/site';
-import { productImage } from '../data/media';
+import { CONCEPT, imageInfo, productImage } from '../data/media';
 import Poarta from './Poarta.astro';
 import Icon from './Icon.astro';
 /** light: világos díszlet, ha két azonos színű kártya kerülne egymás mellé */
@@ -9,13 +9,14 @@ interface Props { product: Product; light?: boolean; application?: string; }
 const { product, light, application } = Astro.props;
 const href = productPath(product.slug);
 const { image, alt } = productImage(product);
+const photo = imageInfo(image);
 const category = categoryOf(product);
 const { t, copy, href: localHref, quoteHref, locale } = languageFor(Astro.url.pathname);
 ---
 <article class="card">
   <a href={localHref(href)} class="identity" data-portal={product.category}>
     <Poarta image={image} alt={copy(alt)} light={light} step={'produs-' + product.slug} sizes="(max-width: 719px) 92vw, (max-width: 1119px) 46vw, 400px" />
-    <span class="kind"><Icon name={category.icon ?? 'toate'} size={20} />{copy(category.name)}</span>
+    <span class="kind"><Icon name={category.icon ?? 'toate'} size={20} />{copy(category.name)}{photo.concept && !photo.manufacturerImage && ' · ' + t(CONCEPT)}</span>
     <h3>{product.identifiers.brand && product.identifiers.brand + ' '}{copy(product.name)}</h3>
   </a>
   <p>{copy(product.summary)}</p>

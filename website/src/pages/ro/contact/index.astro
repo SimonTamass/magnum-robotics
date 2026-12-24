@@ -21,7 +21,7 @@ const { t, copy, title, lead, href, locale } = languageFor(Astro.url.pathname);
       {contact.phone && <p><a href={'tel:' + contact.phone.replace(/[^+0-9]/g, '')}>{contact.phone}</a></p>}
       {contact.address && <p>{contact.address}</p>}
       {contact.hours && <p>{copy(contact.hours)}</p>}
-      {demo && !hasContact && locale === 'ro' && <div class="notice-demo"><h2>Formular de test</h2><p>Folosește date fictive. În această versiune, mesajul nu ajunge la echipa MAGNUM.</p></div>}
+      {demo && !hasContact && locale === 'ro' && <div class="notice-demo"><h2>Formular de test</h2><p>Folosește doar date fictive. Nu include informații personale sau confidențiale în mesaj.</p></div>}
       <a class="more" href={href('/ro/confidentialitate/')}>{t("Confidențialitate")}<Icon name="right" size={18} /></a>
     </div>
     <div class="eight"><div class="inquiry-box w-alb"><Inquiry /></div></div>

@@ -13,6 +13,7 @@ if (release.mode !== 'preview' || !release.local || !release.origin.startsWith('
 }
 const env = {
   SITE_MODE:'preview', SITE_URL:release.origin, ADMIN_HOSTED:'1',
+  INQUIRY_RELAY:'loopback', MAIL_FROM:process.env.MAIL_FROM,
   RELEASE_SHA:readFileSync(resolve(root,'REVISION'),'utf8').trim(),
   ADMIN_DATA_DIR:resolve('state'), ADMIN_SETUP_SHA256:readFileSync('state/setup.sha256','utf8').trim()
 };

@@ -3,6 +3,49 @@ import { strict as assert } from 'node:assert';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 
+export function checkEditorialPages(pages, navigation, seo) {
+  assert(Array.isArray(pages) && pages.length <= 100, 'Expected an array of at most 100 editorial pages');
+  // The trusted content validator runs in a sparse checkout without server code.
+  const taken = new Set(['login','register','autentificare','inregistrare','signin','signup','sign-in','sign-up',
+    'index', '404', 'api', 'admin', 'healthz', 'ghid', 'compara', 'roboti',
+    'aplicatii', 'servicii', 'despre-noi', 'contact', ...navigation.legal.map(page => page.slug)]);
+  const links = new Set(navigation.links.map(link => link.href));
+  const destinations = new Set(Object.values(seo.redirects));
+  function record(value, fields) {
+    assert(value && typeof value === 'object' && !Array.isArray(value) &&
+      Object.keys(value).length === fields.length && fields.every(field => Object.hasOwn(value, field)),
+      'Unexpected or missing editorial page fields');
+  }
+  function plain(value, limit, multiline = false) {
+    assert(typeof value === 'string' && value.length > 0 && value.length <= limit && value.trim() === value &&
+      !/[<>\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(multiline ? value.replaceAll('\n', '') : value),
+      'Expected plain editorial page text');
+  }
+  for (const page of pages) {
+    record(page, ['slug', 'title', 'lead', 'sections', 'published']);
+    const {slug} = page;
+    assert(typeof slug === 'string' && slug.length <= 80 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) &&
+      !/^(?:con|prn|aux|nul|com\d|lpt\d)$/.test(slug), 'Invalid editorial page slug');
+    const href = '/ro/' + slug + '/';
+    assert(!taken.has(slug) && !Object.hasOwn(seo.redirects, href), 'Duplicate or reserved editorial page URL');
+    taken.add(slug);
+    assert(typeof page.published === 'boolean', 'Expected editorial page publication flag');
+    if (!page.published) {
+      assert(!links.has(href) && !Object.hasOwn(seo.pages, href) && !destinations.has(href),
+        'Remove menu, SEO and redirect references to draft editorial pages');
+    }
+    plain(page.title, 120);
+    plain(page.lead, 500);
+    assert(Array.isArray(page.sections) && page.sections.length >= 1 && page.sections.length <= 30,
+      'Expected 1 to 30 editorial sections');
+    for (const section of page.sections) {
+      record(section, ['heading', 'text']);
+      plain(section.heading, 160);
+      plain(section.text, 5000, true);
+    }
+  }
+}
+
 export function checkSite({ content, navigation, seo, media }, env) {
   const mode = env.SITE_MODE || 'local';
   assert(['local','preview','production'].includes(mode), 'Invalid SITE_MODE');
@@ -15,6 +58,7 @@ export function checkSite({ content, navigation, seo, media }, env) {
     assert(typeof value === 'string' && value.trim().length && value.length <= limit, 'Invalid '+name);
   }
   const route = s => /^\/ro\/(?:[a-z0-9-]+\/)*$/.test(s);
+  checkEditorialPages(content.pages, navigation, seo);
   for (const field of ['title','lead','directions','domains','featured']) text(content.home[field], 'home.'+field);
   for (const key of ['services','applications']) text(content[key],key);
   for (const key of ['lead','body']) text(content.about[key],'about.'+key,3000);
@@ -34,6 +78,9 @@ export function checkSite({ content, navigation, seo, media }, env) {
   }
   const c = content.contact;
   text(c.lead,'contact lead');
+  const modes = ['contact','demonstratie','oferta','proiect'];
+  assert.deepEqual(Object.keys(c.hints).sort(), modes, 'Expected one help text for each form mode');
+  for (const key of modes) text(c.hints[key], 'contact.hints.' + key, 250);
   if(live || c.email) assert(/^[^\s@<>?&]+@[^\s@<>?&]+\.[a-z]{2,}$/i.test(c.email),'Invalid contact email');
   if(live || c.phone) assert(/^\+?[0-9 ().-]{7,30}$/.test(c.phone),'Invalid phone');
   if(live) {

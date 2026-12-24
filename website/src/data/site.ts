@@ -65,10 +65,20 @@ function resolveCategory(groups: Category[], slug: string) {
   return match;
 }
 
+// Incomplete drafts stay in the source catalog and never reach page templates.
+type ProductRecord = Pick<SourceProduct, 'slug' | 'name' | 'published'> & Partial<SourceProduct>;
+function publishable(item: ProductRecord): item is SourceProduct {
+  if (item.published !== true) return false;
+  if (!item.category || !item.type || !item.summary || !item.image || typeof item.featured !== 'boolean') {
+    throw new Error('Fișă de produs incompletă: ' + item.slug);
+  }
+  return true;
+}
+
 // Copy only public fields. A category or subcategory can veto an identifier,
 // but can never publish one that the individual product has not approved.
-export function publishedProducts(source: SourceProduct[], groups: Category[]) {
-  return source.filter(item => item.published === true).map(item => {
+export function publishedProducts(source: ProductRecord[], groups: Category[]) {
+  return source.filter(publishable).map(item => {
     const category = resolveCategory(groups, item.category);
     const child = category.subcategories?.find(group => group.slug === item.subcategory);
     if (item.subcategory && !child) throw new Error('Subcategorie necunoscută: ' + item.slug);

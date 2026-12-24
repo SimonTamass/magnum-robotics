@@ -176,6 +176,99 @@ test('simulated preview accepts fictional requests and never creates storage', a
   assert.deepEqual(await readdir(temp.dir), []);
 });
 
+async function hostedPreview(t, notify) {
+  const temp = await temporary();
+  const env = { SITE_MODE:'preview', SITE_URL:'https://preview.test', ADMIN_HOSTED:'1', ADMIN_DATA_DIR:temp.dir };
+  const app = await launch(env, root, { notificationFactory: () => notify });
+  t.after(async () => { await app.close(); await temp.remove(); });
+  return { ...app, dir:temp.dir };
+}
+
+test('hosted preview invalidates open forms when notifications are enabled, redirected or disabled', async t => {
+  const sent = [];
+  const app = await hostedPreview(t, async (...args) => sent.push(args));
+  assert.equal(app.api.notificationsAvailable, true);
+  for (const recipient of ['first@example.test', 'second@example.test', '']) {
+    const form = await app.form();
+    app.setRecipient(recipient);
+    const response = await app.post(form);
+    assert.equal(response.status, 422);
+    assert.deepEqual(response.data, { error:'challenge', fields:['answer'] });
+  }
+  assert.equal(await app.api.total(), 0);
+  assert.deepEqual((await app.post(await app.form())).data, { ok:true, mode:'preview' });
+  assert.equal(await app.api.total(), 1);
+  assert.deepEqual(sent, []);
+  const unavailable = await hostedPreview(t, undefined);
+  unavailable.setRecipient('unused@example.test');
+  assert.equal(unavailable.api.notificationsAvailable, false);
+  assert.deepEqual((await unavailable.post(await unavailable.form())).data, { ok:true, mode:'preview' });
+});
+
+test('hosted preview sends all four validated forms only to the configured mailbox and stores anonymous counts', async t => {
+  const sent = [];
+  const app = await hostedPreview(t, async (id,data,to) => sent.push({id,data,to}));
+  const recipient = 'team+forms@example.test';
+  app.setRecipient(recipient);
+  const challenge = await app.send('/api/challenge', 'GET');
+  assert.equal(challenge.data.notification, true);
+  assert(!JSON.stringify(challenge).includes(recipient));
+  const privateValues = [recipient];
+  for (const variant of [
+    {tip:'oferta', quantity:'7'}, {tip:'demonstratie', place:'Online'},
+    {tip:'proiect', period:'2027'}, {tip:'contact', subject:'Solicitare fictivă'}
+  ]) {
+    const form = await app.form(variant);
+    privateValues.push(form.name,form.email,form.id,form.message,form.token);
+    const injected = await app.post({...form,recipient:'other@example.test'});
+    assert.equal(injected.status, 422);
+    const response = await app.post(form);
+    assert.equal(response.status, 200);
+    assert.deepEqual(response.data, {ok:true,mode:'preview',notification:true});
+    for (const value of privateValues) assert(!JSON.stringify([injected,response]).includes(value));
+    const mail = sent.at(-1);
+    assert.equal(mail.to, recipient);
+    assert.equal(mail.id, form.id);
+    for (const [field,value] of Object.entries(variant)) assert.equal(mail.data[field], value);
+    for (const field of ['name','email','message']) assert.equal(mail.data[field], form[field]);
+    for (const field of ['website','token','answer','recipient']) assert(!Object.hasOwn(mail.data,field));
+  }
+  assert.equal(sent.length, 4);
+  assert.equal(await app.api.total(), 4);
+  assert.deepEqual(await readdir(app.dir), ['preview-counts.sqlite']);
+  const counts = await readFile(join(app.dir,'preview-counts.sqlite'));
+  for (const value of privateValues) assert(!counts.includes(value));
+});
+
+test('hosted preview retries failed delivery and counts concurrent duplicates only once', async t => {
+  const gate = Promise.withResolvers();
+  let attempts = 0;
+  const app = await hostedPreview(t, async (_id,data,to) => {
+    if (++attempts===1) throw Error('Rejected '+to+' '+data.email);
+    await gate.promise;
+  });
+  app.setRecipient('retry@example.test');
+  const form = await app.form();
+  const failure = await app.post(form);
+  assert.equal(failure.status, 503);
+  assert.deepEqual(failure.data, {error:'unavailable'});
+  assert.equal(await app.api.total(), 0);
+  const retries = Promise.all([app.post(form),app.post(form),app.post(form)]);
+  try {
+    await eventually(() => attempts>=2);
+    assert.equal(await app.api.total(), 0);
+  } finally { gate.resolve(); }
+  for (const response of await retries) {
+    assert.equal(response.status, 200);
+    assert.deepEqual(response.data, {ok:true,mode:'preview',notification:true});
+  }
+  assert.equal((await app.post(form)).status, 200);
+  assert.equal((await app.post({...form,id:randomUUID()})).data.error, 'challenge');
+  assert.equal(attempts, 2);
+  assert.equal(await app.api.total(), 1);
+  assert.equal((await app.api.dailyTotals(0)).reduce((sum,row) => sum+row.total,0), 1);
+});
+
 test('a failed delivery stays pending and resumes after restart without recreating the inquiry', async t => {
   const temp = await temporary();
   const env = { SITE_MODE: 'local', INQUIRY_DATA_DIR: temp.dir };

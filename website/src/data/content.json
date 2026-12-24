@@ -1,5 +1,6 @@
 {
   "demo": true,
+  "pages": [],
   "home": {
     "title": "Roboți pentru\nlivrare, curățenie\nși asistență.",
     "lead": "Alege o sarcină din hotel, clinică sau depozit. Compară roboții și pregătește o demonstrație pe traseul tău.",
@@ -52,7 +53,13 @@
     "email": "",
     "phone": "",
     "address": "",
-    "hours": ""
+    "hours": "",
+    "hints": {
+      "oferta": "Menționează configurația, numărul de locații și accesoriile dorite.",
+      "demonstratie": "Descrie o sarcină de test, traseul și intervalul în care ai vrea să o încerci.",
+      "proiect": "Ce activitate se repetă, cât de des și ce ai vrea să schimbi?",
+      "contact": "Scrie întrebarea ta. Pentru o problemă tehnică, include modelul și mesajul de eroare."
+    }
   },
   "legal": {
     "confidentialitate": {

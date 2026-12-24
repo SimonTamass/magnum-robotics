@@ -89,7 +89,6 @@ p { color: var(--soft); text-wrap: pretty; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 .btn.secondary { border-color: color-mix(in srgb, currentColor 50%, transparent); }
 .section-head h2 { max-width: 19em; }
-.logo svg { color: var(--accent); }
 ::selection { color: var(--albastru); background: var(--albastru-50); }
 
 /* Oldalváltáskor a robot a kártyájáról a saját oldalára lép át. Ahol a böngésző nem ismeri, sima betöltés marad. */

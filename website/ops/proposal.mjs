@@ -2,11 +2,10 @@ import {checkProposal, human, positiveId, proposalIssue, requireThat, revision} 
 import {brochure} from './brochure.mjs'
 
 // A closed, reviewable input set. No checkout, code execution, URL fetches or arbitrary file reads.
-export const editableFiles = [
-  'src/data/catalog.json', 'src/data/media.json', 'src/data/navigation.json',
-  'src/data/content.json', 'src/data/seo.json', 'src/i18n/ui.json',
-  'src/components/Home.astro', 'src/components/Inquiry.astro'
-]
+export const editableFiles = Object.freeze([
+  'src/data/catalog.json', 'src/data/navigation.json', 'src/data/content.json', 'src/data/seo.json'
+])
+const media = 'src/data/media.json'
 
 const schema = {
   type: 'object', additionalProperties: false, required: ['summary', 'edits'],
@@ -14,14 +13,18 @@ const schema = {
     summary: {type: 'string', description: 'Rezumat în română sau o întrebare concretă pentru autor.'},
     edits: {type: 'array', maxItems: 24, items: {
       type: 'object', additionalProperties: false, required: ['path', 'before', 'after'],
-      properties: {path: {type: 'string', enum: editableFiles}, before: {type: 'string'}, after: {type: 'string'}}
+      properties: {
+        path: {type: 'string', enum: editableFiles},
+        before: {type: 'string', minLength: 1, description: 'Fragment literal unic din fișierul indicat.'},
+        after: {type: 'string', minLength: 1, description: 'Înlocuire în același șablon JSON. Păstrează înregistrările existente.'}
+      }
     }}
   }
 }
 
-export async function askClaude({rules, files, request, thread, document}, {model, key}, fetcher = fetch) {
+export async function askClaude({rules, files, images, request, thread, document}, {model, key}, fetcher = fetch) {
   requireThat(/^claude-[a-z0-9.-]+$/.test(model) && key, 'Claude model and credentials required')
-  const text = JSON.stringify({request, thread, files})
+  const text = JSON.stringify({request, thread, files, images})
   const content = document ? [
     {type: 'document', source: {type: 'base64', media_type: 'application/pdf', data: document}},
     {type: 'text', text}
@@ -35,9 +38,19 @@ export async function askClaude({rules, files, request, thread, document}, {mode
       'Nu publica PDF-ul, nu adăuga linkuri de descărcare și nu schimba aprobarea unui fișier.',
       'Când lipsesc date, există ambiguități sau ai nevoie de alte fișiere, pune întrebări și lasă edits gol.',
       'Nu pretinde că ai deschis linkuri, verificat fișiere atașate, rulat teste sau primit aprobări.',
-      'Înlocuiește doar fragmente literale unice, în ordinea propusă. Păstrează formatarea.',
+      'Înlocuiește doar fragmente literale unice, în ordinea propusă. Păstrează JSON cu două spații și ultima linie liberă.',
+      'Poți adăuga și corecta pagini, produse, categorii, aplicații și servicii în șabloanele existente.',
+      'Unele câmpuri protejate au fost omise din context. Pentru adăugări folosește un fragment scurt precum începutul listei.',
+      'În content.json, pages este o listă de {slug, title, lead, sections: [{heading, text}], published}.',
+      'În catalog.json, o ciornă minimă din products are slug, name și published: false. Nu inventa datele lipsă.',
+      'Implicit creează ciorne cu published: false. Doar la cerere explicită pregătește published: true pentru previzualizare.',
+      'Un model complet cere și type, category, summary, image și featured. Utilizează exclusiv ID-uri din images.',
+      'Păstrează slug-urile existente, paginile active, aprobările și datele protejate. Nu adăuga prețuri sau URL-uri externe.',
+      'Nu șterge niciun produs prin edits. Numai autorul poate cere separat o ștergere, într-un mesaj nou și explicit.',
+      'Permite în meniu și SEO doar adrese locale /ro/ existente pentru pagini vizibile. Nu schimba redirecționările.',
       'Nu introduce cod extern, secrete, specificații inventate sau date de contact nesolicitate.',
-      'Dacă schimbi codul ori structura, explică necesitatea reviziei tehnice.',
+      'Pentru formular poți propune doar textele de ajutor din contact.hints. Câmpurile și trimiterea sunt protejate.',
+      'Pentru cod, design, permisiuni, traduceri sau fișiere media lasă edits gol și cere revizie tehnică umană.',
       rules
     ].join('\n'),
     messages: [{role: 'user', content}],
@@ -57,13 +70,16 @@ export async function askClaude({rules, files, request, thread, document}, {mode
   return tools[0].input
 }
 
-export function prepareEdits({summary, edits}, files) {
-  requireThat(typeof summary === 'string' && summary.trim().length && summary.length <= 3000 &&
+export async function prepareEdits(response, files) {
+  const {summary, edits} = response
+  requireThat(Object.keys(response).length === 2 && typeof summary === 'string' && summary.trim().length && summary.length <= 3000 &&
     !summary.includes('\0') && Array.isArray(edits) && edits.length <= 24, 'Expected a short summary and edits')
   const changed = new Map()
-  for (const {path, before, after} of edits) {
-    requireThat(editableFiles.includes(path) && Object.hasOwn(files, path), 'File outside proposal scope')
-    requireThat(typeof before === 'string' && before.trim() && typeof after === 'string' &&
+  for (const edit of edits) {
+    const {path, before, after} = edit
+    requireThat(Object.keys(edit).length === 3 && editableFiles.includes(path) && Object.hasOwn(files, path),
+      'File outside proposal scope')
+    requireThat(typeof before === 'string' && before.trim() && typeof after === 'string' && after.trim() &&
       before !== after && !after.includes('\0'), 'Invalid replacement')
     const text = changed.get(path) ?? files[path]
     const start = text.indexOf(before)
@@ -75,16 +91,20 @@ export function prepareEdits({summary, edits}, files) {
   const tree = []
   for (const [path, content] of changed) {
     requireThat(content !== files[path], 'Unchanged file')
-    if (path.endsWith('.json')) {
-      const parsed = JSON.parse(content)
-      if (path === 'src/data/catalog.json') {
-        const associations = catalog => catalog.products.filter(item => item.pdf)
-          .map(({slug, pdf}) => JSON.stringify([slug, pdf])).sort()
-        requireThat(JSON.stringify(associations(parsed)) === JSON.stringify(associations(JSON.parse(files[path]))),
-          'Public PDF links require separate human review')
-      }
+    if (path === 'src/data/catalog.json') {
+      const associations = catalog => catalog.products.filter(item => item.pdf)
+        .map(({slug, pdf}) => JSON.stringify([slug, pdf])).sort()
+      requireThat(JSON.stringify(associations(JSON.parse(content))) === JSON.stringify(associations(JSON.parse(files[path]))),
+        'Public PDF links require separate human review')
     }
     tree.push({path, mode: '100644', type: 'blob', content})
+  }
+  if (tree.length) {
+    // Preview/deploy gateways share this module but never need proposal validators.
+    // A missing trusted validator must fail before the first Git write.
+    const {reviewClientFiles} = await import('./client-policy.mjs')
+    const changes = reviewClientFiles(files, {...files, ...Object.fromEntries(changed)})
+    requireThat(!changes.some(isRemoval), 'Product deletion is never a literal model edit')
   }
   // Print the reply as an indented block. Model output cannot add Markdown images or approval commands.
   const note = summary.trim().split(/\r\n?|\n/).map(line => '    ' + line).join('\n')
@@ -95,13 +115,89 @@ async function sourceFile(api, path, sha) {
   const file = await api('contents/' + path + '?ref=' + revision(sha))
   requireThat(file.type === 'file' && file.path === path && file.encoding === 'base64' &&
     file.size > 0 && file.size <= 256 * 1024, 'Unsafe or missing proposal source')
-  return new TextDecoder('utf-8', {fatal: true}).decode(Buffer.from(file.content, 'base64'))
+  const bytes = Buffer.from(file.content, 'base64')
+  requireThat(bytes.length === file.size, 'Invalid proposal source size')
+  return new TextDecoder('utf-8', {fatal: true}).decode(bytes)
+}
+
+async function sourceSnapshot(api, sha) {
+  const files = {}
+  for (const path of [...editableFiles, media]) files[path] = await sourceFile(api, path, sha)
+  return files
+}
+
+function modelContext(snapshot) {
+  const files = {}
+  for (const path of editableFiles) {
+    const data = JSON.parse(snapshot[path])
+    // Omit sensitive fields from model context. The trusted policy checks
+    // replacements against the original documents, including protected fields.
+    if (path === 'src/data/content.json') {
+      delete data.legal
+      data.contact = {lead: data.contact.lead, hours: data.contact.hours, hints: data.contact.hints}
+    }
+    if (path === 'src/data/catalog.json') {
+      for (const product of data.products) {
+        for (const key of ['optional', 'manufacturerUrl', 'pdf', 'video']) delete product[key]
+      }
+    }
+    files[path] = JSON.stringify(data, null, 2) + '\n'
+  }
+  const images = Object.entries(JSON.parse(snapshot[media]))
+    .map(([id, image]) => ({id, alt: image.alt, concept: image.concept, product: image.widths.includes(320)}))
+  requireThat(Buffer.byteLength(JSON.stringify({files, images})) < 320 * 1024, 'Proposal context too large')
+  return {files, images}
 }
 
 const approvedText = body => body.replace(/https?:\/\/[^\s)>\]]+/gi, '[link neverificat]')
 const botBranch = number => 'claude/issue-' + positiveId(number)
 const pendingPrefix = '<!-- magnum:pending '
 const pendingMarker = (base, head) => pendingPrefix + revision(base) + ' ' + revision(head) + ' -->\n\n'
+const isRemoval = path => /^catalog\/products\/[^/]+\/delete$/.test(path)
+const deletionIntent = /(?:^|[^\p{L}])[șşs]terg(?:e|i|ere[a]?|em|e[țţt]i)?(?=$|[^\p{L}])/iu
+const preciseRequest = 'Cereți separat ștergerea unui singur produs public. Scrieți, de exemplu, ' +
+  '«@claude șterge produsul Nume exact». Pentru nume identice folosiți «@claude șterge produsul identificator "Nume exact"».'
+
+// Only the entire current human message can select a target. Never interpret
+// the issue title, thread, document, model reply or a substring as consent.
+function selectedProduct(body, files) {
+  const command = /^@claude +(?:(?:te +rog,? +)?[șşs]terge|te +rog +s[aă] +[șşs]tergi) +produsul +(.{1,480})$/iu.exec(body)
+  if (!command) return
+  const target = command[1]
+  const products = JSON.parse(files['src/data/catalog.json']).products.filter(row => row.published === true)
+  const strict = /^([a-z0-9-]+) +"/.exec(target)
+  if (strict) {
+    const row = products.find(product => product.slug === strict[1])
+    if (!row) return
+    const exact = row.slug + ' ' + JSON.stringify(row.name)
+    if (target === exact || target === exact + '.') return row
+    return
+  }
+  const text = target.toLocaleLowerCase('ro')
+  const matches = products.filter(({name}) => {
+    const lower = name.toLocaleLowerCase('ro')
+    const names = ['„' + lower + '”', '"' + lower + '"']
+    if (!/["„”\r\n,;]|(?:^| )(?:[șşs]i|sau|nu)(?: |$)/u.test(lower)) names.push(lower)
+    return names.some(label => ['', '.', ' din catalog', ' din catalog.'].some(end => text === label + end))
+  })
+  if (matches.length === 1) return matches[0]
+}
+
+function removalNote({slug, name, url, redirect, aliases, menu, seo}) {
+  return [
+    'Ștergere propusă pentru un singur produs. Este necesară aprobarea umană înainte de integrare.',
+    '    Produs · ' + JSON.stringify(name),
+    '    Identificator · ' + slug,
+    '    Redirecționare · ' + url + ' → ' + redirect,
+    '    Aliasuri actualizate · ' + aliases.length + ' · Eliminare din meniu · ' + (menu ? 'da' : 'nu') +
+      ' · Eliminare metadate SEO · ' + (seo ? 'da' : 'nu')
+  ].join('\n\n')
+}
+
+function proposalTree(files, after) {
+  return editableFiles.filter(path => files[path] !== after[path])
+    .map(path => ({path, mode: '100644', type: 'blob', content: after[path]}))
+}
 
 async function* comments(api, target) {
   for (let page = 1; ; page++) {
@@ -172,8 +268,6 @@ export async function propose(data, {repository, actor, base, run, allowed, bot}
   if (pr) {
     requireThat(pr.user?.id === bot && pr.user.type === 'Bot' && pr.head.ref === branch, 'Cannot modify another author’s PR')
     checkProposal(pr, {number: pr.number, base, head: sha}, repository)
-    const diff = await api('compare/' + base + '...' + sha)
-    requireThat(diff.merge_base_commit?.sha === base, 'Update branch against main before continuing')
   }
   const post = (id, body) => api('issues/' + positiveId(id) + '/comments', 'POST', {body})
   const question = async note => {
@@ -183,19 +277,77 @@ export async function propose(data, {repository, actor, base, run, allowed, bot}
   }
   const resume = comment && !request.pull && /^@claude +reia propunerea\.?$/i.test(request.body)
   const pendingRef = !pr && (await api('git/matching-refs/heads/' + branch)).find(ref => ref.ref === fullRef)
-  if (pendingRef && !resume) return question('Pentru o ramură rămasă fără PR, folosiți comentariul exact ' +
-    '`@claude reia propunerea`. Puteți cere corecții după ce apare PR-ul.')
+  const pendingHelp = 'Pentru o ramură rămasă fără PR, folosiți comentariul exact ' +
+    '`@claude reia propunerea`. Pentru o ștergere, autorul trebuie să repete cererea cu produsul exact.'
+  if (pendingRef && !comment) return question(pendingHelp)
   if (resume && !pr && !pendingRef) return question('Nu există o propunere pregătită de reluat. Scrieți ce trebuie schimbat.')
 
-  let next, note, tree, parent
+  let next, note, tree, parent, removal
   if (pendingRef) {
     ({sha: next, note} = await recoverPending(api, number, pendingRef, base, bot, comment.id))
-  } else {
+  }
+  // An old bot branch might predate the current restrictions. Check its
+  // complete diff against the protected base on corrections and recovery.
+  let files, trustedBase
+  if (pr || pendingRef) {
+    const current = next ?? sha
+    const diff = await api('compare/' + base + '...' + current)
+    requireThat(diff.merge_base_commit?.sha === base, 'Update branch against main before continuing')
+    requireThat(Array.isArray(diff.files) && diff.files.length && diff.files.length <= editableFiles.length &&
+      diff.files.every(file => file.status === 'modified' && editableFiles.includes(file.filename)),
+    'Existing branch requires separate technical review')
+    const {reviewClientFiles} = await import('./client-policy.mjs')
+    files = await sourceSnapshot(api, current)
+    trustedBase = await sourceSnapshot(api, base)
+    const changes = reviewClientFiles(trustedBase, files)
+    if (changes.some(isRemoval)) {
+      requireThat(!pr, 'A deletion PR cannot be amended. Start a separate request')
+      // Reopen only the already attested commit, and only for the same
+      // product explicitly named again by the original issue author.
+      const selected = selectedProduct(request.body, trustedBase)
+      if (actor !== original.user.id || !selected || changes[0] !== 'catalog/products/' + selected.slug + '/delete') {
+        return question(pendingHelp + '\n\n' + preciseRequest)
+      }
+      const {deleteProduct} = await import('./editor-data.mjs')
+      removal = deleteProduct(trustedBase, selected.slug, selected.name).removal
+      note = removalNote(removal)
+    } else if (pendingRef && !resume) return question(pendingHelp)
+  }
+  if (!pendingRef) {
     parent = await api('commits/' + sha)
     if (pr) requireThat(parent.committer?.id === bot, 'Branch contains manual changes')
     if (resume) {
       next = sha
       note = '    Propunerea există deja.'
+    } else if (/^@claude\s+import[aă](?:\s|$)/im.test(request.body)) {
+      // Import an explicit complete proposal from any chat assistant. The
+      // authenticated requester, never the assistant, submits the private issue.
+      // Never send an import (including a malformed one) to an external model.
+      const match = /^@claude +import[aă](?: +([a-f0-9]{40}))? *\r?\n```json *\r?\n([\s\S]+)\r?\n```$/i.exec(request.body)
+      requireThat(match && actor === original.user.id && (pr ? match[1] === sha : !match[1]),
+        'Use the original requester, the complete proposal and the current PR revision for corrections')
+      const {prepareProposal} = await import('./editor-data.mjs')
+      const {reviewClientFiles} = await import('./client-policy.mjs')
+      trustedBase ??= await sourceSnapshot(api, base)
+      files ??= trustedBase
+      const prepared = prepareProposal(trustedBase, match[2])
+      const {after, request: packet} = prepared
+      removal = prepared.removal
+      requireThat(!pr || !removal, 'A deletion needs a separate request')
+      if (pr) requireThat(!reviewClientFiles(files, after).some(isRemoval), 'Cannot withdraw a product in a correction')
+      tree = proposalTree(files, after)
+      note = removal ? removalNote(removal) : [packet.rezumat, 'Sursa · ' + packet.sursa]
+        .join('\n').split(/\r?\n/).map(line => '    ' + line).join('\n')
+    } else if (deletionIntent.test(request.body)) {
+      requireThat(!pr && actor === original.user.id, 'A deletion needs a separate request by the original author')
+      files = await sourceSnapshot(api, base)
+      const selected = selectedProduct(request.body, files)
+      if (!selected) return question(preciseRequest)
+      const {deleteProduct} = await import('./editor-data.mjs')
+      const prepared = deleteProduct(files, selected.slug, selected.name)
+      removal = prepared.removal
+      tree = proposalTree(files, prepared.after)
+      note = removalNote(removal)
     } else {
       if (/github\.com\/user-attachments\/|githubusercontent\.com\/assets\/|!\[.*?\]\(https?:/i.test(request.body)) {
         return question('Nu deschid automat atașamente. Copiați aici numai datele aprobate. ' +
@@ -207,16 +359,19 @@ export async function propose(data, {repository, actor, base, run, allowed, bot}
           'cu administratorul sau furnizați datele tehnice aprobate în text.')
       }
       const rules = await sourceFile(api, 'CLAUDE.md', base)
-      const files = {}
-      for (const path of editableFiles) files[path] = await sourceFile(api, path, sha)
-      requireThat(Buffer.byteLength(JSON.stringify(files)) < 320 * 1024, 'Proposal context too large')
+      files ??= await sourceSnapshot(api, sha)
       const thread = await conversation(api, target, data.comment, allowed, bot)
       const requestText = [original.title, original.body, comment && request.body].filter(Boolean).join('\n')
-      const response = await generate({rules, files, request: approvedText(requestText), thread, document})
-      const prepared = prepareEdits(response, files)
+      const response = await generate({rules, ...modelContext(files), request: approvedText(requestText), thread, document})
+      const prepared = await prepareEdits(response, files)
       tree = prepared.tree
       note = prepared.note
       if (!tree.length) return question(note)
+      if (pr) {
+        const {reviewClientFiles} = await import('./client-policy.mjs')
+        const after = {...files, ...Object.fromEntries(tree.map(file => [file.path, file.content]))}
+        requireThat(!reviewClientFiles(trustedBase, after).some(isRemoval), 'A deletion needs a separate request')
+      }
     }
   }
   // Re-read the request and main before writing. No force pushes or main writes.
@@ -253,9 +408,11 @@ export async function propose(data, {repository, actor, base, run, allowed, bot}
     requireThat(currentRef.ref === fullRef && currentRef.object?.type === 'commit' &&
       currentRef.object.sha === next, 'Pending branch changed before opening the PR')
     pr = await api('pulls', 'POST', {
-      title: 'Propunere pentru cererea #' + number, base: 'main', head: branch,
+      title: (removal ? 'Ștergere propusă · ' + removal.slug + ' · cerere #' : 'Propunere pentru cererea #') + number,
+      base: 'main', head: branch,
       body: 'Cerere #' + number + ' · Autorul verifică rezultatul pe previzualizare.\n\n' + note +
-        '\n\nPentru corecturi folosiți un comentariu nou cu @claude.'
+        (removal ? '\n\nPentru altă modificare, inițiați o cerere separată.' :
+          '\n\nPentru corecturi folosiți un comentariu nou cu @claude.')
     })
     checkProposal(pr, {number: pr.number, base, head: next}, repository)
     requireThat(pr.user?.id === bot && pr.user.type === 'Bot', 'Unexpected new proposal author')

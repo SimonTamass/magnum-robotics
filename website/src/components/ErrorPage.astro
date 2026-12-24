@@ -1,0 +1,147 @@
+---
+import { readFileSync } from 'node:fs';
+
+interface Props { status: number }
+const { status } = Astro.props;
+const messages: Record<number, [string, string]> = {
+  400: ['Cerere incorectă', 'Verifică adresa paginii și datele introduse, apoi încearcă din nou.'],
+  401: ['Autentificare necesară', 'Pentru a deschide această pagină, autentifică-te cu un cont care are acces.'],
+  403: ['Acces restricționat', 'Nu ai permisiunea să vezi această pagină. Dacă ai nevoie de acces, contactează administratorul.'],
+  404: ['Pagina nu a fost găsită', 'Verifică adresa sau caută modelul dorit în catalogul de roboți.'],
+  405: ['Acțiune nepermisă', 'Această pagină nu acceptă acțiunea cerută. Revino la formularul inițial și folosește butonul de trimitere.'],
+  408: ['Timpul de așteptare a expirat', 'Cererea nu a ajuns la timp. Verifică legătura la internet și încearcă din nou.'],
+  410: ['Pagina a fost retrasă', 'Conținutul de la această adresă nu mai este disponibil. În catalog găsești modelele actuale.'],
+  413: ['Prea multe date', 'Redu dimensiunea fișierului sau scurtează mesajul, apoi încearcă din nou.'],
+  414: ['Adresa este prea lungă', 'Deschide pagina principală și încearcă o căutare cu mai puține cuvinte.'],
+  429: ['Prea multe cereri', 'Ai trimis mai multe cereri într-un timp scurt. Așteaptă puțin înainte să încerci din nou.'],
+  500: ['Eroare internă', 'A apărut o problemă pe server. Încearcă din nou peste câteva minute.'],
+  502: ['Pagina nu se poate încărca', 'Unul dintre servere nu a răspuns corect. Încearcă din nou peste câteva minute.'],
+  503: ['Serviciu indisponibil temporar', 'Site-ul nu poate prelua cererea acum. Te rugăm să revii peste câteva minute.'],
+  504: ['Serverul nu a răspuns la timp', 'Încearcă din nou mai târziu. Dacă ai trimis un formular, verifică mai întâi dacă ai primit confirmarea.']
+};
+const [heading, description] = messages[status];
+const title = heading + ' (' + status + ') — MAGNUM ROBOTICS';
+const metadata = JSON.stringify({
+  '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, inLanguage: 'ro'
+}).replace(/</g, '\\u003c');
+
+// These pages also work when the application and its static file server are down.
+const brand = readFileSync('public/img/magnum-robotics-800.webp').toString('base64');
+const robot = readFileSync('public/img/cap-robot-700.webp').toString('base64');
+---
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#121315" />
+    <title>{title}</title>
+    <script type="application/ld+json" is:inline set:html={metadata} />
+    <style is:inline>
+      * { box-sizing: border-box; }
+      html { background: #121315; color: #fff; font-family: "Mona Sans", "Segoe UI", Arial, sans-serif; }
+      body, h1, p { margin: 0; }
+      body { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
+      a { color: inherit; text-decoration: none; }
+      a:focus-visible { outline: 3px solid #89a9ff; outline-offset: 5px; }
+      header, main { width: min(88%, 1250px); margin-inline: auto; }
+      header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 24px 0; border-bottom: 1px solid #393a3e; }
+      .brand, .link { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; }
+      .brand { width: min(48vw, 204px); aspect-ratio: 4; background: var(--logo) center / 119% auto no-repeat; filter: invert(1) hue-rotate(180deg) brightness(1.35) contrast(1.08); mix-blend-mode: screen; }
+      .brand span { display: none; }
+      .link { gap: 14px; padding: 12px 24px; border: 1px solid #82858c; border-radius: 40px; font-weight: 600; line-height: 1.2; text-align: center; }
+      .link svg { flex: none; }
+      header .link { padding: 10px 18px; font-size: .9375rem; }
+      main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: center; align-items: center; gap: 4%; padding: 60px 0 80px; }
+      .code { display: flex; gap: 12px; align-items: center; color: #9ab7ff; font-weight: 700; font-size: .875rem; line-height: 1.4; letter-spacing: .12em; text-transform: uppercase; }
+      .code::before { content: ''; width: 28px; height: 2px; background: currentColor; }
+      h1 { margin: 20px 0 22px; max-width: 13ch; letter-spacing: -.048em; font-weight: 700; font-size: clamp(2.6rem, 5.2vw, 4.875rem); line-height: 1.04; text-wrap: balance; overflow-wrap: anywhere; }
+      h1 span { color: #ffb657; }
+      .lead { max-width: 39ch; color: #d1d4de; font-size: clamp(1.0625rem, 1.55vw, 1.3125rem); line-height: 1.54; text-wrap: pretty; }
+      nav { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+      nav a { min-height: 54px; }
+      .primary { color: #161719; background: #ffb657; border-color: #ffb657; }
+      .link:hover { color: #161719; background: #fff; border-color: #fff; }
+      .stage { position: relative; isolation: isolate; aspect-ratio: 1 / .91; margin-inline: auto; width: min(100%, 66vh); }
+      .stage::before, .stage::after { content: ''; position: absolute; border-radius: 100vw 100vw 0 0; }
+      .stage::before { inset: 3% 6% 0; border: 1px solid #89a9ff88; background: radial-gradient(ellipse at 50% 40%, #92c3ff, #526ff5 48%, #242a79 82%); box-shadow: 0 0 90px #3951ea40; }
+      .stage::after { inset: 0; border: 1px solid #89a9ff55; }
+      .portrait { position: absolute; inset: 7% 0 0; overflow: hidden; }
+      .robot { position: relative; width: 100%; aspect-ratio: 1; background: var(--photo) center / contain no-repeat; }
+      /* Outline of the site's square robot portrait. Keep the screen number aligned at every scale. */
+      .robot {
+        clip-path: polygon(17.2% 100%, 17.2% 39%, 17.7% 36%, 19.2% 33.2%, 21.3% 31.7%, 24% 30.9%,
+          33.7% 30.6%, 31.4% 29%, 30% 26.4%, 29.8% 23.6%, 32.5% 11%, 33.5% 8.7%, 35% 7.3%,
+          37% 6.5%, 65.7% 4.2%, 68.8% 4.2%, 72.5% 5.4%, 74% 7.1%, 74.7% 9.7%, 74.4% 12.6%,
+          71.2% 26%, 70.2% 28.5%, 68.4% 30.1%, 77.3% 30.4%, 80% 31.3%, 81.8% 32.9%, 83% 35.5%, 83.3% 39%, 83.3% 100%);
+      }
+      .robot svg { display: block; width: 100%; fill: #b6f9ff; font: bold 88px monospace; letter-spacing: .04em; filter: drop-shadow(0 0 10px #34afffaa); }
+      .fade { position: absolute; z-index: 1; inset: 66% -4% -1%; background: linear-gradient(transparent, #121315 98%); }
+      @media (max-width: 900px) {
+        header, main { width: 91%; }
+        main { gap: 3%; }
+        nav .link { padding-inline: 16px; }
+      }
+      @media (max-width: 740px) {
+        header, main { width: calc(100% - 40px); }
+        header { padding-block: 14px; }
+        header .link { font-size: .875rem; padding-inline: 14px; gap: 8px; }
+        main { grid-template-columns: minmax(0, 1fr); gap: 34px; text-align: center; padding: 40px 0 12px; }
+        .code, nav { justify-content: center; }
+        .code { font-size: .8125rem; }
+        .code::before { display: none; }
+        h1 { font-size: clamp(2.25rem, 9.4vw, 3.375rem); margin: 14px auto 16px; }
+        .lead { margin: auto; }
+        nav { margin-top: 24px; gap: 10px; }
+        nav .link { font-size: .9375rem; min-height: 48px; gap: 8px; padding-inline: 16px; }
+        .stage { width: min(94%, 38vh, 360px); }
+      }
+      @media (max-width: 374px) {
+        header, main { width: calc(100% - 28px); }
+        nav .link { width: 100%; }
+      }
+      @media (forced-colors: active) {
+        .stage { display: none; }
+        .brand { background: none; filter: none; mix-blend-mode: normal; }
+        .brand span { display: block; }
+        main { display: block; }
+        .link { border-color: LinkText; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/ro/" aria-label="Magnum Robotics, pagina principală" style={`--logo:url(data:image/webp;base64,${brand})`}>
+        <span>Magnum Robotics</span>
+      </a>
+      <a class="link" href="/ro/contact/">Contact
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M8.5 6H18v9.5"/></svg>
+      </a>
+    </header>
+    <main>
+      <div>
+        <p class="code">Eroare {status}</p>
+        <h1>{heading}<span>.</span></h1>
+        <p class="lead">{description}</p>
+        <nav aria-label="Pagini utile">
+          <a class="link primary" href="/ro/">Pagina principală
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+          </a>
+          <a class="link" href="/ro/roboti/">Vezi catalogul</a>
+        </nav>
+      </div>
+      <div class="stage" aria-hidden="true">
+        <div class="portrait">
+          <div class="robot" style={`--photo:url(data:image/webp;base64,${robot})`}>
+            <svg viewBox="0 0 700 700">
+              <text text-anchor="middle" transform="translate(353 141) rotate(-2.5) skewX(-10)">{status}</text>
+            </svg>
+          </div>
+        </div>
+        <div class="fade"></div>
+      </div>
+    </main>
+  </body>
+</html>

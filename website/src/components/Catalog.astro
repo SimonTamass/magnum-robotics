@@ -45,7 +45,7 @@ const selects = [
       <p class="lead">{category ? lead(category.description) : page?.lead ?? t('Caută după denumire sau restrânge lista în funcție de activitate și de spațiul de lucru.')}</p>
       {items.length > 0 && locale === 'ro' && <div class="start">
         {!category ? <form role="search" aria-label="Căutare rapidă" action="/ro/roboti/#filters">
-          <input type="search" name="q" aria-label="Nume, sarcină sau specificație" placeholder="Ex. LuckiBot, mop, 150 kg" maxlength="160" />
+          <input type="search" name="q" aria-label="Nume, sarcină sau specificație" placeholder={'Ex. ' + items[0].name} maxlength="160" />
           <button type="submit" class="btn" aria-label="Caută în listă"><Icon name="search" size={22} /></button>
         </form> : <a class="btn" href="#filters">{items.length === 1 ? 'Vezi modelul' : 'Vezi modelele'}<Icon name="down" /></a>}
         <div class="shortcuts">

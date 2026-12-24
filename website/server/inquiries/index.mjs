@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { isIP } from 'node:net';
 import { join } from 'node:path';
-import { makeDelivery, startWorker } from './mail.mjs';
+import { makeDelivery, makeTestNotification, startWorker } from './mail.mjs';
 import { openStore, openPreviewTotals, RecipientLimit } from './storage.mjs';
 import { challenges, validate } from './validation.mjs';
 
@@ -69,7 +69,7 @@ export async function parseBody(req) {
   }
 }
 
-export async function createInquiries({ root, env }) {
+export async function createInquiries({ root, env, notificationFactory = makeTestNotification }) {
   const { mode, site } = configuration(env);
   const source = JSON.parse(await readFile(join(root, 'src/data/catalog.json'), 'utf8'));
   const published = item => item.published !== false && item.enabled !== false;
@@ -80,21 +80,36 @@ export async function createInquiries({ root, env }) {
   };
   const proof = challenges(mode === 'production' ? env.INQUIRY_SECRET : randomBytes(32));
   const previewCounts = new Map();
-  const previewTotals = mode === 'preview' && env.ADMIN_HOSTED === '1' ? await openPreviewTotals(root,env) : null;
+  const hosted = mode === 'preview' && env.ADMIN_HOSTED === '1';
+  const notify = hosted && notificationFactory(env,site);
+  const previewTotals = hosted ? await openPreviewTotals(root,env) : null;
   // In-memory retry suppression lasts for the challenge lifetime. Never save
   // submission IDs, tokens, contact information or answers in the preview.
   const seen = new Map();
-  function countPreview(id, nonce) {
+  async function submitTest(id, nonce, data, recipient) {
     const now = Date.now();
-    for (const [digest,until] of seen) {
-      if (until >= now) break;
+    for (const [digest,entry] of seen) {
+      if (entry.until >= now) break;
       seen.delete(digest);
     }
     const keys = [proof.bucket('preview-id',id,0),proof.bucket('preview-nonce',nonce,0)];
-    if (keys.some(key => seen.has(key))) return;
+    // Concurrent retries share the same outcome, including a failed submission.
+    const existing = seen.get(keys[0]);
+    if (existing) return existing.result;
+    if (seen.has(keys[1])) return !recipient;
     if (seen.size >= 20000) throw new Error('Preview capacity exceeded');
-    previewTotals.record();
-    for (const key of keys) seen.set(key,now + 1200000);
+    const entry = {until:now + 1200000};
+    for (const key of keys) seen.set(key,entry);
+    entry.result = (async()=>{
+      if (recipient) await notify(id,data,recipient);
+      previewTotals.record();
+      return true;
+    })();
+    try { return await entry.result; }
+    catch (error) {
+      for (const key of keys) seen.delete(key);
+      throw error;
+    }
   }
   let previewExpiry = 0;
   let store, worker, closed = false;
@@ -122,7 +137,7 @@ export async function createInquiries({ root, env }) {
     return hits <= limit;
   }
 
-  async function handle(req, res, activeCatalog = catalog) {
+  async function handle(req, res, activeCatalog = catalog, target = '') {
     const reply = (status, data) => {
       if (!req.complete) {
         res.setHeader('Connection', 'close');
@@ -151,17 +166,22 @@ export async function createInquiries({ root, env }) {
       const client = requester(req, env, mode, site);
       if (!client) return reply(403, { error: 'origin' });
       if (!await allowed(proof.bucket(method, client, expires), expires, challenge ? 60 : 20)) return limited();
-      if (challenge) return reply(200, { mode, ...proof.issue(client) });
+      const recipient = notify && target ? target : '';
+      // Changing the destination invalidates forms opened under the old delivery setting.
+      const audience = recipient ? proof.bucket('test-mail',client+'|'+recipient,0) : client;
+      const statusFields = recipient ? { mode, notification:true } : { mode };
+      if (challenge) return reply(200, { ...statusFields, ...proof.issue(audience) });
 
       const { input, status } = await parseBody(req);
       if (status) return reply(status, { error: 'invalid' });
       const result = validate(input, activeCatalog, mode);
       if (result.error) return reply(422, result);
-      const nonce = proof.verify(client, input.token, input.answer);
+      const nonce = proof.verify(audience, input.token, input.answer);
       if (!nonce) return reply(422, { error: 'challenge', fields: ['answer'] });
       if (!store) {
-        if (previewTotals) countPreview(input.id,nonce);
-        return reply(200, { ok: true, mode });
+        if (previewTotals && !await submitTest(input.id,nonce,result.data,recipient))
+          return reply(422, {error:'challenge',fields:['answer']});
+        return reply(200, { ok:true, ...statusFields });
       }
 
       const recipientBucket = proof.bucket('email', result.data.email.toLowerCase(), expires);
@@ -180,6 +200,7 @@ export async function createInquiries({ root, env }) {
 
   return {
     handle,
+    notificationsAvailable: Boolean(notify),
     total: () => (store || previewTotals)?.total() ?? 0,
     dailyTotals: fromMs => (store || previewTotals)?.dailyTotals(fromMs) ?? [],
     async ready() {

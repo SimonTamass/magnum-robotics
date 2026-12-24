@@ -4,25 +4,27 @@ import Site from '../../layouts/Site.astro';
 import PageHead from '../../components/PageHead.astro';
 import Icon from '../../components/Icon.astro';
 import { legal } from '@data/site';
+import { editorialPages, type EditorialPage } from '@data/pages';
 import { languageFor, translations } from '../../i18n';
 
 export function getStaticPaths() {
-  return legal.map(page => ({ params: { slug: page.slug }, props: { page } }));
+  return [...legal, ...editorialPages].map(page => ({ params: { slug: page.slug }, props: { page } }));
 }
 
-interface Props { page: (typeof legal)[number] }
+interface Props { page: (typeof legal)[number] | EditorialPage }
 const { page } = Astro.props;
 const documents: Record<string, { approved:boolean; updated:string; intro:string; sections:{heading:string; text:string}[] }> = content.legal;
-const doc = documents[page.slug];
+const editorial = 'title' in page ? page : undefined;
+const doc = editorial ? undefined : documents[page.slug];
 const { page: translation, title, t, locale } = languageFor(Astro.url.pathname);
-const heading = title(page.name);
-const sections = translation?.sections ?? doc?.sections ?? [];
+const heading = 'title' in page ? page.title : title(page.name);
+const sections = editorial?.sections ?? translation?.sections ?? doc?.sections ?? [];
 const counts = (process.env.SITE_MODE || 'local') === 'local' || process.env.ADMIN_HOSTED === '1';
 // Describe the test interface separately from the documents awaiting review.
 const trial: Record<string, { heading: string; text: string }[]> = {
   confidentialitate: [
     { heading:'Cum testezi formularul', text:'Folosește un nume fictiv și o adresă de test, cum ar fi test@example.org. Lasă deoparte datele despre clienți, pacienți sau angajați și orice informații confidențiale.' },
-    { heading:'Ce conține o solicitare', text:'Formularul cere numele, e-mailul, mesajul și răspunsul la verificarea anti-spam. Poți adăuga compania, modelul, domeniul și detalii despre proiect. În versiunea locală, solicitările de test și copiile e-mailurilor se păstrează pe serverul local. În previzualizarea fără salvare, formularul simulează trimiterea.' },
+    { heading:'Ce conține o solicitare', text:'Formularul cere numele, e-mailul, mesajul și răspunsul la verificarea anti-spam. Poți adăuga compania, modelul, domeniul și detalii despre proiect. Când formularul indică trimiterea unui e-mail de test, echipa MAGNUM primește datele completate în căsuța de e-mail configurată. Site-ul de test păstrează doar numărul de solicitări. În versiunea locală, solicitările de test și copiile e-mailurilor se păstrează pe serverul local.' },
     { heading:'Ce conține un link', text:'Căutările, filtrele și modelele selectate pot apărea în adresa paginii. Verifică termenii de căutare înainte de a distribui un link. Calculatorul adaugă rezultatul în mesaj doar la cererea ta.' }
   ],
   cookie: [
@@ -40,26 +42,30 @@ const trial: Record<string, { heading: string; text: string }[]> = {
 ---
 
 <Site title={heading} world="grafit">
-  <PageHead title={heading} face={false} lead={translation?.lead ?? (doc?.approved ? doc.intro : 'Document în pregătire. Textul va fi publicat aici după aprobarea MAGNUM.')} />
+  <PageHead title={heading} face={false} lead={editorial?.lead ?? translation?.lead ?? (doc?.approved ? doc.intro : 'Document în pregătire. Textul va fi publicat aici după aprobarea MAGNUM.')} />
   <div class="wrap block grid">
     <article class="eight">
-      {(translation || doc?.approved) ? <>
+      {(editorial || translation || doc?.approved) ? <>
         {doc?.updated && <p>{t('Actualizat la')} <time datetime={doc.updated}>{doc.updated}</time></p>}
-        {sections.map(section => <section><h2>{section.heading}</h2><p>{section.text}</p></section>)}
+        {sections.map((section, index) => <section id={editorial ? 'sectiune-' + (index + 1) : undefined}><h2>{section.heading}</h2><p>{section.text}</p></section>)}
       </> : <>
         <h2>Despre versiunea de test</h2>
         {trial[page.slug]?.map(item => <section><h3>{item.heading}</h3><p>{item.text}</p></section>)}
-        <section><h3>Informații în curs de confirmare</h3><p>{page.scope}</p></section>
+        <section><h3>Informații în curs de confirmare</h3><p>{'scope' in page && page.scope}</p></section>
       </>}
       {page.slug === 'cookie' && <button class="btn secondary" type="button" data-cookie-open>{t("Modifică preferințele")}</button>}
     </article>
-    <nav class="four" aria-label={t("Alte informații legale")}>
+    {editorial ? <nav class="four" aria-label="Cuprinsul paginii">
+      <h2>Pe această pagină</h2>
+      {sections.map((section, index) => <a class="more" href={'#sectiune-' + (index + 1)}>{section.heading}<Icon name="down" size={18} /></a>)}
+      <p class="block"><a class="btn" href="/ro/contact/">Contactează-ne<Icon name="right" size={18} /></a></p>
+    </nav> : <nav class="four" aria-label={t("Alte informații legale")}>
       <h2>{t("Alte informații")}</h2>
       {legal.filter(item => item.slug !== page.slug).map(item => {
         const link = translations.link('/ro/' + item.slug + '/', locale, item.name);
         return <a class="more" href={link.href} hreflang={link.fallback ? 'ro' : undefined}>{link.label}<Icon name="right" size={18} /></a>;
       })}
-    </nav>
+    </nav>}
   </div>
 </Site>
 <style>

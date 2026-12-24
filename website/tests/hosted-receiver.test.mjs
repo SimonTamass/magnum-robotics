@@ -12,6 +12,7 @@ import {fileURLToPath} from 'node:url';
 import {gzipSync, gunzipSync} from 'node:zlib';
 import {command, readHeader, unpack} from '../ops/hosted/receiver.mjs';
 import {verifySite} from '../ops/hosted/verify-site.mjs';
+import {errorStatuses} from '../server/error-pages.mjs';
 
 const script = fileURLToPath(new URL('../ops/hosted/receiver.mjs', import.meta.url));
 const sha = 'a'.repeat(40);
@@ -19,7 +20,7 @@ const origin = 'https://preview.example.org';
 const action = verb => `${verb} ${sha} 123 1`;
 const unpackArchive = bytes => unpack(bytes, sha, origin);
 
-function fixture(t) {
+function fixture(t, statusCodes = [404]) {
   const cwd = mkdtempSync(join(tmpdir(), 'magnum-receiver-'));
   t.after(() => rmSync(cwd, {force: true, recursive: true, maxRetries: 3}));
   const write = (name, value) => {
@@ -47,20 +48,28 @@ function fixture(t) {
   const snippet = '<script>void 0</script>';
   const hashes = ["'sha256-" + createHash('sha256').update('void 0').digest('base64') + "'"];
   write('dist/index.html', 'Index' + snippet);
-  write('dist/404.html', 'Missing' + snippet);
+  for (const status of statusCodes) write('dist/'+status+'.html', 'Error '+status + snippet);
   write('dist/ro/index.html', 'Romanian homepage' + snippet);
   write('dist/_astro/app.js', 'client script');
   write('dist/robots.txt', 'User-agent: *\nDisallow: /\n');
   const catalog = {products: [], applications: []};
   write('dist/.release.json', JSON.stringify({
     mode: 'preview', origin, analytics: false, local: catalog, redirects: {},
-    hashes: {'/ro/index.html': hashes, '/404.html': hashes, '/index.html': hashes}
+    hashes: {'/ro/index.html': hashes, '/index.html': hashes,
+      ...Object.fromEntries(statusCodes.map(code=>['/'+code+'.html',hashes]))}
   }));
   write('src/data/catalog.json', JSON.stringify(catalog));
   cpSync(join(cwd, 'dist'), join(cwd, 'guard/baseline/dist'), {recursive: true});
   const archive = execFileSync('tar', ['--format=ustar', '-czf', '-', 'REVISION', 'dist', 'src/data/catalog.json'], {cwd});
   return {cwd, raw, run, read, write, archive};
 }
+
+test('hosted releases carry every approved error document and its script policy', t => {
+  const {archive,cwd} = fixture(t,errorStatuses);
+  const files=unpackArchive(archive);
+  for(const status of errorStatuses) assert(files.has('dist/'+status+'.html'));
+  verifySite(files,join(cwd,'guard/baseline/dist'));
+});
 
 test('bounded ASCII header preserves packed bytes and accepts split input', async () => {
   const stream = new PassThrough();
@@ -127,7 +136,14 @@ test('rejects invalid USTAR paths, links, extensions, checksums, modes, framing 
     return gzipSync(Buffer.concat([extra, tar]));
   };
   assert(unpackArchive(header('dist/img/valid.webp')).has('dist/img/valid.webp'));
-  for (const name of ['REVISION', 'dist/_astro/APP.js', 'dist/../server/bad.mjs', 'dist/img/.secret.webp',
+  for (const status of errorStatuses) {
+    if (status===404) continue;
+    const name='dist/'+status+'.html';
+    const changed=header(name);
+    // Unknown document metadata must never be accepted, even for an allowed filename.
+    assert.throws(() => unpackArchive(changed), /Invalid preview archive/);
+  }
+  for (const name of ['dist/200.html','dist/499.html','dist/505.html','REVISION', 'dist/_astro/APP.js', 'dist/../server/bad.mjs', 'dist/img/.secret.webp',
     '/dist/img/icon.webp', 'dist/img/a\\b.webp', 'dist/img/node_modules/icon.webp', 'dist/img/con.jpg',
     'ops/hosted/run.mjs', 'admin/app.js', 'state/admin.sqlite', 'dist/api/index.html', 'dist/img/code.js']) {
     assert.throws(() => unpackArchive(header(name)), /Invalid preview archive/);

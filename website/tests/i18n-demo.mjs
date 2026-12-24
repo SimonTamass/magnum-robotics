@@ -20,6 +20,7 @@ const fixtures = {
 await testApp(async ({launch, release}) => {
   assert.equal(release.mode, 'local');
   assert(Object.hasOwn(release.hashes, '/hu/index.html'), 'Build with I18N_EXAMPLES=1 first');
+  const sample = release.local.products.find(product => product.slug === 'luckibot');
   const browser = await launch();
   for (const [locale, f] of Object.entries(fixtures)) {
     const page = await browser.newPage({viewport:{width:locale==='hu'?390:1440,height:840}, reducedMotion:'reduce'});
@@ -41,22 +42,30 @@ await testApp(async ({launch, release}) => {
     assert.equal(await page.locator('header nav a[href="'+f.robots+'"]').count(), 1);
 
     await open(f.robots);
-    await page.fill('#f-q', f.filterQuery);
-    assert(await page.locator('#results .card:visible').count() > 0);
-    await open(f.category);
-    if (locale==='hu') await page.click('#filter-toggle');
-    await page.selectOption('#f-subcategorie', 'tavi');
-    assert.equal(await page.locator('#results .card:visible').count(), 1);
-    assert.match(await page.locator('#results .card:visible .identity').textContent(), new RegExp(f.productName));
-
-    await open(f.product);
-    const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
-    assert.equal(schema.name, f.productName);
-    await page.locator('main a[href*="tip=oferta"]').first().click();
+    if (sample) {
+      await page.fill('#f-q', f.filterQuery);
+      assert(await page.locator('#results .card:visible').count() > 0);
+      await open(f.category);
+      if (locale==='hu') await page.click('#filter-toggle');
+      await page.selectOption('#f-subcategorie', 'tavi');
+      assert.equal(await page.locator('#results .card:visible').count(), 1);
+      assert.match(await page.locator('#results .card:visible .identity').textContent(), new RegExp(f.productName));
+      await open(f.product);
+      const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+      assert.equal(schema.name, f.productName);
+      await page.locator('main a[href*="tip=oferta"]').first().click();
+    } else {
+      assert.equal(await page.locator('a[href="'+f.product+'"]').count(), 0);
+      assert.equal((await page.goto(origin+f.product)).status(), 404);
+      await open(f.category);
+      assert.equal(await page.locator('a[href="'+f.product+'"]').count(), 0);
+      await page.locator('header .quote').click();
+      assert.equal(await page.locator('#inquiry-product option[value="luckibot"]').count(), 0);
+    }
     assert.equal(new URL(page.url()).pathname, f.contact);
     const romanian = new URL(await page.locator('.languages a[hreflang="ro"]').getAttribute('href'), origin);
-    assert.equal(romanian.searchParams.get('produs'), 'luckibot');
-    assert.equal(await page.inputValue('#inquiry-product'), 'luckibot');
+    assert.equal(romanian.searchParams.get('produs'), sample?.slug ?? null);
+    assert.equal(await page.inputValue('#inquiry-product'), sample?.slug ?? '');
     await page.waitForSelector('#inquiry button[type=submit]:enabled');
     assert.equal(await page.locator('#inquiry [type=submit] .text').textContent(), f.send);
     assert.equal(await page.locator('#inquiry a[href="'+f.privacy+'"]').count(), 1);

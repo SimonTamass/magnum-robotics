@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ul+thCj/JLy3/L4MzR4NaPywRz5GenGbVvc7OzB3cDs='; style-src 'sha256-QtQtVyqjk361dn54egm9okbxwN8bRqK5nLeTx1mLGx8='; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Previzualizare locală · MAGNUM ROBOTICS</title>
+  <style>
+    * { box-sizing: border-box }
+    :root { color-scheme: light; --ink: #17191f; --blue: #242a79; --rule: #dce0ea; --muted: #555e72 }
+    body { margin: 0; color: var(--ink); background: #f3f5fa; font: 1rem/1.6 "Segoe UI", system-ui, sans-serif; overflow-wrap: anywhere }
+    header { background: #12141b; color: #fff }
+    .wrap { max-width: 62rem; padding-inline: clamp(1rem, 5vw, 3rem); margin: auto }
+    header .wrap, .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem }
+    header .wrap { min-height: 5rem; padding-block: 1rem }
+    .brand { display: flex; align-items: center; gap: .85rem; font-weight: 720; letter-spacing: .045em; line-height: 1.15 }
+    .mark { width: .8rem; height: 1.65rem; border-radius: 1rem; background: #91aaff; box-shadow: 1.05rem 0 #91aaff; margin-right: 1.05rem }
+    .ref { color: #cbd2e7; font: .85rem/1.5 ui-monospace, monospace }
+    main { padding-block: clamp(2rem, 6vw, 4rem) 4rem }
+    h1, h2, h3, p, dl { margin: 0 }
+    h1, h2, h3 { line-height: 1.16; text-wrap: balance }
+    h1 { font-size: clamp(2rem, 6vw, 3.65rem); letter-spacing: -.045em; margin-bottom: 1rem }
+    h2 { font-size: clamp(1.45rem, 4vw, 2.15rem); letter-spacing: -.025em; margin-top: 1.25rem }
+    h3 { font-size: 1.15rem; margin-block: 1.65rem .55rem }
+    p { max-width: 72ch; white-space: pre-line }
+    .intro, .lead { color: #40495e; font-size: 1.14rem }
+    .lead { margin-block: .8rem }
+    .picker { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-block: 1.8rem 1rem }
+    .choose { position: relative; display: inline-flex; align-items: center; justify-content: center; background: var(--blue); color: white; border-radius: 2rem; padding: .8rem 1.5rem; font-weight: 650 }
+    .choose:hover { background: #363f9e }
+    .choose:focus-within, summary:focus-visible { outline: 3px solid #405edf; outline-offset: 4px }
+    input[type=file] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer }
+    #import label { display: block; margin-top: 1rem; font-weight: 600 }
+    #import input, #import textarea { display: block; width: 100%; padding: .8rem; border-radius: .6rem; border: 1px solid #6b7186; font: .9rem/1.5 monospace }
+    #import textarea { min-height: 9rem; resize: vertical }
+    #import button { margin-top: .8rem; padding: .55rem 1rem; color: white; background: var(--blue); border: none; border-radius: 2rem; cursor: pointer; font: inherit }
+    .hint, .source, summary { font-size: .93rem; color: var(--muted) }
+    #error:not(:empty) { color: #892514; border-left: .3rem solid #ac301c; padding: .8rem 1rem; background: #fff1ed }
+    .overview { border-top: 1px solid #bfc6da; margin-top: 2rem; padding-top: 1.6rem }
+    .kicker { font-weight: 700; font-size: .85rem; color: var(--blue); text-transform: uppercase; letter-spacing: .09em }
+    .source { margin-top: .65rem }
+    article { background: #fff; padding: clamp(1.1rem, 4vw, 2rem); margin-top: 1.4rem; border: 1px solid var(--rule); border-radius: 1.25rem }
+    .status { padding: .28rem .8rem; font-size: .85rem; font-weight: 650; color: #20534b; background: #e4f5ee; border-radius: 2rem }
+    .draft { color: #83450a; background: #fff1d7 }
+    .removal { border-color: #e8b8b2; border-top: .3rem solid #ac301c; background: #fffaf8 }
+    .removal .kicker, .removal .status { color: #912411 }
+    .removal .status { background: #ffe5df }
+    .removal .path { color: var(--ink) }
+    .path { font: .9rem/1.5 ui-monospace, monospace; color: var(--muted); margin-top: .4rem }
+    .spec { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 1rem; padding-block: .6rem; border-top: 1px solid var(--rule) }
+    dt { color: var(--muted) }
+    dd { margin: 0; min-width: 0 }
+    ul { padding-left: 1.3rem; margin-block: .25rem .75rem }
+    li::marker { color: #405edf }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: .35rem 0 .6rem; font-family: inherit; font-size: .95rem }
+    details { margin-top: 1.8rem; border-top: 1px solid var(--rule); padding-top: 1rem }
+    summary { font-weight: 650; color: var(--blue); cursor: pointer }
+    .comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem }
+    .value { background: #f5f6fb; border-radius: .6rem; padding: .8rem }
+    .value:last-child { background: #edf1ff }
+    .value b { display: block; color: var(--blue); font-size: .85rem }
+    @media (max-width: 37rem) {
+      .comparison, .spec { grid-template-columns: 1fr; gap: .25rem }
+      .choose { width: 100% }
+      .picker { gap: .5rem }
+    }
+    @media print { .picker, #error { display: none } article { break-inside: avoid } }
+  </style>
+</head>
+<body>
+  <header><div class="wrap">
+    <div class="brand"><span class="mark" aria-hidden="true"></span> MAGNUM ROBOTICS</div>
+    <div class="ref" id="version"></div>
+  </div></header>
+  <main class="wrap">
+    <h1>Previzualizare locală</h1>
+    <p class="intro">Verifică textul și datele propuse înainte de a le trimite echipei. Această simulare arată conținutul, fără aspectul final al site-ului.</p>
+    <div class="picker">
+      <label class="choose">Alege propunere.json<input id="proposal" type="file" accept=".json,application/json" aria-describedby="hint" disabled></label>
+      <span class="hint" id="hint">Un singur fișier JSON de cel mult 256 KiB</span>
+    </div>
+    <p class="hint">Fișierul rămâne pe dispozitiv. Deschiderea lui nu aprobă, nu publică și nu transmite date.</p>
+    <noscript>Activează JavaScript pentru a citi fișierul pe acest dispozitiv.</noscript>
+    <p id="error" role="alert"></p>
+    <p id="status" role="status" class="source"></p>
+    <div id="review"></div>
+    <details id="import" hidden>
+      <summary>Pregătește cererea pentru GitHub privat</summary>
+      <p class="source">Folosește această opțiune doar dacă MAGNUM a activat importul privat. Verifică textul, copiază-l și trimite-l din contul tău autorizat într-un Issue nou. Pentru corecturi folosește un comentariu nou în aceeași propunere. Nu trimite date în proiectul public.</p>
+      <label for="head">Ultima versiune a PR-ului, doar pentru corecturi</label>
+      <input id="head" type="text" spellcheck="false" autocomplete="off" placeholder="Lasă gol pentru o cerere nouă">
+      <label for="message">Mesaj de copiat</label>
+      <textarea id="message" readonly spellcheck="false"></textarea>
+      <button id="select" type="button">Selectează mesajul</button>
+      <p role="status" id="advice" class="source"></p>
+    </details>
+  </main>
+  <template id="context">__CONTEXT_BASE64__</template>
+  <script>
+    'use strict';
+    const picker = document.getElementById('proposal');
+    const error = document.getElementById('error');
+    const statusLine = document.getElementById('status');
+    const review = document.getElementById('review');
+    const panel = document.getElementById('import');
+    const head = document.getElementById('head');
+    const message = document.getElementById('message');
+    const select = document.getElementById('select');
+    const advice = document.getElementById('advice');
+    let packet = '';
+    function updateMessage() {
+      const rev = head.value.trim();
+      const body = '@claude importa' + (rev ? ' ' + rev : '') + '\n```json\n' + packet + '\n```';
+      const issue = rev && !/^[a-f0-9]{40}$/.test(rev) ? 'Copiază identificatorul complet de 40 de caractere.' :
+        body.length > 16000 ? 'Cerere prea lungă pentru import. Trimite doar fișierul JSON pe canalul privat.' : '';
+      message.value = issue ? '' : body;
+      select.disabled = !!issue;
+      advice.textContent = issue || 'Selectează mesajul și folosește comanda de copiere de pe dispozitiv.';
+    }
+    head.addEventListener('input', updateMessage);
+    select.addEventListener('click', () => { message.focus(); message.select(); });
+    const decoder = new TextDecoder('utf-8', {fatal: true});
+    const types = {
+      pagina: ['Pagină', 'pagini', '/ro/'], produs: ['Produs', 'produse', '/ro/roboti/'],
+      categorie: ['Categorie', 'categorii', '/ro/roboti/categorie/'],
+      aplicatie: ['Aplicație', 'aplicatii', '/ro/aplicatii/'], serviciu: ['Serviciu', 'servicii', '/ro/servicii/'],
+      continut: ['Conținut'], meniu: ['Meniu'], seo: ['Titlu și descriere SEO']
+    };
+    const labels = {
+      title: 'Titlu', lead: 'Introducere', sections: 'Secțiuni', name: 'Denumire', type: 'Tip',
+      description: 'Descriere', summary: 'Rezumat', category: 'Categorie', subcategory: 'Subcategorie',
+      published: 'Publicare', featured: 'Evidențiat', enabled: 'Activ', image: 'Imagine', gallery: 'Galerie',
+      specs: 'Specificații', features: 'Caracteristici', benefits: 'Avantaje', applications: 'Aplicații',
+      links: 'Legături', steps: 'Pași', home: 'Acasă', about: 'Despre noi', contact: 'Contact',
+      services: 'Servicii', serviceQuestions: 'Întrebări despre servicii', problem: 'Situație', scene: 'Imagini',
+      body: 'Text', photoAlt: 'Descrierea imaginii', directions: 'Direcții', domains: 'Domenii', hours: 'Program',
+      hints: 'Indicații pentru formular', demonstratie: 'Demonstrație', oferta: 'Ofertă', proiect: 'Proiect'
+    };
+    class Invalid extends Error {}
+    function requireValue(ok, message = 'Structura propunerii este incorectă. Folosește modelul din același pachet.') {
+      if (!ok) throw new Invalid(message);
+    }
+    function node(parent, tag, text, cls) {
+      const el = document.createElement(tag);
+      if (text !== undefined) el.textContent = text;
+      if (cls) el.className = cls;
+      parent.append(el);
+      return el;
+    }
+    const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+    const text = value => typeof value === 'string' && value.trim().length > 0;
+    function inspect(value, depth = 0) {
+      requireValue(depth <= 12, 'Fișierul conține prea multe niveluri de date.');
+      if (value && typeof value === 'object') {
+        for (const [key, child] of Object.entries(value)) {
+          requireValue(!['__proto__', 'prototype', 'constructor'].includes(key));
+          inspect(child, depth + 1);
+        }
+      }
+    }
+    let context;
+    try {
+      const base = document.getElementById('context').content.textContent.trim();
+      context = JSON.parse(decoder.decode(Uint8Array.from(atob(base), char => char.charCodeAt(0))));
+      requireValue(/^[a-f0-9]{64}$/.test(context.revizie));
+      document.getElementById('version').textContent = 'Revizie ' + context.revizie.slice(0, 12);
+      picker.disabled = false;
+    } catch {
+      error.textContent = 'Lipsesc datele de referință. Deschide previzualizarea din pachetul primit de la echipă.';
+    }
+    const describe = value => {
+      if (value === undefined) return 'Câmp nou';
+      if (typeof value === 'string') return value || 'Câmp gol';
+      if (typeof value === 'boolean') return value ? 'Da' : 'Nu';
+      if (Array.isArray(value) && value.length) {
+        if (value.every(text)) return value.join('\n');
+        if (value.every(row => record(row) && text(row.label) && text(row.href))) {
+          return value.map(row => row.label + '   ' + row.href).join('\n');
+        }
+        if (value.every(row => record(row) && text(row.name) && text(row.text))) {
+          return value.map(row => row.name + '\n' + row.text).join('\n\n');
+        }
+      }
+      if (record(value)) return Object.entries(value).map(([field, item]) =>
+        (Object.hasOwn(labels, field) ? labels[field] : field) + '\n' + describe(item)).join('\n\n');
+      return JSON.stringify(value, null, 2);
+    };
+    function compare(card, before, changes) {
+      const panel = node(card, 'details');
+      node(panel, 'summary', before ? 'Compară cu versiunea inițială' : 'Vezi toate câmpurile propuse');
+      for (const [key, value] of Object.entries(changes)) {
+        node(panel, 'h3', Object.hasOwn(labels, key) ? labels[key] : key);
+        const row = node(panel, 'div', undefined, before ? 'comparison' : '');
+        if (before) {
+          const old = node(row, 'div', undefined, 'value');
+          node(old, 'b', 'Înainte');
+          node(old, 'pre', describe(before[key]));
+        }
+        const next = node(row, 'div', undefined, 'value');
+        node(next, 'b', 'Propunere');
+        node(next, 'pre', describe(value));
+      }
+    }
+    function renderRemoval(parent, change) {
+      const {tip, slug, nume} = change;
+      requireValue(tip === 'produs' && text(slug) && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) &&
+        text(nume) && Object.keys(change).length === 4,
+        'Ștergerea unui produs cere doar tip, actiune, slug și nume, fără câmpuri suplimentare.');
+      const matches = context.produse.filter(product => product.slug === slug);
+      requireValue(matches.length === 1 && matches[0].published === true && matches[0].name === nume,
+        'Verifică adresa și denumirea exactă a produsului publicat în această revizie.');
+      const card = node(parent, 'article', undefined, 'removal');
+      const row = node(card, 'div', undefined, 'row');
+      node(row, 'span', 'Produs · Ștergere propusă', 'kicker');
+      node(row, 'span', 'Necesită aprobare umană', 'status');
+      node(card, 'h2', nume);
+      node(card, 'p', 'Previzualizarea nu șterge produsul. Dacă echipa aprobă și aplică propunerea, fișa produsului va fi eliminată, iar adresa veche va duce la lista de roboți.', 'lead');
+      const paths = node(card, 'dl');
+      for (const [label, path] of [['Adresa actuală', types.produs[2] + slug + '/'], ['Redirecționare propusă', types.produs[2]]]) {
+        const pair = node(paths, 'div', undefined, 'spec');
+        node(pair, 'dt', label);
+        node(pair, 'dd', path, 'path');
+      }
+    }
+    function renderChange(parent, change, index, seen) {
+      requireValue(record(change) && text(change.tip) && Object.hasOwn(types, change.tip));
+      const {tip, actiune, slug, cale, campuri} = change;
+      const [label, collection, prefix] = types[tip];
+      const create = actiune === 'creeaza';
+      requireValue((actiune === 'modifica' || (create && collection)) && record(campuri) && Object.keys(campuri).length);
+      let before, path;
+      if (collection) {
+        requireValue(text(slug) && slug.length <= (tip === 'pagina' ? 80 : 90) &&
+          /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) && !Object.hasOwn(campuri, 'slug'));
+        path = prefix + slug + '/';
+        before = context[collection].find(row => row.slug === slug);
+        requireValue(create ? !before : !!before, 'Verifică identificatorul și operația la modificarea ' + index + '.');
+      } else if (tip === 'seo') {
+        requireValue(text(cale) && /^\/ro\/(?:[a-z0-9-]+\/)*$/.test(cale));
+        path = cale;
+        before = (context.seo.pages ?? context.seo)[cale] ?? {};
+      } else before = context[tip];
+      const key = tip + '|' + (path ?? '');
+      requireValue(!seen.has(key), 'Combină modificările pentru același element într-o singură operație.');
+      seen.add(key);
+      const defaults = tip === 'serviciu' ? {enabled: false} : {published: false};
+      const data = {...defaults, ...before, ...campuri};
+      if (tip === 'continut') {
+        for (const [field, value] of Object.entries(campuri)) {
+          if (record(before[field])) data[field] = {...before[field], ...value};
+        }
+      }
+      const flag = tip === 'serviciu' ? data.enabled : ['pagina', 'produs'].includes(tip) ? data.published : true;
+      requireValue(typeof flag === 'boolean', 'Lipsește starea de publicare la modificarea ' + index + '.');
+      const card = node(parent, 'article');
+      const row = node(card, 'div', undefined, 'row');
+      node(row, 'span', index + ' · ' + label + ' · ' + (create ? 'Creare' : 'Modificare'), 'kicker');
+      node(row, 'span', flag ? 'Vizibil după aprobare' : 'Ciornă · ascunsă', flag ? 'status' : 'status draft');
+      const title = tip === 'pagina' ? data.title : collection ? data.name : label;
+      requireValue(text(title));
+      node(card, 'h2', title);
+      if (path) node(card, 'p', path, 'path');
+      if (tip === 'pagina') {
+        requireValue(text(data.lead) && Array.isArray(data.sections) && data.sections.length);
+        node(card, 'p', data.lead, 'lead');
+        for (const section of data.sections) {
+          requireValue(record(section) && text(section.heading) && text(section.text));
+          node(card, 'h3', section.heading);
+          node(card, 'p', section.text);
+        }
+      } else if (collection) {
+        if (tip === 'produs') {
+          const category = context.categorii.find(item => item.slug === data.category);
+          node(card, 'p', [data.type, category?.name ?? data.category].filter(text).join(' · '), 'source');
+        }
+        for (const field of ['summary', 'description', 'problem']) {
+          if (text(data[field])) node(card, 'p', data[field], field === 'summary' ? 'lead' : '');
+        }
+        for (const field of ['features', 'benefits']) {
+          if (!data[field]?.length) continue;
+          requireValue(Array.isArray(data[field]) && data[field].every(text));
+          node(card, 'h3', labels[field]);
+          const list = node(card, 'ul');
+          for (const item of data[field]) node(list, 'li', item);
+        }
+        if (data.specs?.length) {
+          requireValue(Array.isArray(data.specs));
+          node(card, 'h3', 'Specificații');
+          const specs = node(card, 'dl');
+          for (const spec of data.specs) {
+            requireValue(record(spec) && text(spec.label) && text(spec.value));
+            const pair = node(specs, 'div', undefined, 'spec');
+            node(pair, 'dt', spec.label);
+            node(pair, 'dd', spec.value);
+          }
+        }
+        if (text(data.image)) {
+          const item = context.imagini.find(image => image.id === data.image);
+          node(card, 'p', (item?.concept ? 'Imagine demonstrativă' : 'Imagine') + ' · ' + (item?.alt || data.image), 'source');
+        }
+      } else {
+        for (const field of Object.keys(campuri)) {
+          node(card, 'h3', Object.hasOwn(labels, field) ? labels[field] : field);
+          node(card, 'pre', describe(data[field]));
+        }
+      }
+      compare(card, before, campuri);
+    }
+    function render(proposal) {
+      inspect(proposal);
+      requireValue(record(proposal) && text(proposal.sursa) && proposal.sursa.length <= 500 &&
+        text(proposal.rezumat) && proposal.rezumat.length <= 3000 &&
+        Array.isArray(proposal.modificari) && proposal.modificari.length);
+      requireValue(proposal.revizie === context.revizie,
+        'Propunerea folosește o altă revizie. Deschide pachetul corespunzător sau cere actualizarea propunerii.');
+      const fragment = document.createDocumentFragment();
+      const summary = node(fragment, 'section', undefined, 'overview');
+      node(summary, 'p', 'Rezumat', 'kicker');
+      node(summary, 'p', proposal.rezumat, 'lead');
+      node(summary, 'p', 'Sursă · ' + proposal.sursa, 'source');
+      const removal = proposal.modificari.some(change => change?.actiune === 'sterge');
+      if (removal) {
+        requireValue(proposal.modificari.length === 1 && Object.keys(proposal).length === 4,
+          'Trimite ștergerea unui singur produs într-o propunere separată, fără alte modificări.');
+        renderRemoval(fragment, proposal.modificari[0]);
+      } else {
+        const seen = new Set();
+        proposal.modificari.forEach((change, i) => renderChange(fragment, change, i + 1, seen));
+      }
+      review.replaceChildren(fragment);
+      packet = JSON.stringify(proposal);
+      updateMessage();
+      panel.hidden = false;
+      statusLine.textContent = removal ? 'Ștergere propusă pentru un produs. Necesită aprobare umană.' :
+        proposal.modificari.length === 1 ? 'O modificare propusă' : proposal.modificari.length + ' modificări propuse';
+    }
+    let latest = 0;
+    picker.addEventListener('change', async () => {
+      const file = picker.files[0];
+      if (!file) return;
+      const request = ++latest;
+      picker.value = '';
+      review.replaceChildren();
+      panel.hidden = true;
+      panel.open = false;
+      head.value = message.value = packet = '';
+      statusLine.textContent = '';
+      error.textContent = '';
+      try {
+        requireValue(file.size <= 256 * 1024, 'Fișierul depășește 256 KiB. Cere o propunere mai mică.');
+        const bytes = await file.arrayBuffer();
+        if (request === latest) {
+          const input = decoder.decode(bytes);
+          const proposal = JSON.parse(input);
+          const stack = [];
+          for (const token of input.matchAll(/"(?:[^"\\]|\\.)*"|[{}]/g)) {
+            if (token[0] === '{') stack.push(new Set());
+            else if (token[0] === '}') stack.pop();
+            else if (/^\s*:/.test(input.slice(token.index + token[0].length))) {
+              const key = JSON.parse(token[0]);
+              requireValue(!stack.at(-1).has(key), 'Câmp duplicat în propunere.');
+              stack.at(-1).add(key);
+            }
+          }
+          render(proposal);
+        }
+      } catch (problem) {
+        if (request === latest) error.textContent = problem instanceof Invalid ? problem.message :
+          'Fișierul nu poate fi citit. Alege propunere.json în format JSON valid, cu diacritice în UTF-8.';
+      }
+    });
+  </script>
+</body>
+</html>

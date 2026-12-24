@@ -15,11 +15,26 @@ CREATE TABLE IF NOT EXISTS users (
   active INTEGER NOT NULL,
   password TEXT NOT NULL
 );
+-- Requests cannot authenticate or hold privileges. Never reuse a reviewed ID.
+CREATE TABLE IF NOT EXISTS registrations (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  passwordHash TEXT NOT NULL,
+  reference INTEGER NOT NULL,
+  stamp INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS sessions (
   token TEXT PRIMARY KEY,
   user INTEGER NOT NULL REFERENCES users(id),
   expires INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS notification_settings (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  recipient TEXT NOT NULL DEFAULT ''
+);
+INSERT OR IGNORE INTO notification_settings (id) VALUES (1);
+
 CREATE TABLE IF NOT EXISTS revisions (
   id INTEGER PRIMARY KEY,
   kind TEXT NOT NULL,
