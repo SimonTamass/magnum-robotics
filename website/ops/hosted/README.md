@@ -40,6 +40,12 @@ A GitHub-fiók a futás eredeti kezdeményezője. Újrafuttatáskor az eltérő 
 2. Csak a közvetlenül előző, ellenőrzött kiadásra lehet visszaváltani. A szerver újra ellenőrzi a jogosultságot és a fájlok sértetlenségét, majd friss adatbázismentést készít. A webhely, az admin és a szerver a korábbi kóddal és futtatókörnyezettel indul. Az adatbázisok, fiókok, feltöltések és beállítások aktuális állapota megmarad. Ha az ellenőrzés sikertelen, az aktiváló automatikusan visszakapcsol a művelet előtti kiadásra.
 3. Egy régebbi kiadás adminfelületéről még hiányozhat a kiadási előzmények nézete. A GitHub `deploy` ágának aktuális állapotához a fenti kézi munkafolyamatban futtasd a `status`, majd a `check` műveletet. A `deploy` ágon indítsd a `deploy` műveletet az ellenőrzött legfrissebb teljes SHA-val és az előírt jóváhagyásokkal.
 
+### Személyes MCP-kapcsolatok
+
+A szerveren a személyes belépéshez a PHP-átjárót és az Apache-szabályokat is frissítsd. Az átjáró csak a `/mcp`, `/oauth/register`, `/oauth/token` és `/oauth/revoke` gépi végpontoknál enged hiányzó Origin fejlécet POST esetén. Ezek nem kapnak admin sütit. Az adminműveletek továbbra is azonos eredetű böngészőből, munkamenettel érhetők el. A visszatérési címet a szerver pontosan ellenőrzi. Az asztali alkalmazás dinamikus portú helyi visszahívást használhat a numerikus loopback címen. Webes klienshez a szolgáltató pontos HTTPS visszatérési címeit a szerver privát `guard/mcp-redirects.json` fájljában add meg JSON-tömbként. A módosítás újraindításkor lép életbe. Ne használj helyettesítő karaktert.
+
+A `/.well-known/oauth-protected-resource/mcp` és a `/.well-known/oauth-authorization-server` a beállított HTTPS-címből épül fel. A kliens a `resource` paraméterben mindkét lépésnél a teljes MCP-címet küldje, a kódváltáshoz S256 PKCE szükséges. A hozzáférési kulcs 15 percig érvényes, a frissítőkulcs minden használatkor cserélődik. A belépés és a jóváhagyás próbájához használd a `node --test tests/mcp-login.test.mjs tests/mcp-tools.test.mjs` és a build után a `node scripts/mcp-browser.mjs` parancsot. A [fiókok és javaslatok kezelése](../../docs/ADMIN.md) az adminból történik.
+
 ### Egyszeri beállítás
 
 A **Settings → Secrets and variables → Actions → Variables** lapon hozz létre egy `PREVIEW_URL` nevű tárolószintű változót. Az előnézet HTTPS-alapcímét add meg útvonal, záró perjel és lekérdezési paraméterek nélkül. Helyi ellenőrzéshez ugyanazt az értéket állítsd be a `PREVIEW_URL` környezeti változóban.

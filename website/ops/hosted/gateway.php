@@ -70,8 +70,11 @@ if (!$tls) {
     exit;
 }
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-if (($method === 'POST' || $origin !== '') && $origin !== 'https://'.$host) stopRequest(403);
-if ($method === 'POST' && (!preg_match('~^/(?:api|admin/api)/~', $uri)
+// Only these exact machine endpoints accept POST without a browser Origin.
+// Browser sessions never reach them. All admin actions still require Origin.
+$machine = in_array($uri, ['/mcp','/oauth/token','/oauth/register','/oauth/revoke'], true);
+if ((($method === 'POST' && !$machine) || isset($_SERVER['HTTP_ORIGIN'])) && $origin !== 'https://'.$host) stopRequest(403);
+if ($method === 'POST' && ((!$machine && !preg_match('~^/(?:api|admin/api)/~', $uri))
     || !empty($_SERVER['HTTP_CONTENT_ENCODING']))) stopRequest(400);
 if (preg_match('~^/([45][0-9]{2})\.html(?:\?|$)~D', $uri, $match)
     && in_array((int)$match[1], ERROR_PAGES, true)) stopRequest((int)$match[1]);
@@ -108,6 +111,14 @@ $headers = [
     'X-Real-IP: '.$_SERVER['REMOTE_ADDR'], 'Expect:',
 ];
 if ($origin !== '') $headers[] = 'Origin: https://'.$host;
+if ($machine) {
+    $auth = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
+    if ($auth !== '') $headers[] = 'Authorization: '.$auth;
+    foreach (['Accept','MCP-Protocol-Version','MCP-Method','MCP-Name'] as $name) {
+        $key = 'HTTP_'.strtoupper(str_replace('-', '_', $name));
+        if (isset($_SERVER[$key])) $headers[] = $name.': '.$_SERVER[$key];
+    }
+}
 if (isset($_SERVER['HTTP_SEC_FETCH_SITE'])) $headers[] = 'Sec-Fetch-Site: '.$_SERVER['HTTP_SEC_FETCH_SITE'];
 if (isset($_SERVER['HTTP_RANGE'])) $headers[] = 'Range: '.$_SERVER['HTTP_RANGE'];
 if ($admin && $tls && isset($_SERVER['HTTP_COOKIE'])) $headers[] = 'Cookie: '.$_SERVER['HTTP_COOKIE'];
@@ -135,6 +146,7 @@ if ($status < 200 || $status > 599) stopRequest(502);
 $size = curl_getinfo($ch,CURLINFO_HEADER_SIZE);
 // Preserve intentional empty responses, including missing assets and 416 ranges.
 foreach (explode("\r\n",substr($reply,0,$size)) as $line) {
+    if ($machine && str_starts_with(strtolower($line),'www-authenticate:')) header($line);
     if (preg_match('/^(content-type|content-security-policy|cache-control|vary|referrer-policy|permissions-policy|x-frame-options|location|content-range|accept-ranges|retry-after|allow):/i',$line)
         || ($admin && $tls && str_starts_with(strtolower($line),'set-cookie:'))) header($line);
 }

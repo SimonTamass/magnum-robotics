@@ -16,6 +16,10 @@ ErrorDocument 503 /magnum-gateway.php
 ErrorDocument 504 /magnum-gateway.php
 
 RewriteEngine On
+# Only MCP discovery uses these exact well-known paths. Keep ACME handling intact.
+RewriteRule ^\.well-known/(?:oauth-authorization-server|oauth-protected-resource(?:/mcp)?)$ magnum-gateway.php [END]
+RewriteRule ^(?:mcp|oauth/(?:register|authorize|token|revoke))$ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+RewriteRule ^(?:mcp|oauth/(?:register|authorize|token|revoke))$ magnum-gateway.php [END]
 RewriteRule ^(?:\.well-known|stats|error)(?:/|$) - [END]
 RewriteRule ^magnum-gateway\.php$ - [END]
 # Application routes take priority over any remnants of the old static site.

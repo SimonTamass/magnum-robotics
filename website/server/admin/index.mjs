@@ -9,6 +9,7 @@ import { validEmail } from '../inquiries/validation.mjs';
 import { accounts, check, field, owner, permissions, Problem } from './accounts.mjs';
 import { archive } from './archive.mjs';
 import { analytics } from './analytics.mjs';
+import { connections } from './mcp.mjs';
 
 const decode = row => row && ({
   ...row, before: JSON.parse(row.before), after: JSON.parse(row.after),
@@ -53,10 +54,10 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
     // Still record that import so the next restart can identify the disk build.
     check(!actor || !same(before,after) || passwordChanged,'Nu există modificări de salvat.',422);
     const changes = kind === 'site' ? site.changes(before,after) : null;
-    db.prepare(`INSERT INTO revisions
+    return db.prepare(`INSERT INTO revisions
       (kind,entity,actorId,actor,stamp,before,after,source,passwordChanged,changes)
       VALUES (?,?,?,?,?,?,?,?,?,?)`).run(kind,after.id ?? 1,actor?.id ?? null,actor?.name ?? 'Sistem',Date.now(),
-        JSON.stringify(before),JSON.stringify(after),source,+passwordChanged,JSON.stringify(changes));
+        JSON.stringify(before),JSON.stringify(after),source,+passwordChanged,JSON.stringify(changes)).lastInsertRowid;
   }
 
   try {
@@ -79,6 +80,21 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
     });
   } catch (error) { db.close(); throw error; }
 
+  function editIntroduction(me,intro) {
+    check(me.permissions.includes('site'));
+    const before=latestSite().after;
+    check(before.intro!==null,'Această versiune nu poate fi editată.',409);
+    const after={...before,intro:field(intro,500,'Introducere')};
+    const revision=record(me,'site',{before,after});
+    return {revision,next:site.load(after,active)};
+  }
+  const mcp=hosted && connections({db,base,allowed:env.MCP_REDIRECT_URIS,transaction,latestSite,head,
+    apply(me,proposal) {
+      const {revision,next}=editIntroduction(me,proposal.after);
+      db.prepare('INSERT INTO mcp_revisions(revision,account,proposal,submitted) VALUES(?,?,?,?)')
+        .run(revision,me.id,proposal.id,proposal.stamp);
+      return next;
+    }});
   const lastDeployment = db.prepare(`SELECT id FROM revisions WHERE kind='deployment'
     AND json_extract(after,'$.status')='success' ORDER BY id DESC LIMIT 1`);
   function deploymentInfo(entry,me) {
@@ -106,7 +122,7 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
     return entry;
   }
 
-  function state(token, query, total) {
+  function state(token, query, total, tunnel) {
     const me = auth.session(token);
     if (!me) return {setup:auth.empty(),...(hosted ? {setupRequiresToken:true, environment:'hosted'} : {})};
     const can = key => me.permissions.includes(key);
@@ -115,6 +131,7 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
       me, permissions, environment: hosted ? 'hosted' : 'local', version: head(),
       site: {...current.after, id:current.id, stamp:current.stamp, models:active.models, total}
     };
+    if (mcp && !tunnel) result.mcp=mcp.state(me);
     if (can('settings')) result.settings = metrics.setting();
     if (me.role===owner) result.notifications = {recipient:notificationRecipient(),available:Boolean(inquiries.notificationsAvailable)};
     if (can('users')) result.users = auth.users();
@@ -125,6 +142,7 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
       const offset = Number(query.get('offset') || 0);
       check(['','role','user','site','settings','notifications','deployment'].includes(kind) && Number.isSafeInteger(offset) && offset >= 0,'Filtru nevalid.',400);
       const rows = db.prepare(`SELECT r.*,
+        (SELECT 'mcp' FROM mcp_revisions WHERE revision=r.id AND account=r.actorId) AS channel,
         (SELECT max(id) FROM revisions WHERE kind=r.kind AND entity=r.entity) AS latest
         FROM revisions r WHERE (?='' OR kind=?)
         AND (kind IN ('site','deployment') OR (kind='user' AND ?) OR (kind='role' AND ?) OR (kind='settings' AND ?)
@@ -216,11 +234,11 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
       }
       if (kind === 'site') {
         check(me.permissions.includes('site'));
-        const before = latestSite().after;
-        if (!source) check(before.intro !== null,'Această versiune nu poate fi editată.',409);
-        const after = source ? data : {...before,intro:field(data.intro,500,'Introducere')};
-        record(me,kind,{before,after},source);
-        next = site.load(after,active);
+        if (!source) next=editIntroduction(me,data.intro).next;
+        else {
+          record(me,kind,{before:latestSite().after,after:data},source);
+          next=site.load(data,active);
+        }
       } else if (kind === 'user') {
         const profile = auth.saveUser(me,data,password);
         record(me,kind,profile,source,!!password && !!profile.before);
@@ -289,7 +307,7 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
       const token = (req.headers.cookie || '').split(/;\s*/).find(s=>s.startsWith(cookie+'='))?.slice(cookie.length+1) || '';
       if (path === '/admin/api/state' && req.method === 'GET') {
         const total = auth.session(token) ? await inquiries.total() : 0;
-        return reply(200,state(token,new URL(req.url,base).searchParams,total));
+        return reply(200,state(token,new URL(req.url,base).searchParams,total,tunnel));
       }
       if (path === '/admin/api/analytics' && req.method === 'GET') {
         const me = auth.session(token);
@@ -299,11 +317,17 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
         return reply(200,await metrics.report(Number(days)));
       }
       const action = path.slice('/admin/api/'.length);
-      check(actions.includes(action),'Acțiune necunoscută.',404);
+      const connection=mcp && !tunnel && ['mcp-consent','mcp-authorize','mcp-revoke','mcp-review'].includes(action);
+      check(connection || actions.includes(action),'Acțiune necunoscută.',404);
       check(req.method === 'POST','Cerere nevalidă.',405);
       check(origin === expected);
       const {input,status} = await parseBody(req);
       check(!status && input && typeof input === 'object' && !Array.isArray(input),'Date nevalide.',status || 400);
+      if (connection) {
+        const {next,...result}=transaction(()=>mcp.admin(auth.session(token),action,input));
+        if (next) active=next;
+        return reply(200,result);
+      }
       if (action==='rollback') return reply(200,{ok:true,revision:await rollback(input,token)});
       const updated = await mutate(action,input,token);
       if (action==='register') return reply(200,{ok:true,reference:updated.reference});
@@ -316,5 +340,5 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
       return reply(500,{error:'Acțiunea a eșuat. Verifică serverul.'});
     }
   }
-  return {handle,metrics,notificationRecipient,current:()=>active,close:()=>db.close()};
+  return {handle,mcp,metrics,notificationRecipient,current:()=>active,close:()=>db.close()};
 }

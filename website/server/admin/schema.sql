@@ -51,6 +51,62 @@ CREATE TABLE IF NOT EXISTS revisions (
 CREATE INDEX IF NOT EXISTS by_entity ON revisions(kind,entity,id);
 CREATE INDEX IF NOT EXISTS by_revision_time ON revisions(stamp DESC,id DESC);
 
+-- Kept outside the snapshot JSON so an ordinary content restore never
+-- inherits the original connection or changes the origin of a new edit.
+CREATE TABLE IF NOT EXISTS mcp_revisions (
+  revision INTEGER PRIMARY KEY REFERENCES revisions(id),
+  account INTEGER NOT NULL REFERENCES users(id),
+  proposal INTEGER NOT NULL UNIQUE,
+  submitted INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS mcp_clients (
+  client TEXT PRIMARY KEY NOT NULL,
+  redirects TEXT NOT NULL,
+  method TEXT NOT NULL,
+  secretHash TEXT,
+  stamp INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS mcp_grants (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  client TEXT NOT NULL REFERENCES mcp_clients(client),
+  account INTEGER REFERENCES users(id),
+  redirect TEXT NOT NULL,
+  resource TEXT NOT NULL,
+  challenge TEXT NOT NULL,
+  state TEXT,
+  writable INTEGER NOT NULL,
+  requestHash TEXT UNIQUE,
+  codeHash TEXT UNIQUE,
+  accessHash TEXT UNIQUE,
+  refreshHash TEXT UNIQUE,
+  accessUntil INTEGER,
+  stamp INTEGER NOT NULL,
+  expires INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS by_mcp_account ON mcp_grants(account,expires);
+CREATE TABLE IF NOT EXISTS mcp_used_refresh (
+  digest TEXT PRIMARY KEY NOT NULL,
+  connection INTEGER NOT NULL REFERENCES mcp_grants(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS mcp_proposals (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  connection INTEGER NOT NULL REFERENCES mcp_grants(id) ON DELETE CASCADE,
+  version INTEGER NOT NULL REFERENCES revisions(id),
+  intro TEXT NOT NULL,
+  stamp INTEGER NOT NULL,
+  expires INTEGER NOT NULL
+);
+CREATE TRIGGER IF NOT EXISTS reset_mcp_user AFTER UPDATE ON users
+WHEN OLD.password<>NEW.password OR OLD.active<>NEW.active OR OLD.role<>NEW.role OR OLD.email<>NEW.email
+BEGIN
+  DELETE FROM mcp_grants WHERE account=OLD.id;
+END;
+CREATE TRIGGER IF NOT EXISTS reset_mcp_role AFTER UPDATE ON roles
+WHEN OLD.permissions<>NEW.permissions OR OLD.archived<>NEW.archived
+BEGIN
+  DELETE FROM mcp_grants WHERE account IN (SELECT id FROM users WHERE role=OLD.id);
+END;
+
 -- Only the trusted MCP adapter may attest the identity behind a new commit.
 CREATE TABLE IF NOT EXISTS deployment_attributions (
   sha TEXT PRIMARY KEY NOT NULL CHECK (length(sha)=40 AND sha NOT GLOB '*[^0-9a-f]*'),
