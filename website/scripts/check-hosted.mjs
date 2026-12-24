@@ -75,6 +75,7 @@ try {
   assert.equal(challengeData.mode,'preview');
   const notification=challengeData.notification===true;
   await page.waitForSelector('#inquiry [type=submit]:enabled');
+  if (notification) assert.doesNotMatch(await page.innerText('main'), /mesajul nu ajunge la echipa MAGNUM/i);
   assert.match(await page.innerText('#inquiry-mode'),notification ? /trimite un e-mail echipei MAGNUM/ : /nu trimite e-mailuri/);
   assert.equal(await page.innerText('#inquiry [type=submit] .text'),notification ? 'Trimite mesajul de test' : 'Testează formularul');
   assert.equal(await page.inputValue('#inquiry-product'),model?.slug ?? '');
