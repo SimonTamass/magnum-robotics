@@ -1,0 +1,149 @@
+name: Deploy hosted preview
+run-name: MAGNUM · ${{ inputs.operation || 'deploy' }} · ${{ github.ref_name }}
+
+on:
+  push:
+    branches: [deploy]
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: "Állapot, ellenőrzés vagy telepítés (utóbbihoz válaszd a deploy ágat)"
+        required: true
+        type: choice
+        options: [status, check, deploy]
+        default: status
+      revision:
+        description: "Csak telepítéshez kötelező a deploy ág teljes, 40 karakteres commitazonosítója"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.ref == 'refs/heads/deploy' && (github.event_name == 'push' || inputs.operation == 'deploy') && 'magnum-hosted-preview' || format('magnum-preview-check-{0}', github.run_id) }}
+  cancel-in-progress: false
+
+env:
+  PREVIEW_URL: ${{ vars.PREVIEW_URL }}
+  OPERATION: ${{ inputs.operation || 'deploy' }}
+
+defaults:
+  run:
+    working-directory: website
+
+jobs:
+  inspect:
+    if: github.repository_id == '1508697682' && !github.event.deleted && (github.ref == 'refs/heads/deploy' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    outputs:
+      sha: ${{ steps.preview.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: website/ops
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - id: preview
+        name: Inspect active release and deploy head
+        run: node ops/hosted/preview-status.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CONFIRM_REVISION: ${{ inputs.revision }}
+
+  build:
+    needs: inspect
+    if: github.event_name == 'push' || inputs.operation != 'status'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.inspect.outputs.sha }}
+          sparse-checkout: website
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: node ops/hosted/check-runtime.mjs
+      - run: npm ci --no-fund --no-audit
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+        env:
+          SITE_MODE: preview
+          ADMIN_HOSTED: '1'
+          SITE_URL: ${{ env.PREVIEW_URL }}
+      - name: Package preview content without the server runtime
+        if: env.OPERATION == 'deploy'
+        run: |
+          printf '%s\n' "$GITHUB_SHA" > REVISION
+          # Keep drafts and hidden fields out of both the artifact and the host.
+          mkdir -p "$RUNNER_TEMP/preview/src/data"
+          node --input-type=module <<'NODE'
+          import {readFileSync, writeFileSync} from 'node:fs';
+          import {previewCatalog} from './ops/policy.mjs';
+          const catalog = previewCatalog(JSON.parse(readFileSync('src/data/catalog.json')));
+          writeFileSync(process.env.RUNNER_TEMP + '/preview/src/data/catalog.json', JSON.stringify(catalog), {flag: 'wx'});
+          NODE
+          tar --format=ustar -czf ../hosted.tar.gz REVISION dist -C "$RUNNER_TEMP/preview" src/data/catalog.json
+          node --input-type=module <<'NODE'
+          import {readFileSync} from 'node:fs';
+          import {isDeepStrictEqual} from 'node:util';
+          import {unpack} from './ops/hosted/receiver.mjs';
+          const files = unpack(readFileSync('../hosted.tar.gz'), process.env.GITHUB_SHA, process.env.PREVIEW_URL);
+          const {local} = JSON.parse(files.get('dist/.release.json'));
+          const expected = {
+            products: local.products.map(({slug, name}) => ({slug, name, published: true})),
+            applications: local.applications.map(({slug, name}) => ({slug, name}))
+          };
+          if (!isDeepStrictEqual(JSON.parse(files.get('src/data/catalog.json')), expected)) {
+            throw Error('Hosted inquiry catalog must match the public entries exactly');
+          }
+          NODE
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: env.OPERATION == 'deploy'
+        with:
+          name: hosted-preview
+          path: hosted.tar.gz
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 3
+
+  deploy:
+    if: github.ref == 'refs/heads/deploy' && (github.event_name == 'push' || inputs.operation == 'deploy')
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    environment:
+      name: hosted-preview
+      url: ${{ env.PREVIEW_URL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: website/ops
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: hosted-preview
+          path: ${{ runner.temp }}
+      - name: Upload, switch and verify over HTTPS
+        run: node ops/hosted/deploy.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
