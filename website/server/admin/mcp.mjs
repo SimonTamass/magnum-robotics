@@ -37,32 +37,52 @@ function limiter() {
   };
 }
 
-export function connections({db,base,allowed,transaction,latestSite,head,apply}) {
+export function connections({db,base,allowed,transaction,latestSite,head,content,apply}) {
   const auth=oauth(db,base.origin,allowed);
   const allow=limiter();
   const read=()=>{
     const row=latestSite();
     return {intro:row.after.intro,version:row.id};
   };
-  const pending=`SELECT p.id,p.stamp,p.expires,p.version,p.intro AS after,
+  const pending=`SELECT p.id,p.stamp,p.expires,p.version,p.intro AS after,e.edits,
     json_extract(r.after,'$.intro') AS before FROM mcp_proposals p
     JOIN mcp_grants g ON g.id=p.connection JOIN revisions r ON r.id=p.version
-    WHERE g.account=? AND p.expires>? AND g.expires>? AND g.writable=1`;
+    LEFT JOIN mcp_edits e ON e.proposal=p.id
+    LEFT JOIN mcp_content_access c ON c.connection=g.id
+    WHERE g.account=? AND p.expires>? AND g.expires>? AND g.writable=1
+      AND (e.proposal IS NULL OR (c.writable=1 AND ?=1))`;
+  function decode({before,after,edits,...row}) {
+    if(edits===null) return {...row,before,after};
+    const changes=JSON.parse(edits);
+    const verification=changes.some(({id,path})=>/^product:[^:]+:specs\./.test(id) ||
+      ['/ro/confidentialitate/','/ro/cookie/','/ro/date-legale/'].includes(path));
+    return {...row,edits:changes,verification};
+  }
   function state(me) {
     const now=Date.now();
     return {url:auth.resource,connections:auth.connections(me),proposals:me.permissions.includes('site')?
-      db.prepare(pending+' ORDER BY p.id DESC').all(me.id,now,now):[]};
+      db.prepare(pending+' ORDER BY p.id DESC').all(me.id,now,now,+me.permissions.includes('content')).map(decode):[]};
   }
-  function propose(identity,{intro,version}) {
-    check(identity.write);
+  function propose(identity,{intro,changes,version}) {
+    check(identity.write && (changes===undefined || identity.content));
     const before=read();
-    check(before.intro!==null && before.version===version,'Versiunea s-a schimbat. Citește din nou introducerea.',409);
-    check(intro!==before.intro && !/\p{Bidi_Control}/u.test(intro),'Verifică textul propus.',422);
+    check(before.version===version,'Versiunea s-a schimbat. Citește din nou conținutul.',409);
     const now=Date.now(),expires=Math.min(now+24*hour,identity.expires);
-    check(db.prepare('SELECT count(*) AS n FROM ('+pending+')').get(identity.me.id,now,now).n<20,
+    check(db.prepare('SELECT count(*) AS n FROM ('+pending+')').get(identity.me.id,now,now,1).n<20,
       'Verifică mai întâi propunerile în așteptare.',429);
+    let edits;
+    if (changes!==undefined) {
+      edits=content().validate({changes});
+      check(Array.isArray(edits) && edits.length,'Nu există modificări de propus.',422);
+    } else {
+      check(before.intro!==null,'Această versiune nu poate fi editată.',409);
+      check(intro!==before.intro && !/\p{Bidi_Control}/u.test(intro),'Verifică textul propus.',422);
+    }
+    // Keep the original NOT NULL column. Empty text can never be published
+    // as a valid introduction, even by an earlier release of the admin UI.
     const id=db.prepare('INSERT INTO mcp_proposals(connection,version,intro,stamp,expires) VALUES(?,?,?,?,?)')
-      .run(identity.connection,version,intro,now,expires).lastInsertRowid;
+      .run(identity.connection,version,edits?'':intro,now,expires).lastInsertRowid;
+    if (edits) db.prepare('INSERT INTO mcp_edits(proposal,edits) VALUES(?,?)').run(id,JSON.stringify(edits));
     return {id,reviewUrl:base.origin+'/admin/#mcp',expires};
   }
   function admin(me,action,input) {
@@ -71,14 +91,17 @@ export function connections({db,base,allowed,transaction,latestSite,head,apply})
     if(action==='mcp-revoke') return auth.revoke(me,input);
     check(action==='mcp-review' && me.permissions.includes('site'));
     check(identifier(input.id) && typeof input.approve==='boolean' && identifier(input.version) &&
-      Object.keys(input).every(k=>['id','version','approve'].includes(k)),'Cerere nevalidă.',422);
+      Object.keys(input).every(k=>['id','version','approve','verified'].includes(k)),'Cerere nevalidă.',422);
     const now=Date.now();
-    const proposal=db.prepare(pending+' AND p.id=?').get(me.id,now,now,input.id);
-    check(proposal,'Propunerea nu mai este disponibilă.',409);
+    const row=db.prepare(pending+' AND p.id=?').get(me.id,now,now,+me.permissions.includes('content'),input.id);
+    check(row,'Propunerea nu mai este disponibilă.',409);
+    const proposal=decode(row);
     let next;
     if(input.approve) {
       check(input.version===head() && latestSite().id===proposal.version,
         'Textul sau versiunea s-a schimbat. Reîncarcă pagina și verifică modificările.',409);
+      check(!proposal.verification || input.verified===true,
+        'Confirmă separat verificarea informațiilor tehnice sau juridice.',422);
       next=apply(me,proposal);
     }
     db.prepare('DELETE FROM mcp_proposals WHERE id=?').run(input.id);
@@ -117,7 +140,17 @@ export function connections({db,base,allowed,transaction,latestSite,head,apply})
       // Re-read the grant and the live role after reading the entire request.
       const identity=auth.bearer(h.authorization);
       if(!identity) return unauthenticated;
-      return mcpRpc(input,{...identity,read,headers:h,propose:data=>propose(identity,data)});
+      // The RPC layer reports tool errors as results instead of throwing.
+      // Keep both rows of a content proposal atomic in that case too.
+      db.exec('SAVEPOINT mcp_call');
+      const reply=mcpRpc(input,{...identity,read,headers:h,
+        list:({kind})=>({...content().list({kind}),version:latestSite().id}),
+        getItem:({id})=>({...content().getItem({id}),version:latestSite().id}),
+        propose:({intro,version})=>propose(identity,{intro,version}),
+        proposeContent:({changes,version})=>propose(identity,{changes,version})});
+      if (reply.body?.error || reply.body?.result?.isError) db.exec('ROLLBACK TO mcp_call');
+      db.exec('RELEASE mcp_call');
+      return reply;
     });
   }
   async function handle(req,res,path) {

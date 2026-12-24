@@ -75,7 +75,10 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
       const build = site.capture(initial);
       // A restart of the same build must preserve an editor's changes or rollback.
       const lastBuild = decode(db.prepare("SELECT * FROM revisions WHERE kind='site' AND actorId IS NULL ORDER BY id DESC LIMIT 1").get());
-      if (lastBuild?.after.build !== build.build) record(null,'site',{before:latestSite()?.after ?? null,after:build});
+      if (lastBuild?.after.build !== build.build) {
+        const before=latestSite()?.after ?? null;
+        record(null,'site',{before,after:site.carry(before,build)});
+      }
       return site.load(latestSite().after);
     });
   } catch (error) { db.close(); throw error; }
@@ -88,9 +91,18 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
     const revision=record(me,'site',{before,after});
     return {revision,next:site.load(after,active)};
   }
-  const mcp=hosted && connections({db,base,allowed:env.MCP_REDIRECT_URIS,transaction,latestSite,head,
+  function editContent(me,proposal) {
+    check(me.permissions.includes('site') && me.permissions.includes('content'));
+    const before=latestSite().after;
+    const result=active.editor.edit(proposal.edits.map(({id,after})=>({id,value:after})));
+    check(same(result.edits,proposal.edits),'Conținutul s-a schimbat. Verifică din nou propunerea.',409);
+    const after=site.save(before,result);
+    const revision=record(me,'site',{before,after});
+    return {revision,next:site.load(after,active)};
+  }
+  const mcp=hosted && connections({db,base,allowed:env.MCP_REDIRECT_URIS,transaction,latestSite,head,content:()=>active.editor,
     apply(me,proposal) {
-      const {revision,next}=editIntroduction(me,proposal.after);
+      const {revision,next}=proposal.edits?editContent(me,proposal):editIntroduction(me,proposal.after);
       db.prepare('INSERT INTO mcp_revisions(revision,account,proposal,submitted) VALUES(?,?,?,?)')
         .run(revision,me.id,proposal.id,proposal.stamp);
       return next;
@@ -108,6 +120,8 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
 
   function displayRevision(row,me) {
     const entry = decode(row);
+    if (entry.kind==='site' && entry.before?.contentVersion!==entry.after.contentVersion)
+      entry.edits=site.diff(entry.before,entry.after);
     if (entry.kind==='deployment') {
       // Private paths, integrity digests and backup names stay on the server.
       const info = deploymentInfo(entry,me);
@@ -236,6 +250,7 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
         check(me.permissions.includes('site'));
         if (!source) next=editIntroduction(me,data.intro).next;
         else {
+          if (latestSite().after.contentVersion!==data.contentVersion) check(me.permissions.includes('content'));
           record(me,kind,{before:latestSite().after,after:data},source);
           next=site.load(data,active);
         }

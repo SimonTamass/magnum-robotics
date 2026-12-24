@@ -88,6 +88,19 @@ await testApp(async ({launch,release})=>{
   await click('mcp-allow');
   await page.waitForURL(redirect+'?code=demo');
   assert.deepEqual(calls.at(-1),{path:'mcp-authorize',body:{request,approve:true}});
+  consent.browse=true;
+  for(const [write,content] of [[false,false],[true,false],[false,true],[true,true]]){
+    Object.assign(consent,{write,content});
+    await page.goto(authorize);
+    await wait('mcp-allow');
+    const scopes=await page.innerText('.mcp-consent ul');
+    assert.match(scopes,/citi toate paginile publice și catalogul/);
+    assert.equal(scopes.includes('introducerea de pe pagina principală'),write);
+    assert.equal(scopes.includes('textele editabile de pe toate paginile publice și din catalog'),content);
+    assert.equal(scopes.includes('aprobarea ta separată'),write || content);
+    assert.equal(calls.at(-1).path,'mcp-consent');
+  }
+  await capture('content-consent-320',true);
   const failed=()=>page.waitForSelector('.mcp-consent [role=alert]');
   for(const url of [origin+'/admin/?mcp=bad',authorize+'&mcp='+request]){
     const before=calls.length;
@@ -152,10 +165,117 @@ await testApp(async ({launch,release})=>{
   await page.waitForSelector('dialog[open]',{state:'detached'});
   assert.deepEqual(calls.at(-1),{path:'mcp-revoke',body:{id:1}});
   assert.equal(await page.locator('.mcp-connection').count(),0);
-  delete data.mcp;
+
+  const edits=[
+    {id:'catalog.lucki.description',group:'Catalog · LuckiBot',label:'Descriere scurtă',path:'/ro/roboti/luckibot/',
+      before:'Un robot pentru restaurante.',after:'Robot de livrare pentru restaurante și hoteluri.',
+      paths:['/ro/roboti/luckibot/','/ro/compara/','/ro/roboti/']},
+    {id:'home.title',group:'Pagina principală',label:'Titlu',path:'/ro/',before:'Roboți pentru afacerea ta',
+      after:'Automatizează transportul intern',paths:['/ro/']}
+  ];
+  mcp.proposals=[
+    {id:14,version:28,stamp,expires,edits,verification:true},
+    {id:15,version:26,stamp,expires,edits:[{...edits[0],label:'<img src=x>',after:'<a href="/">Test</a>',path:'/ro/'+ 'a'.repeat(250)}]}
+  ];
+  mcp.connections=[{...consent,id:2,stamp,expires},{...consent,id:3,write:false,content:false,stamp,expires}];
+  account.permissions.push('restore','content');
+  const current='opaque-current',target='opaque-target';
+  Object.assign(data.site,{id:28,contentVersion:current,intro:proposal.after});
+  data.version=30;
+  data.history=[{...revision,id:27,latest:28,before:{intro:proposal.after,contentVersion:'opaque-before'},
+    after:{intro:proposal.after,contentVersion:target},edits,changes:['/ro/','/ro/hoteluri/']},revision];
+  const search=async(query,count)=>{
+    await page.fill('.revisions input',query);
+    assert.equal(await page.locator('.event:visible').count(),count,query);
+  };
   await page.reload();
+  await wait('mcp-proposal/0');
+  assert.match(await page.locator('.mcp-connection').first().innerText(),/textele editabile/);
+  assert.doesNotMatch(await page.locator('.mcp-connection').last().innerText(),/propuneri/);
+  await search('home.title',1);
+  await search('Descriere scurta',1);
+  await search('/ro/compara/',2);
+  await search('transportul intern',1);
+  await search('inexistent',0);
+  await search('',2);
+  await click('mcp-proposal/1');
+  assert.equal(await page.locator('dialog img, dialog a, dialog [data-action=mcp-confirm]').count(),0);
+  assert.match(await page.textContent('dialog .hint'),/Pagina s-a schimbat/);
+  await capture('stale-content-320');
+  await click('close');
+  for(const width of [1440,390,320]){
+    await page.setViewportSize({width,height:width===1440?940:844});
+    await click('mcp-proposal/0');
+    assert.match(await page.innerText('dialog'),/2 câmpuri · 4 pagini/);
+    assert.deepEqual(await page.locator('dialog del').allTextContents(),edits.map(item=>item.before));
+    assert.deepEqual(await page.locator('dialog ins').allTextContents(),edits.map(item=>item.after));
+    await page.click('dialog summary');
+    assert.deepEqual(await page.locator('dialog .content-edit code:visible').allTextContents(),edits.flatMap(item=>item.paths));
+    await capture('content-proposal-'+width,width===1440);
+    await click('close');
+  }
+  await click('mcp-proposal/0');
+  assert(await page.locator('dialog [data-action=mcp-confirm]').isDisabled());
+  await page.locator('#verify-content').check();
+  await click('mcp-confirm');
+  await page.waitForSelector('dialog[open]',{state:'detached'});
+  assert.deepEqual(calls.at(-1),{path:'mcp-review',body:{id:14,approve:true,version:30,verified:true}});
+  await page.goto(origin+'/admin/#history');
+  await wait('diff/27');
+  for(const [query,count] of [['ana serban',2],['MCP · ID 7',2],['luckibot',1],['home.title',1],['descriere scurta',1],
+    ['afacerea ta',1],['transportul intern',1],['/ro/compara/',1],['/ro/hoteluri/',1],[target,0],['',2]])await search(query,count);
+  assert.match(await page.locator('[data-action="diff/27"]').innerText(),/Conținut actualizat/);
+  await click('diff/27');
+  assert.doesNotMatch(await page.textContent('dialog'),/opaque-/);
+  assert.deepEqual(await page.locator('dialog ins').allTextContents(),edits.map(item=>item.after));
+  await capture('content-history-320',true);
+  await click('confirm/27');
+  assert.match(await page.innerText('dialog'),/Versiunea actuală · #28/);
+  assert.match(await page.innerText('dialog'),/Versiunea de restaurat · #27/);
+  assert.doesNotMatch(await page.textContent('dialog'),/opaque-/);
+  await click('close');
+  data.site.contentVersion=target;
+  await page.reload();
+  await click('diff/27');
+  assert.equal(await page.locator('dialog [data-action="confirm/27"]').count(),0);
+  await click('close');
+  data.site.contentVersion=current;
+  account.permissions.pop();
+  await page.reload();
+  await click('diff/27');
+  assert.equal(await page.locator('dialog [data-action="confirm/27"]').count(),0);
+  await click('close');
+  account.permissions.splice(account.permissions.indexOf('restore'),1,'content');
+  await page.reload();
+  await click('diff/27');
+  assert.equal(await page.locator('dialog [data-action="confirm/27"]').count(),0);
+  await click('close');
+  data.permissions={site:'Editare introducere',content:'Editare pagini și catalog prin MCP'};
+  data.roles=[{id:4,name:'Redactor',permissions:['site','content']}];
+  account.permissions.push('roles');
+  await page.goto(origin+'/admin/#roles');
+  await click('role');
+  const siteRight=page.locator('dialog [value="site"]'),contentRight=page.locator('dialog [value="content"]');
+  assert(await contentRight.isDisabled());
+  await click('close');
+  await click('role/4');
+  assert(await contentRight.isChecked());
+  assert(await page.locator('dialog .primary').isDisabled());
+  await contentRight.uncheck();
+  assert(await page.locator('dialog .primary').isEnabled());
+  await click('close');
+  account.role=1;
+  await page.reload();
+  await click('role');
+  await contentRight.check();
+  assert(await siteRight.isChecked());
+  await siteRight.uncheck();
+  assert(!await contentRight.isChecked());
+  await click('close');
+  delete data.mcp;
+  await page.goto(origin+'/admin/#mcp');
   await page.waitForSelector('.stats');
   assert.equal(await page.locator('nav [href="#mcp"]').count(),0);
   assert.deepEqual(issues,[]);
-  console.log('MCP login, explicit consent, callback, review, revocation, history, mobile layout and accessibility passed.');
+  console.log('MCP login, permission scopes, callback, proposal review, page and catalog changes, search, restore, mobile layout and accessibility passed.');
 });

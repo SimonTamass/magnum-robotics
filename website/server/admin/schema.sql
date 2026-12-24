@@ -84,6 +84,12 @@ CREATE TABLE IF NOT EXISTS mcp_grants (
   expires INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS by_mcp_account ON mcp_grants(account,expires);
+-- No row for a legacy grant. New grants can browse public pages, but only
+-- explicit approval with the content permission allows proposing edits.
+CREATE TABLE IF NOT EXISTS mcp_content_access (
+  connection INTEGER PRIMARY KEY REFERENCES mcp_grants(id) ON DELETE CASCADE,
+  writable INTEGER NOT NULL CHECK (writable IN (0,1))
+);
 CREATE TABLE IF NOT EXISTS mcp_used_refresh (
   digest TEXT PRIMARY KEY NOT NULL,
   connection INTEGER NOT NULL REFERENCES mcp_grants(id) ON DELETE CASCADE
@@ -95,6 +101,10 @@ CREATE TABLE IF NOT EXISTS mcp_proposals (
   intro TEXT NOT NULL,
   stamp INTEGER NOT NULL,
   expires INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS mcp_edits (
+  proposal INTEGER PRIMARY KEY REFERENCES mcp_proposals(id) ON DELETE CASCADE,
+  edits TEXT NOT NULL CHECK (json_type(edits)='array' AND json_array_length(edits)>0)
 );
 CREATE TRIGGER IF NOT EXISTS reset_mcp_user AFTER UPDATE ON users
 WHEN OLD.password<>NEW.password OR OLD.active<>NEW.active OR OLD.role<>NEW.role OR OLD.email<>NEW.email
@@ -118,3 +128,4 @@ CREATE TABLE IF NOT EXISTS deployment_attributions (
 -- Only public build files. Identical images, fonts and other assets are stored once.
 CREATE TABLE IF NOT EXISTS assets (digest TEXT PRIMARY KEY, bytes BLOB NOT NULL);
 CREATE TABLE IF NOT EXISTS builds (digest TEXT PRIMARY KEY, manifest TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS content_snapshots (digest TEXT PRIMARY KEY, fields TEXT NOT NULL);

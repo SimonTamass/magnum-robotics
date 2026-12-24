@@ -155,3 +155,129 @@ test('modern discovery, private tool lists, header validation and stateless call
     assert.equal(response.body.error.code,-32020);
   }
 });
+
+const page = {id:'page:/ro/produse/',path:'/ro/produse/',group:'Produse',kind:'pages'};
+const textField = {id:'field:/ro/produse/:titlu',label:'Titlu',value:'Produse',paths:[page.path,'/ro/']};
+const change = {id:textField.id,value:'Produse noi'};
+const pending = {version:13,changes:[change]};
+
+test('browse and content require separate, explicit grants in listings and calls', () => {
+  const browseNames = ['magnum_list_pages','magnum_list_catalog','magnum_get_content'];
+  const propose = 'magnum_propose_changes';
+  let calls = 0;
+  const unexpected = () => { calls++; };
+  for (const [write,browse,content] of [[true,undefined,undefined],[false,false,false],
+    [true,1,'true'],[false,true,false],[false,false,true],[true,true,true]]) {
+    const options = {write,browse,content,list:unexpected,getItem:unexpected,proposeContent:unexpected};
+    const tools = send(rpc('tools/list'),options).body.result.tools;
+    assert.deepEqual(tools.map(t=>t.name),['magnum_whoami','magnum_get_intro',
+      ...(write ? ['magnum_propose_intro'] : []),...(browse === true ? browseNames : []),
+      ...(content === true ? [propose] : [])]);
+    if (browse !== true) for (const name of browseNames) {
+      const args = name === 'magnum_get_content' ? {id:page.id} : {};
+      assert.equal(call(name,args,options).body.error.code,-32602);
+    }
+    if (content !== true) assert.equal(call(propose,pending,options).body.error.code,-32602);
+    for (const tool of tools) {
+      assert.equal(tool.annotations.readOnlyHint,!tool.name.startsWith('magnum_propose_'));
+      assert.equal(tool.inputSchema.additionalProperties,false);
+    }
+  }
+  assert.equal(calls,0);
+  const tools = send(rpc('tools/list'),{content:true}).body.result.tools;
+  const changes = tools.find(t=>t.name===propose).inputSchema.properties.changes;
+  assert.equal(changes.minItems,1);
+  assert.equal(changes.maxItems,8);
+  assert.equal(changes.items.additionalProperties,false);
+  assert.equal(changes.items.properties.id.maxLength,300);
+  assert.equal(changes.items.properties.value.maxLength,1500);
+});
+
+test('read-only content browsing fixes the list kind and projects only public field data', () => {
+  const seen = [];
+  const options = {browse:true,
+    list(args) {
+      seen.push(args);
+      return {version:13,secret:1,items:[{...page,kind:args.kind,fields:1,actorId:7}]};
+    },
+    getItem(args) {
+      seen.push(args);
+      return {version:13,...page,fields:[{...textField,actorId:7}],secret:1};
+    }
+  };
+  for (const kind of ['pages','catalog']) {
+    const name = 'magnum_list_'+kind;
+    const {result} = call(name,{},options).body;
+    const expected = {version:13,items:[{...page,kind,fields:1}]};
+    assert.deepEqual(result.structuredContent,expected);
+    assert.deepEqual(JSON.parse(result.content[0].text),expected);
+    assert.equal(call(name,{kind},options).body.result.isError,true);
+  }
+  const get = rpc('tools/call',{name:'magnum_get_content',arguments:{id:page.id},_meta:{actorId:7}});
+  const {result} = send(get,options).body;
+  assert.deepEqual(result.structuredContent,{version:13,...page,fields:[textField]});
+  assert.deepEqual(JSON.parse(result.content[0].text),result.structuredContent);
+  assert.deepEqual(seen,[{kind:'pages'},{kind:'catalog'},{id:page.id}]);
+});
+
+test('content proposals use only the selected IDs, trimmed values and reviewed revision', () => {
+  const seen = [];
+  const options = {content:true,proposeContent(args){ seen.push(args); return {...proposal,private:true}; }};
+  const changes = Array.from({length:8},(_,n)=>({id:String(n).padEnd(300,'x'),value:'Ș'.repeat(1500)}));
+  for (const batch of [[change],changes]) {
+    const args = {version:13,changes:batch};
+    const {result} = call('magnum_propose_changes',args,options).body;
+    assert.deepEqual(result.structuredContent,proposal);
+    assert.deepEqual(JSON.parse(result.content[0].text),proposal);
+    assert.deepEqual(seen.at(-1),args);
+    assert.notEqual(seen.at(-1).changes[0],args.changes[0]);
+  }
+  const args = {version:13,changes:[{...change,value:'  ' + change.value + '  '}]};
+  const request = rpc('tools/call',{name:'magnum_propose_changes',arguments:args,_meta:{actorId:7,approve:true}});
+  send(request,options);
+  assert.deepEqual(seen[2],pending);
+  assert.equal(seen.length,3);
+  const stale = call('magnum_propose_changes',pending,{content:true,
+    proposeContent(){ throw new Problem(409,'Recitește versiunea.'); }});
+  assert.equal(stale.body.result.isError,true);
+  assert.equal(stale.body.result.content[0].text,'Recitește versiunea.');
+});
+
+test('invalid IDs, versions, duplicate fields and actor claims never reach content callbacks', () => {
+  let calls = 0;
+  const unexpected = () => { calls++; };
+  const options = {browse:true,content:true,getItem:unexpected,proposeContent:unexpected};
+  const reject = args => assert.equal(call('magnum_propose_changes',args,options).body.result.isError,true);
+  const invalid = [null,undefined,42,false,{},[],'','  ','a\nb','x\u2028','a\u202eb','\ud800'];
+  for (const id of [...invalid,'x'.repeat(301)]) {
+    assert.equal(call('magnum_get_content',{id},options).body.result.isError,true);
+    reject({version:13,changes:[change,{id,value:'Text'}]});
+  }
+  for (const value of [...invalid,'x'.repeat(1501),'<b>Text</b>']) {
+    reject({version:13,changes:[{id:change.id,value}]});
+  }
+  for (const version of [0,null,'1',true,1.1,-1,2**53]) reject({...pending,version});
+  for (const changes of [null,undefined,{},[],[null],['x'],[{}],[change,change],
+    Array.from({length:9},(_,i)=>({id:'i'+i,value:'Text'})),
+    [change,{id:'x',value:'Text',actorId:123}],
+    [JSON.parse('{"id":"a","value":"b","__proto__":{}}')]]) reject({version:13,changes});
+  for (const key of ['actorId','approve','reviewUrl','user','write','content']) {
+    reject({...pending,[key]:1});
+    assert.equal(call('magnum_get_content',{id:page.id,[key]:1},options).body.result.isError,true);
+  }
+  assert.equal(calls,0);
+});
+
+test('malformed callback projections cannot expose nested records', () => {
+  const nested = {secret:'private'};
+  for (const reply of [
+    call('magnum_list_pages',{},{browse:true,list:()=>({version:13,items:[{...page,fields:nested}]})}),
+    call('magnum_list_catalog',{},{browse:true,list:()=>({version:13,items:[{...page,group:nested,fields:1}]})}),
+    call('magnum_get_content',{id:page.id},{browse:true,
+      getItem:()=>({version:13,...page,fields:[{...textField,paths:[nested]}]})}),
+    call('magnum_propose_changes',pending,{content:true,proposeContent:()=>({...proposal,reviewUrl:nested})})
+  ]) {
+    assert.equal(reply.body.error.code,-32603);
+    assert.doesNotMatch(JSON.stringify(reply),/secret|private/);
+  }
+});

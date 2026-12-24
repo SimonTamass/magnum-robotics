@@ -3,6 +3,7 @@ import { promisify } from 'node:util';
 
 export const permissions = {
   site: 'Editarea textului de pe pagina principală',
+  content: 'Propunerea și aprobarea textelor pentru pagini și catalog prin MCP',
   analytics: 'Vizualizarea statisticilor',
   settings: 'Configurarea Google Analytics',
   users: 'Gestionarea utilizatorilor',
@@ -11,6 +12,9 @@ export const permissions = {
   restore: 'Restaurarea versiunilor anterioare'
 };
 export const owner = 1;
+// New owner capabilities apply to live requests. Rewriting the stored seed
+// would revoke existing connections and delete pending proposals on upgrade.
+export const rolePermissions = (id,stored) => id===owner ? Object.keys(permissions) : JSON.parse(stored);
 const defaults = [
   {id:owner, old:'Rendszergazda', name:'Administrator', keys:Object.keys(permissions)},
   {id:2, old:'Szerkesztő', name:'Editor', keys:['site','history']},
@@ -49,10 +53,6 @@ export function accounts(db) {
   const create = db.prepare('INSERT INTO roles (name,permissions) VALUES (?,?)');
   if (!db.prepare('SELECT 1 FROM roles').get()) {
     for (const {name,keys} of defaults) create.run(name,JSON.stringify(keys));
-  } else {
-    // The protected owner role always includes newly introduced capabilities.
-    db.prepare('UPDATE roles SET permissions=? WHERE id=? AND permissions<>?')
-      .run(JSON.stringify(Object.keys(permissions)),owner,JSON.stringify(Object.keys(permissions)));
   }
 
   // Translate only the original seed values. Never rewrite a stored name or an audit record on login.
@@ -65,7 +65,7 @@ export function accounts(db) {
     return {...role,name};
   }
   const empty = () => !db.prepare('SELECT 1 FROM users').get();
-  const roleRow = row => row && {...row, permissions: JSON.parse(row.permissions), archived: !!row.archived};
+  const roleRow = row => row && {...row, permissions: rolePermissions(row.id,row.permissions), archived: !!row.archived};
   const userRow = row => row && {...row, active: !!row.active};
   const role = id => roleRow(db.prepare('SELECT * FROM roles WHERE id=?').get(id));
   const select = 'SELECT id,name,email,role,active FROM users';
@@ -183,6 +183,9 @@ export function accounts(db) {
     check(group && !group.archived, 'Alege un rol disponibil.', 422);
     if (!setup) {
       check(me.permissions.includes('users') && canGrant(me,group));
+      if (group.permissions.includes('content') && (!before || before.role!==group.id || (!before.active && input.active))) {
+        check(me.role===owner);
+      }
       if (before) check(canGrant(me,role(before.role)));
       if (before?.id === me.id) {
         check(!password && input.active && input.role === me.role,
@@ -221,6 +224,10 @@ export function accounts(db) {
       'Permisiune necunoscută.',422);
     const keys = Object.keys(permissions).filter(key => input.permissions.includes(key));
     check(canGrant(me,{permissions:keys}));
+    if (keys.includes('content')) {
+      check(me.role===owner);
+      check(keys.includes('site'),'Pentru textele paginilor și ale catalogului este necesar și dreptul de editare a introducerii.',422);
+    }
     check(!keys.includes('settings') || keys.includes('analytics'),'Pentru a configura măsurarea ai nevoie și de acces la statistici.',422);
     check(!keys.includes('restore') || (keys.includes('history') && keys.some(k => ['users','roles','site','settings'].includes(k))),
       'Pentru restaurare ai nevoie de acces la istoric și de cel puțin o permisiune de administrare.',422);

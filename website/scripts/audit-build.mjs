@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { checkSite, loadSite } from './check-site.mjs';
 import { translations } from '../src/i18n/index.ts';
-import { products, productPath } from '../src/data/site.ts';
+import { products, productPath, categories, applications, services } from '../src/data/site.ts';
+import { guides } from '../src/data/advice.ts';
 import { errorStatus, errorStatuses } from '../server/error-pages.mjs';
 
 const root = fileURLToPath(new URL('../dist/',import.meta.url));
@@ -135,6 +136,22 @@ await writeFile(join(root,'sitemap.xml'),sitemap);
 await writeFile(join(root,'robots.txt'),live ? 'User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: '+origin+'/sitemap.xml\n' : 'User-agent: *\nDisallow: /\n');
 const local = editable ? {
   intro: localIntro,
+  // Only public copy goes into the private editorial index. Never copy raw
+  // product records, optional identifiers, unpublished items or media URLs.
+  editor: {
+    products: products.map(({slug,name,type,category,subcategory,applications,summary,description,features,benefits,specs,
+      variants,accessories,configurations,gallery})=>({
+      slug,name,type,category,subcategory,applications,summary,description,features,benefits,specs,variants,accessories,configurations,
+      gallery:gallery.map(({label})=>label),guide:Object.hasOwn(guides,slug)?guides[slug]:undefined
+    })),
+    categories: categories.map(({slug,name,description,subcategories})=>({slug,name,description,
+      children:subcategories?.map(({slug,name})=>({slug,name}))})),
+    applications: applications.filter(a=>a.enabled!==false && a.published!==false)
+      .map(({slug,name,summary,problem,benefits})=>({slug,name,summary,problem,benefits})),
+    services: services.map(({slug,name,summary})=>({slug,name,summary})),
+    links:config.navigation.links.map(({href,label})=>({href,label})),
+    hints:config.content.contact.hints
+  },
   products: products.map(({slug,name,type,image})=>({slug,name,type,image})),
   applications: catalog.applications.filter(a=>a.enabled!==false && a.published!==false).map(({slug,name})=>({slug,name}))
 } : undefined;
