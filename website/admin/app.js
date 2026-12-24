@@ -22,7 +22,6 @@ const paths = {
   cube:'m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M8 4.5l9 5',
   eye:'M2 12Q12 -3 22 12 12 27 2 12M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
   hidden:'M3 3l18 18M9 5a10 10 0 0 1 3-.5q6 0 10 7.5a18 18 0 0 1-3 4M6 6a17 17 0 0 0-4 6q6 10 15 6M10 10a3 3 0 0 0 4 4',
-  key:'M14 13a5.5 5.5 0 1 0-3-3L3 18v3h4v-3h3v-2zM16 8h.1',
   help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2.2Q12 12.5 12 14M12 17h.01',
   lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3',
   search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5',
@@ -43,8 +42,8 @@ let period=7, metric='views';
 const hosted = () => state.environment === 'hosted';
 const loopback = ['127.0.0.1','localhost','[::1]'].includes(location.hostname);
 function environment() {
-  if (!state.me) return hosted() ? (loopback ? 'Previzualizare pe server · SSH' : 'Previzualizare pe server') : 'Mediu local';
-  return hosted() ? (loopback ? 'Szerveres előnézet · SSH-kapcsolat' : 'Szerveres előnézet') : 'Helyi környezet';
+  if (!state.me) return hosted() ? (loopback ? 'Site de test · SSH' : 'Site de test') : 'Mediu local';
+  return hosted() ? (loopback ? 'Tesztoldal · SSH-kapcsolat' : 'Tesztoldal') : 'Helyi környezet';
 }
 const can = key => state.me.permissions.includes(key);
 const group = id => state.roles.find(g=>g.id === id);
@@ -73,11 +72,12 @@ const emblem = `<div class="emblem" aria-hidden="true">
   <div class="monogram"></div>
 </div>`;
 
-const revealLabel = (name,visible) => (visible?'Ascunde ':'Afișează ')+(name==='setupToken'?'codul de configurare':'parola');
+const revealLabel = visible => visible?'Ascunde parola':'Afișează parola';
 const lengthHint = 'Cel puțin 12 caractere';
+const awaitingSetup = 'Accesul nu este încă activ în acest mediu. Verifică adresa site-ului sau contactează echipa tehnică.';
 const registering = () => !state.setup && location.hash==='#inregistrare';
 function accessField(name,label,ico,placeholder,autocomplete,help='') {
-  const secret = name==='password' || name==='setupToken';
+  const secret = name==='password';
   const type = secret ? 'password' : name==='email' ? 'email' : 'text';
   const limit = secret ? 256 : name==='email' ? 254 : 80;
   const newPassword = autocomplete==='new-password';
@@ -88,7 +88,7 @@ function accessField(name,label,ico,placeholder,autocomplete,help='') {
       <input id="${id}" type="${type}" name="${name}" placeholder="${placeholder}" autocomplete="${autocomplete}"
         required maxlength="${limit}" ${newPassword?'minlength="12"':''} ${name==='name'?'':'autocapitalize="none" spellcheck="false"'}
         aria-describedby="${id}-error${newPassword?' length-hint':''}">
-      ${secret?`<button type="button" class="reveal" aria-controls="${id}" aria-label="${revealLabel(name,false)}" aria-pressed="false" data-action="show">${icon('eye',21)}</button>`:''}
+      ${secret?`<button type="button" class="reveal" aria-controls="${id}" aria-label="${revealLabel(false)}" aria-pressed="false" data-action="show">${icon('eye',21)}</button>`:''}
     </div>
     <small class="field-error" id="${id}-error" hidden></small>
     ${newPassword?`<small id="length-hint" role="status">${icon('check',14)}<span>${lengthHint}</span></small>`:''}
@@ -97,50 +97,43 @@ function accessField(name,label,ico,placeholder,autocomplete,help='') {
 }
 
 function accessHelp(tip) {
-  const first = state.setup;
-  const code = first && state.setupRequiresToken;
   const signup = registering();
-  const title = signup?'Cum primesc acces?':code?'Unde găsesc codul?':first?'Cine creează primul cont?':'Ai uitat parola?';
+  const title = signup?'Cum primesc acces?':'Ai uitat parola?';
   const text = signup?'După trimitere, păstrează numărul cererii. Confirmă-l direct cu administratorul site-ului. Te poți autentifica după ce acesta îți aprobă cererea.':
-    code?'Dacă nu ai primit codul de unică folosință, cere-l echipei tehnice. După configurare, te vei autentifica doar cu adresa de e-mail și parola.':
-    first?'Primul cont are drepturi de administrator. Folosește numele și adresa ta de e-mail. După autentificare, poți crea conturi pentru ceilalți utilizatori.':
+    state.setup?awaitingSetup:
     'Cere unui alt administrator să îți seteze o parolă nouă. Dacă ești singurul administrator, contactează echipa tehnică.';
   const section = (heading,copy) => `<h3>${heading}</h3><p>${copy}</p>`;
-  modal(tip?title:signup?'Ajutor pentru înregistrare':first?'Ajutor pentru configurare':'Ajutor pentru autentificare',`<div class="access-guide">
+  modal(tip?title:signup?'Ajutor pentru înregistrare':'Ajutor pentru autentificare',`<div class="access-guide">
     ${tip?`<p>${text}</p>`:section(title,text)+
-      (first||signup?section('Cum aleg parola?','Alege o parolă unică de 12–256 de caractere. Spațiile de la început și de la sfârșit nu se iau în calcul pentru lungimea minimă.'):
+      (signup?section('Cum aleg parola?','Alege o parolă unică de 12–256 de caractere. Spațiile de la început și de la sfârșit nu se iau în calcul pentru lungimea minimă.'):
+        state.setup?'':
         section('Nu ai încă un cont?','Alege „Înregistrează-te” și trimite cererea. Un administrator trebuie să o aprobe înainte de prima autentificare.'))+
       section(environment(),'Conturile locale sunt separate de cele de pe server. Sesiunea durează 8 ore. Dacă folosești un dispozitiv comun, deconectează-te la final.')}
     </div>`);
 }
 
 function login() {
-  const first = state.setup;
-  const token = first && state.setupRequiresToken;
-  if ((!loopback && location.protocol!=='https:') || (first && !token && (hosted() || !loopback))) {
+  if ((!loopback && location.protocol!=='https:') || (state.setup && !state.setupRequiresToken && (hosted() || !loopback))) {
     document.title = 'Acces indisponibil · Magnum Robotics';
     return `<main class="loading"><h1>Panoul de administrare nu este disponibil</h1>
-      <p class="sub">Accesul de la distanță necesită HTTPS. Pentru prima configurare ai nevoie și de un cod de unică folosință. Contactează echipa tehnică.</p></main>`;
+      <p class="sub">Verifică adresa securizată a site-ului sau contactează echipa tehnică.</p></main>`;
   }
   const signup = registering();
-  const creating = first || signup;
-  const heading = first?'Primul cont':signup?'Înregistrare':'Autentificare';
+  const heading = signup?'Înregistrare':'Autentificare';
   const intro = signup?'Solicită acces la panoul de administrare. Te poți autentifica după aprobare.':
-    token?'Introdu codul primit de la echipa tehnică și creează primul cont de administrator.':
-    first?'Creează primul cont de administrator pe acest dispozitiv.':'Accesează panoul de administrare al site-ului.';
+    'Accesează panoul de administrare al site-ului.';
   document.title = heading+' · Magnum Robotics';
   return `<main class="welcome">
     <div class="entry-top">${brand}<a class="back-link" href="/ro/" aria-label="Înapoi la site"><span>Înapoi la site</span>${icon('external',18)}</a></div>
-    <form class="entry${creating?' new-account':''}" method="post" data-form="${first?'setup':signup?'register':'login'}">
+    <form class="entry${signup?' new-account':''}" method="post" data-form="${signup?'register':'login'}">
       <p class="eyebrow">${icon('role',18)} Administrare</p>
       <h1>${heading}<span aria-hidden="true">.</span></h1>
       <p class="sub">${intro}</p>
-      ${token?accessField('setupToken','Cod de configurare','key','Introdu codul primit','one-time-code','Unde îl găsesc?'):''}
-      ${creating?accessField('name','Nume complet','user','Nume și prenume','name'):''}
+      ${signup?accessField('name','Nume complet','user','Nume și prenume','name'):''}
       ${accessField('email','Adresă de e-mail','mail','nume@example.com','username')}
-      ${accessField('password','Parolă','lock',creating?'Alege o parolă':'Introdu parola',creating?'new-password':'current-password',creating?'':'Ai uitat parola?')}
-      ${errorBox}<button class="primary" type="submit">${first?'Creează contul':signup?'Trimite cererea':'Autentifică-te'}${icon('arrow',21)}</button>
-      ${first?'':`<p class="account-switch">${signup?'Ai deja un cont?':'Nu ai cont?'}
+      ${accessField('password','Parolă','lock',signup?'Alege o parolă':'Introdu parola',signup?'new-password':'current-password',signup?'':'Ai uitat parola?')}
+      ${errorBox}<button class="primary" type="submit">${signup?'Trimite cererea':'Autentifică-te'}${icon('arrow',21)}</button>
+      ${state.setup?'':`<p class="account-switch">${signup?'Ai deja un cont?':'Nu ai cont?'}
         <a href="${signup?'#autentificare':'#inregistrare'}">${signup?'Autentifică-te':'Înregistrează-te'} ${icon('next',16)}</a></p>`}
     </form>
     ${emblem}
@@ -489,21 +482,16 @@ async function render() {
 }
 function accessError(action,status) {
   if (status===429) return 'Încearcă din nou peste un minut.';
-  if (action==='register' && status===409) return 'Înregistrarea este disponibilă după configurarea primului cont.';
+  if ((action==='register' && status===409) || (action==='login' && status===422 && state.setup)) return awaitingSetup;
   if (action==='register' && status===503) return 'Momentan nu putem primi cereri noi. Contactează administratorul site-ului.';
-  if (status===403) {
-    return action==='setup' && state.setupRequiresToken ?
-      'Verifică adresa site-ului și codul de configurare primit de la echipa tehnică.' :
-      'Acces refuzat. Verifică adresa site-ului sau contactează echipa tehnică.';
-  }
-  if (status===409 && action==='setup') return 'Contul de administrator există deja. Reîncarcă pagina pentru a te autentifica.';
+  if (status===403) return 'Acces refuzat. Verifică adresa site-ului sau contactează echipa tehnică.';
   if (status===422) return action==='login'?'Adresa de e-mail sau parola este incorectă.':'Verifică datele introduse și încearcă din nou.';
   return 'Serverul nu este disponibil momentan. Încearcă din nou mai târziu.';
 }
 function checkAccessField(input) {
   const {name,value,validity,form} = input;
   const creating = form.dataset.form!=='login';
-  const empty = {name:'Introdu numele complet.',email:'Introdu adresa de e-mail.',password:'Introdu parola.',setupToken:'Introdu codul de configurare.'};
+  const empty = {name:'Introdu numele complet.',email:'Introdu adresa de e-mail.',password:'Introdu parola.'};
   let message = '';
   if (!value || (name!=='password' && !value.trim())) message = empty[name];
   else if (name==='email' && (validity.typeMismatch || (creating && !/@.+\..+/.test(value)))) message = 'Introdu o adresă de e-mail validă.';
@@ -522,7 +510,7 @@ document.addEventListener('invalid',event=>{
   event.target.form.querySelector(':invalid')?.focus();
 },true);
 function capsLock(event) {
-  if (!event.target.matches('#access-password, #access-setupToken')) return;
+  if (!event.target.matches('#access-password')) return;
   event.target.closest('.access-field').querySelector('.caps').hidden =
     event.type==='focusout' || !event.getModifierState('CapsLock');
 }
@@ -544,8 +532,6 @@ document.addEventListener('submit',async event=>{
   } else if (action==='role') {
     body.permissions=data.getAll('permissions');
     body.archived=!!f.elements.archived?.checked;
-  } else if (action==='setup' && body.setupToken) {
-    body.setupToken=body.setupToken.trim();
   }
   const submit = f.querySelector('.primary');
   if (submit.disabled) return;
@@ -559,7 +545,7 @@ document.addEventListener('submit',async event=>{
       return;
     }
     await api(action,{...body,version:state.version});
-    if (action==='login'||action==='setup') {
+    if (action==='login') {
       kind='';offset=0;
       window.history.replaceState(null,'','/admin/');
     } else {
@@ -592,7 +578,7 @@ document.addEventListener('click',async event=>{
       input.type = input.type==='password'?'text':'password';
       const visible = input.type==='text';
       b.setAttribute('aria-pressed',String(visible));
-      b.setAttribute('aria-label',input.closest('.entry')?revealLabel(input.name,visible):
+      b.setAttribute('aria-label',input.closest('.entry')?revealLabel(visible):
         (visible?'Jelszó elrejtése':'Jelszó megjelenítése'));
       b.innerHTML=icon(visible?'hidden':'eye',20);
       break;

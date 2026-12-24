@@ -4,7 +4,7 @@
 
 A [szerveres adminfelületet](https://magnum-robotics.peweb.ro/admin/) HTTPS-en érheted el. Az üzemeltető az [SSH-indítóval](../MAGNUM-ADMIN.cmd) is csatlakozhat a projekt gyökerében lévő privát `ssh.env` beállításaival. Ilyenkor hagyd nyitva az ablakot, majd nyisd meg az [SSH-kapcsolaton futó oldalt](http://127.0.0.1:4322/admin/). Az „SSH-kapcsolat” felirat jelzi, hogy a szerveren dolgozol. A kapcsolatot a Ctrl+C billentyűkkel állíthatod le.
 
-Az első fiókhoz a telepítéskor külön átadott egyszeri beállítási kód is kell. Ez a kód csak üres felhasználói adatbázissal használható. A szerver a kód lenyomatát tárolja. A regisztráció után a bejelentkezéshez már a saját e-mail-címedet és jelszavadat használd. A helyi fejlesztői példány és a szerver fiókjai különállóak.
+Az `/admin/` kijelentkezve az e-mail-címet és a jelszót kéri. A „Site de test” felirat a tesztoldalt jelöli. A helyi fejlesztői példány és a tesztoldal fiókjai különállóak. Ha a korábban használt belépés helyett inaktív hozzáférésről kapsz értesítést, az üzemeltetővel ellenőriztesd a címet és a csatlakoztatott adatbázist.
 
 A főoldal szerkesztése és a verziók visszaállítása azon a példányon lép érvénybe, amelybe bejelentkeztél. A szerveres előnézeten ezt a látogatók is látják. Új build indításakor az új változat lesz aktív. Az előző változat elérhető marad a verzióelőzményekben.
 
@@ -20,7 +20,9 @@ Indítsd el a [MAGNUM-V4.cmd](../MAGNUM-V4.cmd) fájlt, majd nyisd meg a [kezel�
 
 ## Első belépés
 
-Az üres adatbázishoz az első helyi látogató hozza létre a rendszergazdai fiókot. Ezt indítás után saját, megbízható gépen végezd el. Nincs közös jelszó. Használj legalább 12 karaktert, és mentsd el jelszókezelőbe. A további fiókokat a Felhasználók menüben lehet létrehozni. Saját jelszavadat az oldalsáv alján a nevedre kattintva módosíthatod. Mobilon előbb nyisd ki a menüt.
+Az első fiókot a kijelölt tulajdonos állítja be az üres példányon. Ehhez külön művelet tartozik, a belépőoldalon nincs telepítőűrlap. Az azonos eredetű `POST /admin/api/setup` JSON-mezői a `name`, `email` és `password`. A tesztoldalon HTTPS és a külön átadott egyszeri kód (`setupToken`) is szükséges. A szerver csak a kód lenyomatát tárolja. A helyi beállítás csak a saját gépen használható. Meglévő fiók mellett az API elutasítja az ismételt beállítást. Jelszót és kódot ne írj parancselőzménybe vagy a forráskódba.
+
+Használj legalább 12 karakteres egyedi jelszót, és mentsd el jelszókezelőbe. A további fiókokat a Felhasználók menüben lehet létrehozni. Saját jelszavadat az oldalsáv alján a nevedre kattintva módosíthatod. Mobilon előbb nyisd ki a menüt.
 
 A munkamenet nyolc óráig érvényes. Fiók letiltása, jelszócsere, e-mail-cím vagy szerepkör módosítása után az érintett régi munkamenetek megszűnnek. A saját fiókodat nem tudod letiltani vagy más szerepkörbe helyezni. Másik rendszergazda beállíthat új jelszót. Automatikus e-mailes jelszó-visszaállítás nincs.
 

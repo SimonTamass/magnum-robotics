@@ -40,10 +40,19 @@ try {
     await page.screenshot({path:'reports/hosted/'+name+'.png',fullPage:true});
   };
   await page.goto(origin+'/admin/');
-  await page.waitForSelector('form[data-form="setup"],form[data-form="login"]');
-  if (await page.isVisible('form[data-form="setup"]')) assert(await page.isVisible('[name="setupToken"]'));
+  const checkLogin=async ()=>{
+    const form=page.locator('form[data-form="login"]');
+    await form.waitFor();
+    assert.equal(await form.locator('input').count(),2);
+    assert(await form.locator('input[name="email"][type="email"][autocomplete="username"]').isVisible());
+    assert(await form.locator('input[name="password"][type="password"][autocomplete="current-password"]').isVisible());
+    assert(await form.locator('button[type="submit"]').isVisible());
+    assert.equal(await page.locator('form[data-form="setup"], [name="setupToken"], a[href$="#configurare"]').count(),0);
+  };
+  await checkLogin();
   await capture('admin');
   await page.setViewportSize({width:390,height:844});
+  await checkLogin();
   await capture('admin-mobile');
   await page.goto(origin+'/ro/');
   await page.waitForSelector('[data-cookie]');

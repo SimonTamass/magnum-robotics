@@ -6,7 +6,7 @@ import { testApp, origin } from './test-app.mjs';
 
 await mkdir('reports/admin',{recursive:true});
 await testApp(async ({launch,release})=>{
-  assert(release.local,'Run against a local build');
+  assert(release.mode==='local' && release.local,'Run against a local build');
   const browser = await launch();
   const context = await browser.newContext({viewport:{width:1440,height:940},reducedMotion:'reduce'});
   const page = await context.newPage();
@@ -30,13 +30,15 @@ await testApp(async ({launch,release})=>{
     }
   };
   const secret = randomUUID();
-  const checkAccess = async (mode,fields,target=page) => {
+  const checkAccess = async (mode,target=page) => {
     const page = target;
     const form = page.locator('form[data-form="'+mode+'"]');
     await form.waitFor();
     assert.equal(await page.getAttribute('html','lang'),'ro');
-    assert.equal(await form.locator('.primary').textContent(),{setup:'Creează contul',register:'Trimite cererea',login:'Autentifică-te'}[mode]);
-    if (mode==='setup') assert.equal(await form.locator('.account-switch').count(),0);
+    assert.equal(await form.locator('.primary').textContent(),{register:'Trimite cererea',login:'Autentifică-te'}[mode]);
+    assert.equal(await page.locator('form[data-form="setup"], [name="setupToken"], a[href$="#configurare"]').count(),0);
+    const fields = mode==='login' ? [['email','username'],['password','current-password']] :
+      [['name','name'],['email','username'],['password','new-password']];
     assert.deepEqual(await form.locator('input').evaluateAll(inputs=>inputs.map(i=>[i.name,i.autocomplete,i.required])),
       fields.map(([name,autocomplete])=>[name,autocomplete,true]));
     assert.equal(await page.locator('img[src*="orionstar"], [data-action="prev"], [data-action="next"]').count(),0);
@@ -59,40 +61,40 @@ await testApp(async ({launch,release})=>{
     assert(await help.evaluate(el=>el===document.activeElement));
     await page.mouse.click(1,1);
   };
-  // Only the state response is simulated. Never send a setup request using this view.
-  const setupFields = [['name','name'],['email','username'],['password','new-password']];
+  // Open each URL from a fresh document so a prior login form cannot mask a hash change.
+  const entryHashes = ['#configurare','#inregistrare','#autentificare',''];
+  const checkEmptyLogin = async label=>{
+    for (const hash of entryHashes) {
+      await page.goto('about:blank');
+      await page.goto(origin+'/admin/'+hash);
+      await checkAccess('login');
+      assert.equal(await page.locator('a[href$="#inregistrare"]').count(),0);
+      assert.doesNotMatch(await page.textContent('main'),/primul cont|cod de configurare/i);
+    }
+    await capture(label);
+    await page.setViewportSize({width:390,height:844});
+    await checkAccess('login');
+    await capture(label+'-mobile');
+    await page.setViewportSize({width:1440,height:940});
+  };
   await page.route('**/admin/api/state?*',route=>route.fulfill({
     json:{setup:true,setupRequiresToken:true,environment:'hosted'}
-  }),{times:1});
+  }),{times:entryHashes.length});
   const emblem = page.waitForResponse(response=>response.url()===origin+'/admin/magnum.webp');
-  await page.goto(origin+'/admin/');
-  await checkAccess('setup',[['setupToken','one-time-code'],...setupFields]);
+  await checkEmptyLogin('login-hosted');
   assert((await emblem).ok());
-  await capture('setup-hosted');
   await page.setViewportSize({width:1366,height:768});
-  await capture('setup-laptop',false);
-  await page.setViewportSize({width:390,height:844});
-  await capture('setup-hosted-mobile');
-  await click('access-tip');
-  assert.match(await page.textContent('dialog'),/codul de unică folosință/i);
-  await click('close');
+  await capture('login-laptop',false);
   await page.setViewportSize({width:1440,height:940});
-  await page.goto(origin+'/admin/');
-  await checkAccess('setup',setupFields);
-  await capture('setup');
-  await submit();
-  assert.equal(await page.locator('.entry [aria-invalid=true]').count(),3);
-  assert.equal(await page.textContent('#access-name-error'),'Introdu numele complet.');
-  assert(await page.locator('[name=name]').evaluate(el=>el===document.activeElement));
-  await fill('name','Kovács Anna');
-  await fill('email','admin@example.test');
-  await fill('password',' '.repeat(12));
-  await submit();
-  assert(await page.isVisible('#access-password-error'));
-  assert.match(await page.textContent('#access-password-error'),/cel puțin 12 caractere/);
-  await fill('password',secret);
-  assert(await page.isVisible('#length-hint.met'));
-  await submit();
+  await checkEmptyLogin('login-empty');
+  // Seed the isolated local database and retain its session cookie for admin tests.
+  assert.equal(await page.evaluate(async ({origin,password})=>{
+    if (location.origin!==origin || location.hostname!=='127.0.0.1') throw Error('Expected local test server');
+    const response=await fetch('/admin/api/setup',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({name:'Kovács Anna',email:'admin@example.test',password})});
+    return response.status;
+  },{origin,password:secret}),200);
+  await page.reload();
   await page.waitForSelector('.stats');
   assert.equal(await page.getAttribute('html','lang'),'hu');
   await capture('overview');
@@ -200,9 +202,10 @@ await testApp(async ({launch,release})=>{
   const applicant = await other.newPage();
   applicant.setDefaultTimeout(7500);
   applicant.on('pageerror',err=>problems.push(err.message));
-  await applicant.goto(origin+'/admin/');
+  await applicant.goto(origin+'/admin/#configurare');
+  await checkAccess('login',applicant);
   await applicant.click('a[href="#inregistrare"]');
-  await checkAccess('register',setupFields,applicant);
+  await checkAccess('register',applicant);
   await capture('register',true,applicant);
   await applicant.setViewportSize({width:390,height:844});
   await capture('register-mobile',true,applicant);
@@ -211,9 +214,23 @@ await testApp(async ({launch,release})=>{
   const signupSecret = randomUUID();
   for (const decision of ['reject','approve']) {
     await applicant.click('a[href="#inregistrare"]');
+    await applicant.waitForSelector('form[data-form=register]');
+    if (decision==='reject') {
+      await applicant.click('form .primary');
+      assert.equal(await applicant.locator('.entry [aria-invalid=true]').count(),3);
+      assert.equal(await applicant.textContent('#access-name-error'),'Introdu numele complet.');
+      assert(await applicant.locator('[name=name]').evaluate(el=>el===document.activeElement));
+    }
     await applicant.fill('[name=name]','Alex Test');
     await applicant.fill('[name=email]','applicant@example.test');
+    if (decision==='reject') {
+      await applicant.fill('[name=password]',' '.repeat(12));
+      await applicant.click('form .primary');
+      assert(await applicant.isVisible('#access-password-error'));
+      assert.match(await applicant.textContent('#access-password-error'),/cel puțin 12 caractere/);
+    }
     await applicant.fill('[name=password]',signupSecret);
+    assert(await applicant.isVisible('#length-hint.met'));
     await applicant.click('form .primary');
     await applicant.waitForSelector('.receipt-number');
     const reference = await applicant.textContent('.receipt-number strong');
@@ -263,7 +280,7 @@ await testApp(async ({launch,release})=>{
   await click('menu');
   await click('logout');
   await page.waitForSelector('[data-form="login"]');
-  await checkAccess('login',[['email','username'],['password','current-password']]);
+  await checkAccess('login');
   await capture('login-320');
   await page.setViewportSize({width:390,height:844});
   await capture('login-mobile');
