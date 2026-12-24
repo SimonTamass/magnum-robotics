@@ -79,6 +79,7 @@ export async function snapshot() {
     // Publish the verified pair before expiring any older snapshot.
     const older = readdirSync(root).filter(item => item !== name && managed(item)).sort().reverse();
     for (const item of older.slice(2)) discard(root + '/' + item);
+    return name;
   } catch {
     if (pending) {
       try { discard(pending); } catch { /* Leave unfamiliar files for the operator. */ }

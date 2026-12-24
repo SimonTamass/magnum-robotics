@@ -373,6 +373,37 @@ legend{font-weight:620;padding:0}
 .diff ins{background:#e8f9f2;color:#095d46}
 summary{cursor:pointer;font-weight:570;margin:14px 0}
 details small{overflow-wrap:anywhere}
+.tile.deployment{background:#e2f7f1;color:var(--teal)}
+.release-title,.release-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.release-title code,.release-versions code{font:600 13px ui-monospace,Consolas,monospace}
+.release-title code{color:var(--blue)}
+.release-title .flag{padding:3px 9px;font-size:11px}
+.flag.failed{background:#fff0ee;color:#8f3930}
+.flag.failed:before{background:#aa261b}
+.release-summary{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px;font-weight:510}
+.release-details{overflow-wrap:anywhere}
+.release-details .release-title{color:var(--muted);font-size:13px;margin:6px 0 18px}
+.release-description{font-size:16px;line-height:1.45;font-weight:580}
+.release-versions{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:14px 18px;margin:16px 0;background:var(--light);color:#293b8b;border-radius:12px}
+.release-versions div:last-child{text-align:right}
+.release-versions small{font-size:12px;color:#425290;margin:0 0 3px}
+.release-versions code{font-size:15px}
+.release-details dl{margin:0}
+.release-details dl div{display:grid;grid-template-columns:1fr 1.5fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}
+.release-details dt{color:var(--muted)}
+.release-details dd{margin:0;font-weight:550;text-align:right}
+.release-details dd small{margin-top:2px;font-size:12px}
+.release-details ul{max-height:166px;overflow:auto;background:var(--back);padding:10px 12px;list-style:none;border-radius:8px;font-size:13px;line-height:1.7}
+.release-links{gap:4px 20px;margin-top:12px}
+.release-links a{gap:5px;color:var(--blue);font-size:13px;font-weight:550;min-height:36px}
+.release-links a:hover{text-decoration:underline}
+.rollback-progress:not(:empty){margin-top:14px;color:var(--blue)}
+@media(max-width:540px){
+  .release-details dl div{grid-template-columns:1fr;gap:4px}
+  .release-details dd{text-align:left}
+  .release-versions{gap:8px;padding:12px}
+  .release-details footer,form[data-form=rollback] footer{flex-direction:column-reverse;align-items:stretch}
+}
 #notice{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#172040;color:white;padding:13px 22px;box-shadow:0 5px 15px #10193a20;border-radius:12px;z-index:5;width:max-content;max-width:90vw}
 @media(max-width:1190px){
   .workspace{grid-template-columns:224px minmax(0,1fr)}

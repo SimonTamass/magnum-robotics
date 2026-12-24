@@ -1,59 +1,89 @@
-// Runs under /private/magnum. The SSH client must confirm the new release
-// over stdin after testing it from outside the hosting network.
+// Runs under /private/magnum. SSH deployments and administrator rollbacks
+// share the lock, verified database snapshot, atomic switch and failure path.
 import assert from 'node:assert/strict';
-import {readdirSync, readFileSync, readlinkSync, renameSync, rmSync, statSync, symlinkSync} from 'node:fs';
+import {existsSync,readdirSync,readFileSync,readlinkSync,renameSync,rmSync,statSync,
+  symlinkSync,unlinkSync,writeFileSync} from 'node:fs';
 import {snapshot} from './snapshot.mjs';
+import {fingerprint,managed,parseConfirmation,recordDeployment,revision,rollbackPlan} from './ledger.mjs';
+import {verifyRollback} from './rollback.mjs';
 
 process.umask(0o077);
-const [target, origin] = process.argv.slice(2);
-const read = path => readFileSync(path, 'utf8').trim();
-const revision = dir => {
-  const sha = read(dir + '/REVISION');
-  assert.match(sha, /^[a-f0-9]{40}$/);
-  return sha;
-};
+const read = path => readFileSync(path,'utf8').trim();
 const swap = dir => {
   const next = '.current-' + process.pid;
-  symlinkSync(dir, next);
-  renameSync(next, 'current');
+  symlinkSync(dir,next);
+  renameSync(next,'current');
 };
+async function input(limit) {
+  let reply = '';
+  for await (const chunk of process.stdin) {
+    assert(reply.length + chunk.length <= limit, 'Invalid input length');
+    reply += chunk.toString('latin1');
+  }
+  return reply;
+}
 
-const managed = /^releases\/auto-([a-f0-9]{40})-\d+-\d+$/;
-assert.match(target, managed);
-assert.equal(managed.exec(target)[1], revision(target));
-assert.equal(origin, 'https://' + read('host'));
-const manifest = JSON.parse(read(target + '/dist/.release.json'));
-assert(manifest.mode === 'preview' && manifest.local && manifest.origin === origin,
-  'Expected a hosted preview build for this site');
-
+const admin = process.argv[2] === '--rollback';
+for (const signal of ['SIGHUP','SIGINT','SIGTERM']) process.once(signal,()=>process.exit(1));
+let restore, request;
+if (admin) {
+  request = JSON.parse(await input(1024));
+  const lock = 'guard/receiver.lock';
+  writeFileSync(lock,String(process.pid),{flag:'wx',mode:0o600});
+  process.once('exit',()=>unlinkSync(lock));
+  if (existsSync('guard/pending.tar.gz')) {
+    const last = JSON.parse(read('guard/last-upload.json'));
+    assert(last.pending && Number.isSafeInteger(last.time) && Date.now()-last.time >= 300000,
+      'Pending deployment');
+  }
+  restore = rollbackPlan(request);
+}
+const target = admin ? restore.target : process.argv[2];
+const origin = 'https://'+read('host');
+assert(/^https:\/\/[a-z0-9.-]+$/.test(origin));
+if (!admin) {
+  assert.match(target,managed);
+  assert.equal(process.argv[3],origin);
+}
+const sha = revision(target);
+const manifest = JSON.parse(read(target+'/dist/.release.json'));
+assert(manifest.mode === 'preview' && manifest.local && manifest.origin === origin,'Expected a hosted preview build');
 const previous = readlinkSync('current');
-assert(managed.test(previous) || /^releases\/[a-f0-9]{40}$/.test(previous), 'Unknown current release');
 const previousSha = revision(previous);
-assert.notEqual(previous, target);
-await snapshot();
-assert.equal(readlinkSync('current'), previous, 'Release changed during backup');
+assert.notEqual(previous,target);
+const digest = fingerprint(target), previousDigest = fingerprint(previous);
+const backup = await snapshot();
+assert.equal(readlinkSync('current'),previous,'Release changed during backup');
+if (admin) assert.deepEqual(rollbackPlan(request),restore,'Request changed during backup');
 
-// Synchronous recovery also covers a dropped SSH session and a stalled runner.
+const event = {target,previous,backup,digest,previousDigest,restore,info:restore?.info};
 let confirmed = false;
 process.prependOnceListener('exit', () => {
   if (!confirmed && readlinkSync('current') === target) {
     swap(previous);
     console.error('Restored', previous);
+    try { recordDeployment({...event,status:'failed'}); }
+    catch { console.error('Could not log the failed release'); }
   }
 });
-for (const signal of ['SIGHUP', 'SIGINT', 'SIGTERM']) process.once(signal, () => process.exit(1));
-const timeout = setTimeout(() => process.exit(1), 90000);
-swap(target);
-console.log(previousSha);
-let reply = '';
-for await (const chunk of process.stdin) {
-  assert(reply.length + chunk.length <= 8, 'Invalid confirmation length');
-  reply += chunk.toString('utf8');
+const timeout = setTimeout(()=>process.exit(1),admin ? 14000 : 90000);
+try {
+  swap(target);
+  if (admin) {
+    await verifyRollback(origin,sha);
+  } else {
+    console.log(previousSha);
+    const reply = await input(65544);
+    event.info = parseConfirmation(reply);
+    assert(reply.endsWith('confirm\n'),'Deployment not confirmed');
+  }
+  assert.equal(readlinkSync('current'),target,'Another deployment replaced this release');
+  recordDeployment({...event,status:'success'});
+  confirmed = true;
+  if (admin) console.log(sha);
+} finally {
+  clearTimeout(timeout);
 }
-clearTimeout(timeout);
-assert.equal(reply, 'confirm\n', 'Deployment not confirmed');
-assert.equal(readlinkSync('current'), target, 'Another deployment replaced this release');
-confirmed = true;
 
 // Only rotate this workflow's releases. Never touch manually installed ones.
 try {

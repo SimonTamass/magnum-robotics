@@ -13,6 +13,7 @@ const paths = {
   users:'M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M17 4q6 3.5 0 7M19 15q3 1 3 6',
   role:'M12 2q4 3 9 3v6q0 7-9 11Q3 18 3 11V5q5 0 9-3M8.5 11.5l2.5 2.5 4.5-5',
   history:'M3 10a9 9 0 1 1 1 7M3 4v6h6M12 7v5l3 2',
+  deployment:'M4 16v4h16v-4M12 15V3m-5 5 5-5 5 5',
   logout:'M10 4H4v16h6M10 12h11m-5-5 5 5-5 5',
   arrow:'M4 12h16m-7-7 7 7-7 7', back:'M20 12H4m7 7-7-7 7-7',
   external:'M5 19 19 5M6 5h13v13', next:'m9 6 6 6-6 6',
@@ -31,7 +32,7 @@ const paths = {
 const icon = (name,size=19) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
 const brand = `<a class="brand" href="/admin/"><img src="/img/magnum-robotics-800.webp" width="800" height="267" alt="Magnum Robotics"></a>`;
 const names = {overview:'Prezentare generală',analytics:'Statistici',users:'Utilizatori',roles:'Roluri',history:'Istoricul versiunilor'};
-const kinds = {site:'Site',user:'Utilizator',role:'Rol',settings:'Google Analytics',notifications:'E-mail'};
+const kinds = {site:'Site',user:'Utilizator',role:'Rol',settings:'Google Analytics',notifications:'E-mail',deployment:'Publicare'};
 const labels = {name:'Nume', email:'Adresă de e-mail', role:'Rol', active:'Stare', permissions:'Permisiuni', archived:'Acces',intro:'Introducere',pages:'Pagini',products:'Modele de roboți',build:'Versiunea site-ului',measurementId:'ID de măsurare GA4',recipient:'Adresă de e-mail pentru notificări'};
 const date = (stamp, seconds=false) => new Date(stamp).toLocaleString('ro-RO',{dateStyle:'medium',timeStyle:seconds?'medium':'short'});
 const initials = name => e(name.trim().split(/\s+/).slice(0,2).map(p=>p[0]).join('').toUpperCase());
@@ -342,18 +343,19 @@ function roles() {
 }
 
 function history() {
-  const tabs = {'':'Toate',site:'Site'};
+  const tabs = {'':'Toate',deployment:'Publicări',site:'Site'};
   if (can('users')) tabs.user='Utilizatori';
   if (can('roles')) tabs.role='Roluri';
   if (can('settings')) tabs.settings='Google Analytics';
   if (canEditNotifications()) tabs.notifications=kinds.notifications;
   return `<section class="panel activity"><div class="filters">${Object.entries(tabs).map(([k,label])=>`<button data-action="filter/${k}" aria-pressed="${kind===k}">${label}</button>`).join('')}</div>
-    ${state.history.length?`<div class="search revisions">${icon('search',17)}<input type="search" aria-label="Caută în istoricul afișat după nume, acțiune sau versiune" placeholder="Caută în istoric"></div>`:''}
+    ${state.history.length?`<div class="search revisions">${icon('search',17)}<input type="search" aria-label="Caută în istoricul afișat după nume, acțiune, fișier sau versiune" placeholder="Caută în istoric"></div>`:''}
     ${events(state.history)}
     <p class="empty" hidden>Nu am găsit rezultate pe această pagină.</p>
     ${offset || state.more ? `<div class="pager">${offset?button('newer','Mai noi','back','outline'):''}${state.more?button('older','Mai vechi','arrow','outline'):''}</div>`:''}</section>`;
 }
 function title(r) {
+  if (r.kind==='deployment') return r.after.action==='rollback'?'Revenire':'Publicare';
   if (r.source) return 'Versiune restaurată · #'+r.source;
   if (r.kind==='settings') return r.after.measurementId?'Google Analytics configurat':'Google Analytics dezactivat';
   if (r.kind==='notifications') return r.after.recipient?'Adresă de notificare configurată':'Trimitere de e-mailuri dezactivată';
@@ -365,7 +367,7 @@ function title(r) {
   return kinds[r.kind]+' modificat';
 }
 function events(list) {
-  return list.map(r=>`<button class="event" data-action="diff/${r.id}">
+  return list.map(r=>r.kind==='deployment'?deploymentRow(r):`<button class="event" data-action="diff/${r.id}">
     <span class="tile ${r.kind}">${icon(r.source?'history':r.kind==='notifications'?'mail':r.kind,18)}</span>
     <span class="identity">${title(r)}${r.after.name?' · '+e(r.after.name):''}
       <small>${e(r.actor)} &nbsp;·&nbsp; ${date(r.stamp)}</small></span>
@@ -394,8 +396,83 @@ function modal(title,body,wide=false) {
 function form(action,body,submit='Salvează',id) {
   return `<form method="post" data-form="${action}" data-id="${id || ''}">${body}${errorBox}<footer>${button('close','Anulează',null,'outline')}<button class="primary">${submit}</button></footer></form>`;
 }
+const commitId = value => typeof value==='string' && /^[a-f0-9]{40}$/.test(value);
+const shortId = value => commitId(value)?value.slice(0,8):'Necunoscută';
+const githubUser = user => `@${e(user.login)}${user.id?' · ID '+e(user.id):''}`;
+function deploymentSearch({actorId,after:d}) {
+  return [actorId,d.sha,d.previous,d.repo,d.run,d.github?.login,d.github?.id,d.triggeredBy,
+    ...(d.authors || []).flatMap(a=>[a.login,a.id]),...(d.files || [])].join(' ');
+}
+function deploymentRow(r) {
+  const d=r.after;
+  const badge=d.status==='failed'?'<span class="flag failed">Eșuată</span>':r.active?flag(true,'Activă'):'';
+  return `<button class="event release-row" data-action="diff/${r.id}">
+    <span class="tile deployment">${icon(d.action==='rollback'?'history':'deployment',18)}</span>
+    <span class="identity">
+      <span class="release-title">${title(r)} <code>${shortId(d.sha)}</code>${badge}</span>
+      ${d.summary?`<span class="release-summary">${e(d.summary)}</span>`:''}
+      <small>${e(r.actor)} &nbsp;·&nbsp; ${date(r.stamp)}</small>
+    </span>
+    <span class="revision">#${r.id}</span>${icon('next',16)}</button>`;
+}
+function canRollback(r) {
+  return r?.kind==='deployment' && r.active && r.after.status==='success' &&
+    commitId(r.restoreTarget) && r.restoreTarget===r.after.previous &&
+    state.me.role===1 && can('history') && can('restore');
+}
+function deploymentDetails(r,confirm) {
+  const d=r.after;
+  const label=title(r)+' · #'+r.id;
+  if (confirm && canRollback(r)) {
+    modal('Revino la versiunea anterioară',form('rollback',`
+      <p class="sub">Versiunea <code>${shortId(d.sha)}</code> va fi înlocuită cu <code>${shortId(r.restoreTarget)}</code>.</p>
+      <p class="hint">Se va crea o copie de siguranță înainte de revenire. Site-ul, panoul de administrare și serverul vor folosi codul anterior. Conturile, solicitările, fișierele încărcate și setările se păstrează.</p>
+      <small>Panoul se va reîncărca. Versiunile mai vechi pot avea alte funcții.</small>
+      ${keyInput('current','Parola actuală','current-password')}
+      <p class="rollback-progress" role="status"></p>`,'Confirmă revenirea',r.id));
+    dialog.querySelector('[name="current"]').focus({preventScroll:true});
+    return;
+  }
+  const repo = typeof d.repo==='string' && /^[a-z0-9][a-z0-9-]*\/[a-z0-9_-][a-z0-9_.-]*$/i.test(d.repo)
+    ? 'https://github.com/'+d.repo : '';
+  const compare = repo && commitId(d.sha) && commitId(d.previous) && d.previous!==d.sha;
+  const github = (path,text) => `<a href="${repo}/${path}" target="_blank" rel="noopener noreferrer">${text} ${icon('external',15)}</a>`;
+  const versions = (text,sha) => `<div><small>${text}</small><code title="${e(sha)}">${shortId(sha)}</code></div>`;
+  const row = (key,value) => `<div><dt>${key}</dt><dd>${value}</dd></div>`;
+  const files=d.files || [];
+  const count=d.total ?? files.length;
+  const partial=d.truncated || count>files.length;
+  const backup=d.backupAt ? `${date(d.backupAt,true)}<small>${r.backupAvailable?'Disponibilă':'Nu mai este disponibilă în ultimele trei copii automate'}</small>` : 'Fără dată înregistrată';
+  const action=d.source==='mcp'?'Cont MCP':'Cont administrator';
+  const actor=`${e(r.actor)}${r.actorId?' · ID '+e(r.actorId):''}`;
+  const failed=d.status==='failed';
+  modal(label,`<div class="release-details">
+    <div class="release-title">${failed?'<span class="flag failed">Eșuată</span>':flag(true,r.active?'Activă':'Finalizată')}
+      <span>${date(r.stamp,true)}</span></div>
+    ${d.summary?`<p class="release-description">${e(d.summary)}</p>`:''}
+    <div class="release-versions">
+      ${versions('Versiune anterioară',d.previous)}${icon('arrow',18)}
+      ${versions(failed?'Versiune încercată':d.action==='rollback'?'Versiune restaurată':'Versiune publicată',d.sha)}
+    </div>
+    <dl>
+      ${r.actorId || d.source==='mcp'?row(action,actor):!d.github?row('Inițiată de',actor):''}
+      ${d.github?row('Cont GitHub',githubUser(d.github)):''}
+      ${d.triggeredBy?row('Relansată de','@'+e(d.triggeredBy)):''}
+      ${d.authors?.length?row('Autori GitHub',d.authors.map(githubUser).join('<br>')):''}
+      ${row('Copie de siguranță',backup)}
+    </dl>
+    ${count || partial?`<details><summary>Fișiere modificate (${e(count)}${partial?', listă parțială':''})</summary>
+      <ul>${files.map(f=>`<li><code>${e(f)}</code></li>`).join('')}</ul></details>`:''}
+    ${repo?`<div class="release-links">
+      ${compare?github('compare/'+d.previous+'..'+d.sha,'Compară pe GitHub'):commitId(d.sha)?github('commit/'+d.sha,'Vezi pe GitHub'):''}
+      ${/^[1-9][0-9]*$/.test(d.run)?github('actions/runs/'+d.run,'Rulare #'+d.run):''}
+    </div>`:''}
+    <footer>${button('close','Închide',null,'outline')}${canRollback(r)?button('confirm/'+r.id,'Revino la versiunea anterioară','history'):''}</footer>
+  </div>`,true);
+}
 function details(id,confirm=false) {
   const r = state.history.find(x=>x.id===id);
+  if (r.kind==='deployment') return deploymentDetails(r,confirm);
   const target = r.after;
   const current = r.kind==='user'?state.users?.find(u=>u.id===r.entity):r.kind==='role'?group(r.entity):state[r.kind];
   const canRestore = can('restore') && r.id!==r.latest && current && comparison(current,target) &&
@@ -546,6 +623,9 @@ function capsLock(event) {
     event.type==='focusout' || !event.getModifierState('CapsLock');
 }
 for (const type of ['keydown','keyup','focusout']) document.addEventListener(type,capsLock);
+dialog.addEventListener('cancel',event=>{
+  if (dialog.querySelector('[data-form=rollback] .primary:disabled')) event.preventDefault();
+});
 document.addEventListener('submit',async event=>{
   event.preventDefault();
   const f = event.target;
@@ -573,6 +653,25 @@ document.addEventListener('submit',async event=>{
     if (action==='register') {
       const {reference} = await api(action,body);
       registrationReceipt(f,reference);
+      return;
+    }
+    if (action==='rollback') {
+      const current=state.history.find(r=>r.id===body.id);
+      if (!canRollback(current)) throw Error('Reîncarcă pagina și verifică versiunea activă.');
+      const progress=f.querySelector('.rollback-progress');
+      const close=dialog.querySelectorAll('[data-action=close]');
+      close.forEach(b=>b.disabled=true);
+      f.elements.current.value='';
+      progress.textContent='Creăm copia de siguranță și verificăm versiunea anterioară…';
+      try {
+        const reply=await api(action,{id:current.id,version:state.version,current:body.current});
+        if (!reply.ok || reply.revision!==current.restoreTarget) throw Error('Verifică versiunea activă înainte de a încerca din nou.');
+        window.history.replaceState(null,'','/admin/#history');
+        location.reload();
+      } finally {
+        close.forEach(b=>b.disabled=false);
+        progress.textContent='';
+      }
       return;
     }
     await api(action,{...body,version:state.version});
@@ -679,7 +778,11 @@ document.addEventListener('input',event=>{
   const query = event.target.value.trim().toLocaleLowerCase('ro-RO');
   const panel=event.target.closest('.panel');
   const selector=panel.classList.contains('activity')?'.event':'.person';
-  panel.querySelectorAll(selector).forEach(row=>row.hidden=!row.textContent.toLocaleLowerCase('ro-RO').includes(query));
+  panel.querySelectorAll(selector).forEach((row,index)=>{
+    const r = selector==='.event' && state.history[index];
+    const extra = r?.kind==='deployment' ? deploymentSearch(r) : '';
+    row.hidden=!(row.textContent+' '+extra).toLocaleLowerCase('ro-RO').includes(query);
+  });
   panel.querySelector('.empty').hidden=!!panel.querySelector(selector+':not([hidden])');
 });
 document.addEventListener('keydown',event=>{

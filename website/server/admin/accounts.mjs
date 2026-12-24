@@ -115,9 +115,10 @@ export function accounts(db) {
       check(Object.keys(input).every(key=>['name','email','password'].includes(key)),'Câmp nevalid.',422);
     }
     if (action === 'user') check(me.permissions.includes('users'));
-    const changing = action === 'password' || (action === 'user' && input.password);
-    if (!auth && !changing) return {};
-    if (auth || action === 'password') {
+    const confirm = action === 'password' || action === 'rollback';
+    const changing = action === 'user' && input.password;
+    if (!auth && !confirm && !changing) return {};
+    if (auth || confirm) {
       // Public requests must not exhaust the sign-in attempt budget.
       const recent = registering ? registrationAttempts : attempts;
       const now = Date.now();
@@ -130,7 +131,7 @@ export function accounts(db) {
     running++;
     try {
       let verified;
-      if (action === 'login' || action === 'password') {
+      if (action === 'login' || confirm) {
         const login = action === 'login';
         const password = login ? input.password : input.current;
         const identifier = login ? input.email : me.email;
@@ -139,7 +140,7 @@ export function accounts(db) {
           login ? 'Datele de autentificare sunt incorecte.' : 'Parola actuală este incorectă.', 422);
         verified = {...row,identifier};
       }
-      if (action === 'login') return {verified};
+      if (action === 'login' || action === 'rollback') return {verified};
       check(typeof input.password === 'string' && input.password.trim().length >= 12 && input.password.length <= 256,
         'Parola trebuie să conțină între 12 și 256 de caractere.', 422);
       return {verified, applicant, password: await hash(input.password)};

@@ -49,6 +49,15 @@ CREATE TABLE IF NOT EXISTS revisions (
   changes TEXT
 );
 CREATE INDEX IF NOT EXISTS by_entity ON revisions(kind,entity,id);
+CREATE INDEX IF NOT EXISTS by_revision_time ON revisions(stamp DESC,id DESC);
+
+-- Only the trusted MCP adapter may attest the identity behind a new commit.
+CREATE TABLE IF NOT EXISTS deployment_attributions (
+  sha TEXT PRIMARY KEY NOT NULL CHECK (length(sha)=40 AND sha NOT GLOB '*[^0-9a-f]*'),
+  actorId INTEGER NOT NULL REFERENCES users(id),
+  actor TEXT NOT NULL,
+  stamp INTEGER NOT NULL
+);
 
 -- Only public build files. Identical images, fonts and other assets are stored once.
 CREATE TABLE IF NOT EXISTS assets (digest TEXT PRIMARY KEY, bytes BLOB NOT NULL);

@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { request } from 'node:http';
 import { temporary } from './inquiries-fixture.mjs';
 import { makeServer } from '../server/site.mjs';
+import { bindDeploymentActor } from '../server/admin/attribution.mjs';
 
 const origin = 'http://127.0.0.1:4321';
 const owner = {name:'Anna',email:'anna@example.test',password:randomUUID()};
@@ -59,10 +60,10 @@ async function fixture(t,{notificationsAvailable}={}) {
       req.end(body && JSON.stringify(body));
     });
   }
-  function client() {
+  function client(headers={}) {
     let cookie='';
     async function api(action,body,expected=200) {
-      const result = await send('/admin/api/'+action,body,{Cookie:cookie});
+      const result = await send('/admin/api/'+action,body,{...headers,Cookie:cookie});
       assert.equal(result.status,expected,action+': '+result.raw.slice(0,100));
       assert.equal(result.headers['cache-control'],'no-store');
       const set = result.headers['set-cookie']?.[0];
@@ -81,9 +82,148 @@ async function fixture(t,{notificationsAvailable}={}) {
   return {send,start,client,root};
 }
 
+async function releaseFixture(t) {
+  let db;
+  t.after(()=>db?.close());
+  const {start,client,root} = await fixture(t);
+  const sha='a'.repeat(40), previous='b'.repeat(40), setupToken=randomUUID();
+  const host='magnum.example.test';
+  const guard = {
+    describe: row=>({active:row.after.sha===sha,backupAvailable:true,restoreTarget:row.after.previous}),
+    rollback: async ()=>assert.fail('Unexpected rollback')
+  };
+  const env = {SITE_URL:'https://'+host,ADMIN_HOSTED:'1',ADMIN_DATA_DIR:join(root,'state'),
+    ADMIN_SETUP_SHA256:createHash('sha256').update(setupToken).digest('hex'),
+    RELEASE_SHA:sha,RELEASE_HISTORY:guard};
+  await start('hosted','preview',env);
+  const browser = headers=>client({Host:host,Origin:env.SITE_URL,'x-magnum-transport':'https',...headers});
+  const admin=browser();
+  await admin.api('setup',{...owner,setupToken});
+  db=new DatabaseSync(join(root,'state','admin.sqlite'));
+  const add = (revision,stamp,extra={})=>db.prepare(`INSERT INTO revisions
+    (kind,entity,actor,stamp,before,after,passwordChanged) VALUES ('deployment',1,?,?,?,?,0)`).run(
+    'GitHub · test',stamp,JSON.stringify({_target:'private-folder'}),
+    JSON.stringify({action:'deploy',status:'success',sha:revision,previous,
+      source:'github',files:['website/admin/app.js'],backupAt:stamp-200,
+      _backup:'private-backup',_digest:'private-digest',_previous:'private-folder',...extra})
+  ).lastInsertRowid;
+  const id=add(sha,Date.now());
+  return {admin,browser,guard,db,sha,previous,id,add};
+}
+
 // Each case owns a temporary database and a private socket or ephemeral port.
 // Limit simultaneous password operations without changing the authentication code.
 describe('Admin', {concurrency: 3}, () => {
+  test('deployment history preserves the real actor and timestamps, including late imports',async t=>{
+    const {admin,browser,id,previous,add,sha}=await releaseFixture(t);
+    const identity={login:'editor',id:'17'};
+    const imported=add('c'.repeat(40),1000,{github:identity,status:'failed'});
+    const failed=add(sha,1000,{status:'failed'});
+    const all=await admin.state();
+    assert.equal(all.history[0].id,id);
+    assert.equal(all.version,failed);
+    const {history}=await admin.api('state?kind=deployment');
+    assert.deepEqual(history.map(r=>r.id),[id,failed,imported]);
+    assert.equal(history[0].actor,'GitHub · test');
+    assert.equal(history[0].active,true);
+    assert.equal(history[0].backupAvailable,true);
+    assert.equal(history[0].restoreTarget,previous);
+    assert.deepEqual(history[0].after.files,['website/admin/app.js']);
+    assert.equal(history[0].after.backupAt,history[0].stamp-200);
+    assert.equal(history[1].active,false);
+    assert.equal(history[1].restoreTarget,null);
+    assert.equal(history[2].restoreTarget,null);
+    assert.deepEqual(history[2].after.github,identity);
+    assert(!JSON.stringify(history).includes('private-'));
+    assert(!(await admin.api('state?kind=site')).history.some(r=>r.kind==='deployment'));
+    assert.deepEqual((await admin.api('state?kind=deployment&offset=1')).history,history.slice(1));
+    assert.equal((await browser().api('state?kind=deployment')).history,undefined);
+    const next=add(sha,Date.now());
+    const repeated=(await admin.api('state?kind=deployment')).history;
+    assert.deepEqual(repeated.filter(row=>row.active).map(row=>row.id),[next]);
+    await admin.act('rollback',{id,current:owner.password},409);
+  });
+
+  test('hosted rollback requires current credentials and accepts only a guarded revision',async t=>{
+    const {admin,browser,guard,db,sha,previous,id}=await releaseFixture(t);
+    const session=await admin.state();
+    const current=owner.password;
+    const payload={id,version:session.version,current};
+    await browser().api('rollback',payload,401);
+    await browser({Origin:'https://other.invalid'}).api('rollback',payload,403);
+    await admin.act('restore',{id},403);
+    for (const extra of [{actor:{id:5}},{actorId:7},{sha:previous},{target:'../other'},{id:-1}]) {
+      await admin.api('rollback',{...payload,...extra},422);
+    }
+    await admin.api('rollback',{...payload,current:'incorrect'},422);
+    await admin.api('rollback',{...payload,id:session.site.id},409);
+    await admin.api('rollback',{...payload,version:session.version-1},409);
+    const original=guard.describe;
+    guard.describe=()=>({active:false,restoreTarget:previous});
+    await admin.api('rollback',payload,409);
+    guard.describe=original;
+    guard.rollback=async()=>{ throw Error('private-error'); };
+    const failed=await admin.api('rollback',payload,503);
+    assert(!failed.error.includes('private-error'));
+    let received;
+    guard.rollback=async request=>{
+      db.exec('BEGIN IMMEDIATE; ROLLBACK;');
+      received=request;
+      return previous;
+    };
+    assert.deepEqual(await admin.api('rollback',payload),{ok:true,revision:previous});
+    assert.deepEqual(received,{id,version:session.version,currentSha:sha,actor:{id:session.me.id,name:session.me.name}});
+    assert.equal((await admin.state()).me.id,session.me.id);
+    // Both setup and rollback challenges use the existing authentication budget.
+    for (let i=0;i<3;i++) await admin.api('rollback',{...payload,current:'x'.repeat(257)},422);
+    await admin.api('rollback',payload,429);
+  });
+
+  test('even a custom role with all permissions cannot roll back a release',async t=>{
+    const {admin,browser,id}=await releaseFixture(t);
+    await admin.act('role',{name:'Manager',permissions:Object.keys((await admin.state()).permissions)});
+    const profile={name:'Staff',email:'staff@example.test',password:randomUUID(),
+      role:(await admin.state()).roles.at(-1).id,active:true};
+    await admin.act('user',profile);
+    const staff=browser();
+    await staff.api('login',profile);
+    const [entry]=(await staff.api('state?kind=deployment')).history;
+    assert.equal(entry.active,true);
+    assert.equal(entry.restoreTarget,null);
+    await staff.act('rollback',{id,current:profile.password},403);
+    await staff.act('restore',{id},403);
+    await admin.act('user',{...profile,id:(await staff.state()).me.id,role:3,password:''});
+    await staff.api('login',profile);
+    assert.equal((await staff.api('state?kind=deployment')).history,undefined);
+  });
+
+  test('a commit may only be attributed by the trusted adapter, once, before publication',async t=>{
+    const {client,root} = await fixture(t);
+    const admin=client();
+    await admin.api('setup',owner);
+    const {me}=await admin.state();
+    const sha='c'.repeat(40);
+    await admin.api('attribution',{sha,actorId:me.id},404);
+    await admin.act('rollback',{id:1,current:owner.password},403);
+    const db=new DatabaseSync(join(root,'.local-private','admin.sqlite'));
+    try {
+      assert.throws(()=>bindDeploymentActor(db,me.id,'bad'));
+      assert.throws(()=>bindDeploymentActor(db,999,sha));
+      bindDeploymentActor(db,me.id,sha);
+      assert.throws(()=>bindDeploymentActor(db,me.id,sha));
+      db.prepare('UPDATE users SET name=? WHERE id=?').run('Changed',me.id);
+      const row=db.prepare('SELECT * FROM deployment_attributions WHERE sha=?').get(sha);
+      assert.equal(row.actor,me.name);
+      assert.equal(row.actorId,me.id);
+      const deployed='d'.repeat(40);
+      db.prepare(`INSERT INTO revisions (kind,entity,actor,stamp,before,after,passwordChanged)
+        VALUES ('deployment',1,'GitHub',42,'null',?,0)`).run(JSON.stringify({sha:deployed}));
+      assert.throws(()=>bindDeploymentActor(db,me.id,deployed));
+      db.prepare('UPDATE users SET active=0 WHERE id=?').run(me.id);
+      assert.throws(()=>bindDeploymentActor(db,me.id,'a'.repeat(40)));
+    } finally { db.close(); }
+  });
+
   test('hosted preview requires private transport and a one-time bootstrap, rotates settings and protects server sessions',async t=>{
     const {send,start,root}=await fixture(t,{notificationsAvailable:true});
     const setupToken=randomUUID();
