@@ -19,7 +19,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.base.sha }}
-          sparse-checkout: website/ops
+          sparse-checkout: |
+            website/ops
+            website/scripts
+            website/src/data
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -34,6 +37,9 @@ jobs:
         run: |
           [[ "$NUMBER" =~ ^[1-9][0-9]*$ && "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
           [[ "$(git rev-parse HEAD)" == "$BASE" ]]
-          git fetch --no-tags --no-recurse-submodules --filter=blob:none --depth=100 origin "refs/pull/$NUMBER/head"
-          [[ "$(git rev-parse FETCH_HEAD)" == "$HEAD_SHA" ]]
+          git fetch --no-tags --no-recurse-submodules --filter=blob:none --depth=100 origin \
+            "refs/pull/$NUMBER/head:refs/remotes/origin/review" \
+            "refs/heads/deploy:refs/remotes/origin/deploy"
+          [[ "$(git rev-parse refs/remotes/origin/review)" == "$HEAD_SHA" ]]
+          [[ "$(git rev-parse refs/remotes/origin/deploy)" == "$BASE" ]]
           node website/ops/client-policy.mjs "$BASE" "$HEAD_SHA"
