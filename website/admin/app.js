@@ -29,7 +29,7 @@ const paths = {
   check:'m4 12 5 5L20 6',
 };
 const icon = (name,size=19) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
-const brand = `<a class="brand" href="/admin/"><svg aria-hidden="true" viewBox="0 0 40 40"><path fill="currentColor" d="M12 0h16a12 12 0 0 1 12 12v25a3 3 0 0 1-3 3h-5V15a4 4 0 0 0-8 0v25h-8V15a4 4 0 0 0-8 0v25H3a3 3 0 0 1-3-3V12A12 12 0 0 1 12 0z"/></svg><span><b>Magnum</b> Robotics</span></a>`;
+const brand = `<a class="brand" href="/admin/"><img src="/img/magnum-robotics-800.webp" width="800" height="267" alt="Magnum Robotics"></a>`;
 const names = {overview:'Áttekintés',analytics:'Statisztika',users:'Felhasználók',roles:'Szerepkörök',history:'Verzióelőzmények'};
 const kinds = {site:'Weboldal',user:'Felhasználó',role:'Szerepkör',settings:'Google Analytics',notifications:'E-mail'};
 const labels = {name:'Név', email:'E-mail-cím', role:'Szerepkör', active:'Állapot', permissions:'Jogosultságok', archived:'Hozzáférés',intro:'Bevezető',pages:'Oldalak',products:'Robotmodellek',build:'Weboldalverzió',measurementId:'GA4 mérési azonosító',recipient:'Értesítési e-mail-cím'};
