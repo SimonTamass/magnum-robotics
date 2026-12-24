@@ -55,71 +55,30 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           CONFIRM_REVISION: ${{ inputs.revision }}
 
-  build:
+  # Status and dry runs must keep using the exact deploy head returned by inspect,
+  # even when the operator starts them from the default branch.
+  check:
+    if: github.event_name == 'workflow_dispatch' && inputs.operation == 'check'
     needs: inspect
-    if: github.event_name == 'push' || inputs.operation != 'status'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    env:
-      ASTRO_TELEMETRY_DISABLED: '1'
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ needs.inspect.outputs.sha }}
-          sparse-checkout: website
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: '24'
-          package-manager-cache: false
-      - run: node ops/hosted/check-runtime.mjs
-      - run: npm ci --no-fund --no-audit
-      - run: npm run check
-      - run: npm test
-      - run: npm run build
-        env:
-          SITE_MODE: preview
-          ADMIN_HOSTED: '1'
-          SITE_URL: ${{ env.PREVIEW_URL }}
-      - name: Package preview content without the server runtime
-        if: env.OPERATION == 'deploy'
-        run: |
-          printf '%s\n' "$GITHUB_SHA" > REVISION
-          # Keep drafts and hidden fields out of both the artifact and the host.
-          mkdir -p "$RUNNER_TEMP/preview/src/data"
-          node --input-type=module <<'NODE'
-          import {readFileSync, writeFileSync} from 'node:fs';
-          import {previewCatalog} from './ops/policy.mjs';
-          const catalog = previewCatalog(JSON.parse(readFileSync('src/data/catalog.json')));
-          writeFileSync(process.env.RUNNER_TEMP + '/preview/src/data/catalog.json', JSON.stringify(catalog), {flag: 'wx'});
-          NODE
-          tar --format=ustar -czf ../hosted.tar.gz REVISION dist -C "$RUNNER_TEMP/preview" src/data/catalog.json
-          node --input-type=module <<'NODE'
-          import {readFileSync} from 'node:fs';
-          import {isDeepStrictEqual} from 'node:util';
-          import {unpack} from './ops/hosted/receiver.mjs';
-          const files = unpack(readFileSync('../hosted.tar.gz'), process.env.GITHUB_SHA, process.env.PREVIEW_URL);
-          const {local} = JSON.parse(files.get('dist/.release.json'));
-          const expected = {
-            products: local.products.map(({slug, name}) => ({slug, name, published: true})),
-            applications: local.applications.map(({slug, name}) => ({slug, name}))
-          };
-          if (!isDeepStrictEqual(JSON.parse(files.get('src/data/catalog.json')), expected)) {
-            throw Error('Hosted inquiry catalog must match the public entries exactly');
-          }
-          NODE
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: env.OPERATION == 'deploy'
-        with:
-          name: hosted-preview
-          path: hosted.tar.gz
-          if-no-files-found: error
-          overwrite: true
-          retention-days: 3
+    uses: ./.github/workflows/preview-build.yml
+    with:
+      revision: ${{ needs.inspect.outputs.sha }}
+      purpose: check
+
+  # A release has an immutable SHA already. Build it while the server is probed.
+  build:
+    if: >-
+      github.repository_id == '1508697682' && !github.event.deleted &&
+      github.ref == 'refs/heads/deploy' &&
+      (github.event_name == 'push' || (inputs.operation == 'deploy' && inputs.revision == github.sha))
+    uses: ./.github/workflows/preview-build.yml
+    with:
+      revision: ${{ github.sha }}
+      purpose: deploy
 
   deploy:
     if: github.ref == 'refs/heads/deploy' && (github.event_name == 'push' || inputs.operation == 'deploy')
-    needs: build
+    needs: [inspect, build]
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     environment:
@@ -138,6 +97,15 @@ jobs:
         with:
           name: hosted-preview
           path: ${{ runner.temp }}
+      - name: Verify the inspected commit and the package from this run
+        env:
+          INSPECTED: ${{ needs.inspect.outputs.sha }}
+          DIGEST: ${{ needs.build.outputs.digest }}
+        shell: bash
+        run: |
+          [[ "$INSPECTED" == "$GITHUB_SHA" && "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
+          [[ "$DIGEST" =~ ^[a-f0-9]{64}$ ]]
+          printf '%s  %s\n' "$DIGEST" "$RUNNER_TEMP/hosted.tar.gz" | sha256sum --check --strict -
       - name: Upload, switch and verify over HTTPS
         run: node ops/hosted/deploy.mjs
         env:
