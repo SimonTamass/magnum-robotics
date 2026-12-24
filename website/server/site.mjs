@@ -127,6 +127,10 @@ export async function makeServer({root,env,inquiries}) {
     if (!url || !validPath(url.split('?',1)[0]) || url.includes('#')) return fail(req,res,400);
     const {pathname,search}=new URL(url,base);
     const {files,release,catalog} = admin ? admin.current() : initial;
+    if(hosted && admin.mcp.matches(pathname)) {
+      security(res,release,'');
+      return admin.mcp.handle(req,res,pathname);
+    }
     if(pathname==='/api' || pathname.startsWith('/api/')) {
       security(res,release,'');
       if (hosted && !req.socket.remoteAddress && !req.headers['x-magnum-transport'] && req.headers.host === '127.0.0.1:4322') {

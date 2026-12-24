@@ -1,5 +1,5 @@
 // Single-tenant preview on a shared Apache host. No public TCP listener.
-import {readFileSync, realpathSync} from 'node:fs';
+import {existsSync, readFileSync, realpathSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {createInquiries} from '../../server/inquiries/index.mjs';
@@ -13,6 +13,8 @@ if (release.mode !== 'preview' || !release.local || !release.origin.startsWith('
 }
 const {releaseHistory} = await import(pathToFileURL(resolve('guard/rollback.mjs')));
 const env = {
+  MCP_REDIRECT_URIS:existsSync('guard/mcp-redirects.json') ?
+    JSON.parse(readFileSync('guard/mcp-redirects.json','utf8')) : [],
   RELEASE_HISTORY:releaseHistory,
   SITE_MODE:'preview', SITE_URL:release.origin, ADMIN_HOSTED:'1',
   INQUIRY_RELAY:'loopback', MAIL_FROM:process.env.MAIL_FROM,

@@ -56,6 +56,14 @@ A **Roluri** menüben új szerepköröket állíthatsz össze. Külön adható a
 
 Csak saját jogaidon belül adhatsz hozzáférést. A saját szerepköröd jogosultságait nem módosíthatod. A fiókok letilthatók. Archiválás előtt a szerepkör minden fiókját másik szerepkörbe kell áthelyezni.
 
+## Belépés saját fiókkal az MCP-n keresztül
+
+1. Az online előnézeten lépj be a saját jóváhagyott fiókoddal. A **Conexiuni MCP → Copiază adresa** gomb a kiszolgáló címét másolja. Ezt add meg a kliensben távoli HTTP MCP-kiszolgálóként, OAuth-hitelesítéssel. A kliensben a dinamikus regisztrációt válaszd, ha rákérdez. Mindenki külön kapcsolódjon.
+2. A böngészőben kizárólag a MAGNUM saját belépési oldalán add meg a jelszavadat. Ellenőrizd a nevedet, a megjelenő fiókazonosítót, a visszatérési címet és a kért engedélyeket. A **Permite accesul** gomb engedélyezi a kapcsolatot, a **Refuză** elutasítja. Ha nem te kezdeményezted a belépést, utasítsd el.
+3. Kérd le a kapcsolt fiókot a `magnum_whoami` eszközzel, majd az aktuális bevezetőt a `magnum_get_intro` eszközzel. A `magnum:read` csak ezeket engedi. A `magnum:write` engedély és a meglévő `site` szerkesztési jog együtt teszi elérhetővé a `magnum_propose_intro` eszközt. A román szöveget és a lekért verziót add át. A javaslatot csak te látod a **Propuneri de verificat** alatt, legfeljebb 24 órán át.
+4. Hasonlítsd össze a két szöveget. Az **Aprobă și publică** az előnézeten azonnal közzéteszi a változást. A **Respinge** visszautasítja. Időközben változott szöveghez kérj új javaslatot. A közzétett módosítás az **Istoricul versiunilor → Site** alatt a névvel, azonosítóval, MCP-jelöléssel, idővel és a régi és új szöveggel szerepel. A javaslat nem indít GitHub-kiadást. Tartós változtatáshoz a jóváhagyott szöveget a forrásban is át kell vezetni a meglévő kiadási eljárással.
+5. A **Conexiuni MCP → Conexiunile mele → Revocă accesul** lezárja a választott kapcsolatot és törli annak függő javaslatait. A böngészőből való kijelentkezés önmagában nem vonja vissza a kapcsolatot. A hozzáférés legfeljebb 30 napig él. Jelszó-, e-mail-, szerep- vagy jogosultságváltozás és a fiók letiltása érvényteleníti az érintett kapcsolatokat.
+
 ## Telepítések és visszatérés az előző kiadásra
 
 Az **Istoricul versiunilor** menü **Publicări** szűrője a szerveren naplózott telepítéseket és visszaállításokat mutatja. A **Toate** listán is megtalálod őket, akkor is, ha csak az adminfelület vagy a szerver kódja változott. A **Site** szűrő a weboldal tartalmi verzióit mutatja.

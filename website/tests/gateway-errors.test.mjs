@@ -12,12 +12,13 @@ const htaccess = readFileSync(new URL('../ops/hosted/htaccess', import.meta.url)
 test('Apache uses local error documents, retains hosting tools and forwards unknown paths', () => {
   const documents = [...htaccess.matchAll(/^ErrorDocument (\d+) \/magnum-gateway\.php$/gm)];
   assert.deepEqual(documents.map(match => Number(match[1])), codes);
-  const rules = htaccess.split(/\r?\n/).filter(line => line.startsWith('RewriteRule '));
+  const rules = htaccess.split(/\r?\n/).filter(line => line.startsWith('RewriteRule ') && line.endsWith('[END]'));
   const target = path => rules.find(line => new RegExp(line.split(' ')[1]).test(path))?.split(' ')[2];
   for (const path of ['.well-known/acme-challenge/a', 'stats/', 'error/403.html', 'magnum-gateway.php']) {
     assert.equal(target(path), '-', path);
   }
   for (const path of ['', 'ro/', 'login', 'register', 'admin/login', 'admin/api/state',
+    '.well-known/oauth-authorization-server','.well-known/oauth-protected-resource/mcp','mcp','oauth/token',
     'api/challenge', '404.html', '503.html', 'error-other', 'missing/deep/page']) {
     assert.equal(target(path), 'magnum-gateway.php', path);
   }
@@ -81,6 +82,12 @@ test('the bridge keeps host, method, URI, HTTPS and origin checks and handles ou
   assert.equal(get(400, '/bad/../path').body, 'MAGNUM 400');
   assert.equal(get(405, '/admin/', {REQUEST_METHOD: 'PUT'}).body, 'MAGNUM 405');
   assert.equal(get(403, '/login', {HTTP_ORIGIN: 'null'}).body, 'MAGNUM 403');
+  for (const path of ['/mcp','/oauth/token','/oauth/register','/oauth/revoke']) {
+    assert.equal(get(403,path,{REQUEST_METHOD:'POST',HTTP_ORIGIN:'https://other.invalid'}).body,'MAGNUM 403');
+    assert.equal(get(503,path,{REQUEST_METHOD:'POST'}).body,'MAGNUM 503');
+  }
+  for (const path of ['/admin/api/mcp-review','/admin/api/mcp-authorize','/mcp?x','/oauth/authorize'])
+    assert.equal(get(403,path,{REQUEST_METHOD:'POST'}).body.includes('403'),true);
   assert.match(get(308, '/register', {HTTPS: 'off'}).headers, /^Location: https:\/\/localhost\/register/im);
   assert.equal(get(503, '/login?REDIRECT_STATUS=404', {HTTP_REDIRECT_STATUS: '404'}).body, 'MAGNUM 503');
 });

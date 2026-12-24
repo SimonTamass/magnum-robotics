@@ -13,6 +13,8 @@ const paths = {
   users:'M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M17 4q6 3.5 0 7M19 15q3 1 3 6',
   role:'M12 2q4 3 9 3v6q0 7-9 11Q3 18 3 11V5q5 0 9-3M8.5 11.5l2.5 2.5 4.5-5',
   history:'M3 10a9 9 0 1 1 1 7M3 4v6h6M12 7v5l3 2',
+  mcp:'M10 6l2-2a5.66 5.66 0 0 1 8 8l-3 3a5.66 5.66 0 0 1-8 0M14 18l-2 2a5.66 5.66 0 0 1-8-8l3-3a5.66 5.66 0 0 1 8 0',
+  copy:'M9 9h12v12H9zM5 15H3V3h12v2',
   deployment:'M4 16v4h16v-4M12 15V3m-5 5 5-5 5 5',
   logout:'M10 4H4v16h6M10 12h11m-5-5 5 5-5 5',
   arrow:'M4 12h16m-7-7 7 7-7 7', back:'M20 12H4m7 7-7-7 7-7',
@@ -31,7 +33,7 @@ const paths = {
 };
 const icon = (name,size=19) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
 const brand = `<a class="brand" href="/admin/"><img src="/img/magnum-robotics-800.webp" width="800" height="267" alt="Magnum Robotics"></a>`;
-const names = {overview:'Prezentare generală',analytics:'Statistici',users:'Utilizatori',roles:'Roluri',history:'Istoricul versiunilor'};
+const names = {overview:'Prezentare generală',analytics:'Statistici',users:'Utilizatori',roles:'Roluri',history:'Istoricul versiunilor',mcp:'Conexiuni MCP'};
 const kinds = {site:'Site',user:'Utilizator',role:'Rol',settings:'Google Analytics',notifications:'E-mail',deployment:'Publicare'};
 const labels = {name:'Nume', email:'Adresă de e-mail', role:'Rol', active:'Stare', permissions:'Permisiuni', archived:'Acces',intro:'Introducere',pages:'Pagini',products:'Modele de roboți',build:'Versiunea site-ului',measurementId:'ID de măsurare GA4',recipient:'Adresă de e-mail pentru notificări'};
 const date = (stamp, seconds=false) => new Date(stamp).toLocaleString('ro-RO',{dateStyle:'medium',timeStyle:seconds?'medium':'short'});
@@ -41,6 +43,8 @@ const openSite = `<a class="outline" href="/ro/" target="_blank" rel="noopener">
 let state, page, kind='', offset=0, toastTimer, request=0;
 let period=7, metric='views';
 const hosted = () => state.environment === 'hosted';
+const mcpEnabled = () => hosted() && !!state.mcp;
+const mcpRequests = () => new URLSearchParams(location.search).getAll('mcp');
 const loopback = ['127.0.0.1','localhost','[::1]'].includes(location.hostname);
 const can = key => state.me.permissions.includes(key);
 const canEditNotifications = () => state.me?.role===1 && !!state.notifications;
@@ -119,6 +123,7 @@ function login() {
   const signup = registering();
   const heading = signup?'Înregistrare':'Autentificare';
   const intro = signup?'Solicită acces la panoul de administrare. Te poți autentifica după aprobare.':
+    mcpRequests().length?'Autentifică-te pentru a verifica cererea de conectare MCP. Vei decide apoi dacă permiți accesul.':
     'Accesează panoul de administrare al site-ului.';
   document.title = heading+' · Magnum Robotics';
   return `<main class="welcome">
@@ -154,20 +159,20 @@ function registrationReceipt(form,reference) {
 }
 function shell() {
   const {me} = state;
-  const tabs = Object.keys(names).filter(key=>key==='overview' || can(key));
-  const pending = state.registrations?.length;
+  const tabs = Object.keys(names).filter(key=>key==='mcp'?mcpEnabled():key==='overview' || can(key));
+  const pending = {users:state.registrations?.length,mcp:state.mcp?.proposals.length};
   const hash = location.hash.slice(1);
   page = tabs.includes(hash) ? hash : 'overview';
   document.title = names[page]+' · Magnum Robotics';
   const actions = page==='users' ? button('user','Utilizator nou','add') : page==='roles' ? button('role','Rol nou','add') :
-    page==='analytics'?periodControl():openSite;
+    page==='analytics'?periodControl():page==='mcp'?button('refresh','Actualizează','refresh','outline'):openSite;
   return `<div class="workspace">
     <aside class="rail">
       ${brand}<button type="button" class="mobile" data-action="menu" aria-expanded="false" aria-label="Meniu">${icon('menu',24)}</button>
       <nav aria-label="Panou de administrare">
         <p class="eyebrow">Administrare</p>
         ${tabs.map(key=>`<a href="#${key}" ${key===page?'aria-current="page"':''}>${icon(key==='roles'?'role':key)}${names[key]}
-          ${key==='users' && pending?`<span class="request-count" title="Cereri în așteptare">${pending}</span>`:''}</a>`).join('')}
+          ${pending[key]?`<span class="request-count" title="În așteptare">${pending[key]}</span>`:''}</a>`).join('')}
       </nav>
       <div class="profile">
         <button data-action="profile" type="button" title="Contul meu"><span class="avatar">${initials(me.name)}</span><span class="identity">${e(me.name)}<small>${e(me.roleName)}</small></span></button>
@@ -176,8 +181,137 @@ function shell() {
     </aside>
     <main class="main">
       <header><div>${loopback?`<span class="local">${hosted()?'Conexiune SSH':'Mediu local'}</span>`:''}<h1>${names[page]}</h1></div>${actions}</header>
-      ${{overview,users,roles,history,analytics}[page]()}
+      ${{overview,users,roles,history,analytics,mcp}[page]()}
     </main></div>`;
+}
+const mcpOwner = () => `<bdi>${e(state.me.name)}</bdi> · ID ${e(state.me.id)}`;
+const mcpDates = item => `<small>${date(item.stamp)} · Expiră la ${date(item.expires)}</small>`;
+function mcp() {
+  const {url,proposals,connections} = state.mcp;
+  return `<div class="reports mcp">
+    <section class="panel mcp-address">
+      <div class="setting-title">${icon('mcp')}<h2>Adresa serverului MCP</h2></div>
+      <small>Copiază adresa în aplicația pe care vrei să o conectezi, apoi verifică accesul solicitat pentru ${mcpOwner()}.</small>
+      <div class="mcp-copy"><code dir="ltr">${e(url)}</code>${button('mcp-copy','Copiază adresa','copy','outline')}</div>
+    </section>
+    <section class="panel">
+      <div class="heading"><h2>Propuneri de verificat <span class="count">${proposals.length}</span></h2></div>
+      ${proposals.map((item,index)=>`<button class="event" data-action="mcp-proposal/${index}">
+        <span class="tile">${icon('edit')}</span><span class="identity">Introducerea de pe pagina principală
+          <span class="release-summary">${e(item.after)}</span>${mcpDates(item)}</span>${icon('next',16)}</button>`).join('') ||
+        '<p class="empty">Nu ai propuneri în așteptare. Verifică aici fiecare modificare înainte de publicare.</p>'}
+    </section>
+    <section class="panel">
+      <div class="heading"><h2>Conexiunile mele <span class="count">${connections.length}</span></h2></div>
+      ${connections.map((item,index)=>`<div class="mcp-connection">
+        <div class="identity"><bdi dir="ltr">${e(item.redirect)}</bdi>
+          <small>${item.write?'Citire și trimitere de propuneri':'Doar citire'}</small>${mcpDates(item)}</div>
+        ${button('mcp-connection/'+index,'Revocă accesul',null,'outline')}</div>`).join('') ||
+        '<p class="empty">Nu ai conexiuni active.</p>'}
+    </section>
+  </div>`;
+}
+async function copyMcpUrl() {
+  try {
+    await navigator.clipboard.writeText(state.mcp.url);
+    showMessage('Adresa a fost copiată.');
+  } catch {
+    const text=app.querySelector('.mcp-copy code');
+    if (!text) return;
+    window.getSelection()?.selectAllChildren(text);
+    showMessage('Copiază manual adresa selectată.');
+  }
+}
+function reviewMcp(index,revoke) {
+  const item=(revoke?state.mcp.connections:state.mcp.proposals)[index];
+  if (!item) return;
+  const stale=!revoke && item.version!=null && item.version!==state.site.id;
+  const body=revoke?
+    `<p class="sub"><bdi dir="ltr">${e(item.redirect)}</bdi></p>
+      <p>Aplicația va pierde accesul la contul tău. Propunerile neaprobate de la această conexiune vor fi eliminate. Modificările publicate rămân în istoric.</p>`:
+    `<p class="sub">Introducerea de pe pagina principală · RO ${mcpDates(item)}</p>
+      <div class="diff"><b>Text anterior</b><del>${e(item.before)}</del></div>
+      <div class="diff"><b>Text propus</b><ins>${e(item.after)}</ins></div>
+      <p class="hint">${stale?'Pagina s-a schimbat între timp. Respinge propunerea și solicită una nouă pentru versiunea curentă.':
+        `Dacă aprobi propunerea, textul devine public imediat. Modificarea va apărea în istoric sub numele tău, ${mcpOwner()}.`}</p>`;
+  modal(revoke?'Revoci accesul aplicației?':'Verifică propunerea MCP',`<div class="mcp-review">
+    ${body}${errorBox}<footer>${revoke?button('close','Anulează',null,'outline'):button('mcp-reject','Respinge',null,'outline')}
+      ${stale?'':button('mcp-confirm',revoke?'Revocă accesul':'Aprobă și publică',revoke?null:'check')}</footer></div>`,true);
+  for (const b of dialog.querySelectorAll('.mcp-review [data-action^="mcp-"]')) {
+    b.addEventListener('click',async ()=>{
+      const approve=b.dataset.action==='mcp-confirm';
+      const buttons=dialog.querySelectorAll('button');
+      buttons.forEach(el=>el.disabled=true);
+      try {
+        if (revoke) await api('mcp-revoke',{id:item.id});
+        else await api('mcp-review',{id:item.id,approve,version:state.version});
+        showMessage(revoke?'Accesul a fost revocat.':approve?'Introducerea a fost publicată.':'Propunerea a fost respinsă.');
+        await render();
+      } catch (error) {
+        if (!b.isConnected) return;
+        dialog.querySelector('.error').textContent=error.status===409?'Datele s-au schimbat. Actualizează lista și verifică din nou.':error.message;
+        buttons.forEach(el=>el.disabled=false);
+      }
+    });
+  }
+}
+function mcpDestination(value) {
+  const url=new URL(value);
+  const local=url.protocol==='http:' && ['127.0.0.1','[::1]'].includes(url.hostname);
+  if ((url.protocol!=='https:' && !local) || url.username || url.password || url.hash) throw Error();
+  return url;
+}
+async function mcpConsent(ids,ticket) {
+  const [requestId]=ids;
+  const fail=()=>{
+    document.title='Cerere indisponibilă · Magnum Robotics';
+    app.innerHTML=`<main class="mcp-consent panel">${brand}<h1>Cerere indisponibilă</h1>
+      <p class="sub" role="alert">Nu am putut verifica cererea. Reia conectarea din aplicația ta.</p>
+      <a class="outline" href="/admin/#mcp">Înapoi la administrare</a></main>`;
+  };
+  if (!mcpEnabled() || ids.length!==1 || !/^[a-zA-Z0-9_-]{43}$/.test(requestId)) return fail();
+  let destination,consent;
+  try {
+    consent=await api('mcp-consent',{request:requestId});
+    if (typeof consent.write!=='boolean') throw Error();
+    destination=mcpDestination(consent.redirect);
+  } catch {
+    if (ticket===request) fail();
+    return;
+  }
+  if (ticket!==request) return;
+  window.history.replaceState(null,'','/admin/');
+  document.title='Conectare MCP · Magnum Robotics';
+  app.innerHTML=`<main class="mcp-consent panel">
+    ${brand}<h1 tabindex="-1">Permiți conectarea prin MCP?</h1>
+    <p class="sub">Verifică adresa aplicației. Permite accesul doar dacă ai inițiat această conectare și recunoști destinația.</p>
+    <div class="mcp-account"><span class="avatar">${initials(state.me.name)}</span><strong>${mcpOwner()}</strong></div>
+    <small>Adresa de redirecționare a aplicației</small><code dir="ltr">${e(consent.redirect)}</code>
+    <h2>Acces solicitat</h2>
+    <ul><li>Citirea numelui și a identificatorului contului tău.</li>
+      <li>Citirea introducerii publice de pe pagina principală.</li>
+      ${consent.write?'<li>Trimiterea de propuneri pentru acest text. Fiecare modificare necesită aprobarea ta separată în panoul de administrare.</li>':''}
+    </ul>
+    <small>Poți revoca accesul oricând din „Conexiuni MCP”.</small>
+    <footer>${button('mcp-deny','Refuză',null,'outline')}${button('mcp-allow','Permite accesul','arrow')}</footer>
+  </main>`;
+  app.querySelector('h1').focus();
+  const buttons=app.querySelectorAll('footer button');
+  for (const b of buttons) b.addEventListener('click',async ()=>{
+    if (ticket!==request) return;
+    buttons.forEach(el=>el.disabled=true);
+    try {
+      const reply=await api('mcp-authorize',{request:requestId,approve:b.dataset.action==='mcp-allow'});
+      const target=mcpDestination(reply.location);
+      if (target.origin!==destination.origin || target.pathname!==destination.pathname) throw Error();
+      for (const [key,value] of destination.searchParams) {
+        if (!target.searchParams.has(key,value)) throw Error();
+      }
+      if (ticket===request) location.assign(target.href);
+    } catch {
+      if (ticket===request) fail();
+    }
+  });
 }
 function cards(stats) {
   return `<div class="stats">${stats.map(([ico,label,n])=>`<div><span class="tile">${icon(ico,21)}</span><div><small>${label}</small><strong>${e(n)}</strong></div></div>`).join('')}</div>`;
@@ -366,11 +500,12 @@ function title(r) {
   if (r.kind==='role' && r.before.archived !== r.after.archived) return r.after.archived?'Rol arhivat':'Rol activat';
   return kinds[r.kind]+' modificat';
 }
+const mcpActor = r => r.kind==='site' && r.channel==='mcp' ? ' · MCP · ID '+e(r.actorId) : '';
 function events(list) {
   return list.map(r=>r.kind==='deployment'?deploymentRow(r):`<button class="event" data-action="diff/${r.id}">
     <span class="tile ${r.kind}">${icon(r.source?'history':r.kind==='notifications'?'mail':r.kind,18)}</span>
     <span class="identity">${title(r)}${r.after.name?' · '+e(r.after.name):''}
-      <small>${e(r.actor)} &nbsp;·&nbsp; ${date(r.stamp)}</small></span>
+      <small>${e(r.actor)}${mcpActor(r)} &nbsp;·&nbsp; ${date(r.stamp)}</small></span>
     <span class="revision">#${r.id}</span>${icon('next',16)}</button>`).join('') || '<p class="empty">Nu există modificări de afișat.</p>';
 }
 function present(key,value) {
@@ -479,7 +614,7 @@ function details(id,confirm=false) {
     !(r.kind==='user' && target.id===state.me.id && (!target.active || target.role!==state.me.role)) &&
     (r.kind==='site'?can('site'):r.kind==='settings'?can('settings'):r.kind==='notifications'?canEditNotifications():
       r.kind==='user'?can('users') && editable(current) && editable(target):can('roles') && roleEditable(current) && roleEditable(target));
-  const meta = `<p class="sub">${title(r)}${target.name?' · '+e(target.name):''}<br>${e(r.actor)} ${r.actorId?'(#'+r.actorId+')':''} · ${date(r.stamp,true)}</p>`;
+  const meta = `<p class="sub">${title(r)}${target.name?' · '+e(target.name):''}<br>${e(r.actor)}${mcpActor(r) || (r.actorId?' (#'+e(r.actorId)+')':'')} · ${date(r.stamp,true)}</p>`;
   if (confirm && canRestore) {
     const hint = r.kind==='site'?'Întregul site va reveni la această versiune. Solicitările și conturile se păstrează.':
       r.kind==='settings'?'Setările Google Analytics se vor schimba. Statisticile interne se păstrează.':
@@ -549,7 +684,7 @@ async function api(path,body) {
   const response = await fetch('/admin/api/'+path,body?{
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
   }:{cache:'no-store'}).catch(()=>{ throw Error('Verifică conexiunea la internet și încearcă din nou.'); });
-  if (response.status===401 && !path.startsWith('state?')) await render();
+  if (response.status===401 && !path.startsWith('state?') && path!=='mcp-consent') await render();
   const data = await response.json().catch(()=>null);
   if (!response.ok || !data) {
     const error = Error(data?.error || 'Serverul nu este disponibil momentan. Încearcă din nou mai târziu.');
@@ -563,13 +698,18 @@ async function render() {
   try {
     const data = await api(`state?kind=${kind}&offset=${offset}`);
     if (ticket!==request) return;
-    if (data.me?.permissions.includes('analytics') && location.hash==='#analytics') {
+    const ids=mcpRequests();
+    if (!ids.length && data.me?.permissions.includes('analytics') && location.hash==='#analytics') {
       data.analytics = await api('analytics?days='+period).catch(()=>null);
     }
     if (ticket!==request) return;
     state = data;
     dialog.close();
     dialog.innerHTML='';
+    if (state.me && ids.length) {
+      app.innerHTML='<p class="loading" role="status">Verificăm cererea MCP…</p>';
+      return await mcpConsent(ids,ticket);
+    }
     app.innerHTML = state.me ? shell() : login();
   } catch (error) {
     if (ticket!==request) return;
@@ -624,7 +764,7 @@ function capsLock(event) {
 }
 for (const type of ['keydown','keyup','focusout']) document.addEventListener(type,capsLock);
 dialog.addEventListener('cancel',event=>{
-  if (dialog.querySelector('[data-form=rollback] .primary:disabled')) event.preventDefault();
+  if (dialog.querySelector('[data-form=rollback] .primary:disabled, .mcp-review .primary:disabled')) event.preventDefault();
 });
 document.addEventListener('submit',async event=>{
   event.preventDefault();
@@ -677,7 +817,8 @@ document.addEventListener('submit',async event=>{
     await api(action,{...body,version:state.version});
     if (action==='login') {
       kind='';offset=0;
-      window.history.replaceState(null,'','/admin/');
+      const tab=['#mcp','#history'].includes(location.hash)?location.hash:'';
+      window.history.replaceState(null,'','/admin/'+(mcpRequests().length?location.search:tab));
     } else {
       offset=0;
       const messages = {restore:'Versiunea a fost restaurată.',approve:'Ai aprobat cererea. Contul este activ.',reject:'Ai respins cererea.'};
@@ -716,6 +857,8 @@ document.addEventListener('click',async event=>{
     case 'close': dialog.close(); dialog.innerHTML=''; break;
     case 'ga': editAnalytics(); break;
     case 'notifications': editNotifications(); break;
+    case 'mcp-copy': await copyMcpUrl(); break;
+    case 'mcp-connection': case 'mcp-proposal': reviewMcp(Number(arg),action==='mcp-connection'); break;
     case 'period': case 'refresh':
       if (action==='period') period=id;
       b.disabled=true;
