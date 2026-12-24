@@ -1,5 +1,5 @@
 import {createHash,randomBytes,timingSafeEqual} from 'node:crypto';
-import {check} from './accounts.mjs';
+import {check,rolePermissions} from './accounts.mjs';
 
 const minute=60000, day=1440*minute;
 const random=()=>randomBytes(32).toString('base64url');
@@ -15,6 +15,11 @@ const ok=body=>({status:200,body});
 const list=(values,allowed)=>Array.isArray(values) && values.length>0 && values.every(v=>allowed.includes(v));
 const verifier=value=>typeof value==='string' && /^[a-zA-Z0-9._~-]{43,128}$/.test(value);
 const keys=(data,allowed)=>check(Object.keys(data).every(key=>allowed.includes(key)),'Cerere nevalidă.',422);
+
+function access(permissions,writable,approved) {
+  const write=!!writable && permissions.includes('site');
+  return {write,browse:approved===0 || approved===1,content:write && approved===1 && permissions.includes('content')};
+}
 
 export function fields(params) {
   const values=Object.fromEntries(params);
@@ -101,10 +106,14 @@ export function oauth(db,origin,allowed=[]) {
       .get(digest(input.request),Date.now());
     check(row && row.resource===resource && permitted(row.redirect,allowed) && (!row.account || row.account===me.id),
       'Solicitarea de conectare a expirat sau nu este validă. Reia conectarea din aplicație.',409);
-    const writable=!!row.writable && me.permissions.includes('site');
     if(!decide) {
-      db.prepare('UPDATE mcp_grants SET account=?,writable=? WHERE id=?').run(me.id,+writable,row.id);
-      return {redirect:row.redirect,write:writable};
+      // Pin the capabilities displayed to this user before approval. Neither
+      // the callback nor a token refresh can extend an older authorization.
+      const rights=access(me.permissions,row.writable,1);
+      db.prepare('UPDATE mcp_grants SET account=?,writable=? WHERE id=?').run(me.id,+rights.write,row.id);
+      db.prepare(`INSERT INTO mcp_content_access(connection,writable) VALUES(?,?)
+        ON CONFLICT(connection) DO UPDATE SET writable=excluded.writable`).run(row.id,+rights.content);
+      return {redirect:row.redirect,...rights};
     }
     check(row.account===me.id && typeof input.approve==='boolean');
     const callback=new URL(row.redirect);
@@ -137,9 +146,11 @@ export function oauth(db,origin,allowed=[]) {
 
   function account(grant) {
     if(!grant || grant.resource!==resource || !permitted(grant.redirect,allowed) || grant.expires<=Date.now()) return;
-    const user=db.prepare(`SELECT u.name,u.id,r.permissions FROM users u JOIN roles r ON r.id=u.role
-      WHERE u.id=? AND u.active=1 AND r.archived=0`).get(grant.account);
-    if(user) return {me:{id:user.id,name:user.name},write:!!grant.writable && JSON.parse(user.permissions).includes('site')};
+    const user=db.prepare(`SELECT u.name,u.id,u.role,r.permissions,c.writable AS approved
+      FROM users u JOIN roles r ON r.id=u.role LEFT JOIN mcp_content_access c ON c.connection=?
+      WHERE u.id=? AND u.active=1 AND r.archived=0`).get(grant.id,grant.account);
+    if(user) return {me:{id:user.id,name:user.name},
+      ...access(rolePermissions(user.role,user.permissions),grant.writable,user.approved)};
   }
 
   function exchange(input,header,revoke) {
@@ -201,9 +212,10 @@ export function oauth(db,origin,allowed=[]) {
     return {ok:true};
   }
   function connections(me) {
-    return db.prepare(`SELECT id,redirect,writable,stamp,expires FROM mcp_grants
-      WHERE account=? AND accessHash IS NOT NULL AND expires>? ORDER BY id DESC`).all(me.id,Date.now())
-      .map(({writable,...row})=>({...row,write:!!writable && me.permissions.includes('site')}));
+    return db.prepare(`SELECT g.id,g.redirect,g.writable,g.stamp,g.expires,c.writable AS approved
+      FROM mcp_grants g LEFT JOIN mcp_content_access c ON c.connection=g.id
+      WHERE g.account=? AND g.accessHash IS NOT NULL AND g.expires>? ORDER BY g.id DESC`).all(me.id,Date.now())
+      .map(({writable,approved,...row})=>({...row,...access(me.permissions,writable,approved)}));
   }
   return {register,authorize,consent,revoke,connections,exchange,bearer,discovery,protectedResource,resource,
     challenge:'Bearer resource_metadata="'+metadata+'", scope="'+scopes(true)+'"'};

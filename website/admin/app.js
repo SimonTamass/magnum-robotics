@@ -50,6 +50,7 @@ const can = key => state.me.permissions.includes(key);
 const canEditNotifications = () => state.me?.role===1 && !!state.notifications;
 const group = id => state.roles.find(g=>g.id === id);
 const grant = role => role && (role.id !== 1 || state.me.role === 1) && role.permissions.every(can);
+const ownerOnlyContent = role => state.me.role!==1 && role.permissions.includes('content');
 const editable = item => grant(group(item.role));
 const roleEditable = role => role.id!==1 && role.id!==state.me.role && grant(role);
 const flag = (yes,yesLabel='Activ',noLabel='Dezactivat') => `<span class="flag ${yes?'ok':''}">${yes?yesLabel:noLabel}</span>`;
@@ -186,6 +187,39 @@ function shell() {
 }
 const mcpOwner = () => `<bdi>${e(state.me.name)}</bdi> · ID ${e(state.me.id)}`;
 const mcpDates = item => `<small>${date(item.stamp)} · Expiră la ${date(item.expires)}</small>`;
+function mcpScopes({browse,write,content}) {
+  const intro='introducerea de pe pagina principală';
+  const texts='textele editabile de pe toate paginile publice și din catalog';
+  const scopes=['Poate citi numele și identificatorul contului tău.',
+    browse || content?'Poate citi toate paginile publice și catalogul.':`Poate citi ${intro}.`];
+  if (write || content) {
+    const targets=[write && intro,content && texts].filter(Boolean).join(' și pentru ');
+    scopes.push(`Poate trimite propuneri pentru ${targets}. Fiecare propunere necesită aprobarea ta separată în panoul de administrare.`);
+  }
+  return scopes;
+}
+const editPaths = edit => [...new Set([edit.path,...(edit.paths || [])].filter(Boolean))];
+const editLabel = edit => `${edit.group} · ${edit.label}`;
+function editCounts(edits) {
+  const pages=new Set(edits.flatMap(editPaths)).size;
+  return (edits.length===1?'Un câmp':edits.length+' câmpuri')+' · '+(pages===1?'O pagină':pages+' pagini');
+}
+function editSummary(edits) {
+  return `<span class="release-summary">${e(edits.map(editLabel).join('  /  '))}</span>`;
+}
+function editDiffs(edits,pending=false) {
+  return edits.map((edit,index)=>{
+    const [main,...others]=editPaths(edit);
+    return `<section class="content-edit">
+      <h3><span>${index+1}</span> ${e(editLabel(edit))}</h3>
+      <code dir="ltr">${e(main)}</code>
+      ${others.length?`<details><summary>Alte pagini afectate (${others.length})</summary>
+        ${others.map(path=>`<code dir="ltr">${e(path)}</code>`).join('')}</details>`:''}
+      <div class="diff"><b>Text anterior</b><del>${e(edit.before)}</del></div>
+      <div class="diff"><b>${pending?'Text propus':'Text salvat'}</b><ins>${e(edit.after)}</ins></div>
+    </section>`;
+  }).join('');
+}
 function mcp() {
   const {url,proposals,connections} = state.mcp;
   return `<div class="reports mcp">
@@ -194,18 +228,22 @@ function mcp() {
       <small>Copiază adresa în aplicația pe care vrei să o conectezi, apoi verifică accesul solicitat pentru ${mcpOwner()}.</small>
       <div class="mcp-copy"><code dir="ltr">${e(url)}</code>${button('mcp-copy','Copiază adresa','copy','outline')}</div>
     </section>
-    <section class="panel">
+    <section class="panel proposals">
       <div class="heading"><h2>Propuneri de verificat <span class="count">${proposals.length}</span></h2></div>
+      ${proposals.length?`<div class="search revisions">${icon('search',17)}<input type="search" aria-label="Caută în propuneri după câmp, pagină, text sau identificator" placeholder="Caută în propuneri"></div>`:''}
       ${proposals.map((item,index)=>`<button class="event" data-action="mcp-proposal/${index}">
-        <span class="tile">${icon('edit')}</span><span class="identity">Introducerea de pe pagina principală
-          <span class="release-summary">${e(item.after)}</span>${mcpDates(item)}</span>${icon('next',16)}</button>`).join('') ||
+        <span class="tile">${icon('edit')}</span><span class="identity">
+          ${item.edits?.length?editCounts(item.edits)+editSummary(item.edits):
+            `Introducerea de pe pagina principală<span class="release-summary">${e(item.after)}</span>`}
+          ${mcpDates(item)}</span><span class="revision">#${e(item.id)}</span>${icon('next',16)}</button>`).join('') ||
         '<p class="empty">Nu ai propuneri în așteptare. Verifică aici fiecare modificare înainte de publicare.</p>'}
+      <p class="empty" hidden>Nu am găsit propuneri pentru această căutare.</p>
     </section>
     <section class="panel">
       <div class="heading"><h2>Conexiunile mele <span class="count">${connections.length}</span></h2></div>
       ${connections.map((item,index)=>`<div class="mcp-connection">
         <div class="identity"><bdi dir="ltr">${e(item.redirect)}</bdi>
-          <small>${item.write?'Citire și trimitere de propuneri':'Doar citire'}</small>${mcpDates(item)}</div>
+          <small>${mcpScopes(item).join(' ')}</small>${mcpDates(item)}</div>
         ${button('mcp-connection/'+index,'Revocă accesul',null,'outline')}</div>`).join('') ||
         '<p class="empty">Nu ai conexiuni active.</p>'}
     </section>
@@ -224,19 +262,27 @@ async function copyMcpUrl() {
 }
 function reviewMcp(index,revoke) {
   const item=(revoke?state.mcp.connections:state.mcp.proposals)[index];
-  if (!item) return;
+  if (!item || (!revoke && (!can('site') || (item.edits && !can('content'))))) return;
   const stale=!revoke && item.version!=null && item.version!==state.site.id;
+  const edits=item.edits?.length?item.edits:null;
   const body=revoke?
     `<p class="sub"><bdi dir="ltr">${e(item.redirect)}</bdi></p>
       <p>Aplicația va pierde accesul la contul tău. Propunerile neaprobate de la această conexiune vor fi eliminate. Modificările publicate rămân în istoric.</p>`:
-    `<p class="sub">Introducerea de pe pagina principală · RO ${mcpDates(item)}</p>
-      <div class="diff"><b>Text anterior</b><del>${e(item.before)}</del></div>
-      <div class="diff"><b>Text propus</b><ins>${e(item.after)}</ins></div>
+    `<p class="sub">${edits?editCounts(edits):'Introducerea de pe pagina principală · RO'} · #${e(item.id)} ${mcpDates(item)}</p>
+      ${edits?editDiffs(edits,true):`<div class="diff"><b>Text anterior</b><del>${e(item.before)}</del></div>
+        <div class="diff"><b>Text propus</b><ins>${e(item.after)}</ins></div>`}
       <p class="hint">${stale?'Pagina s-a schimbat între timp. Respinge propunerea și solicită una nouă pentru versiunea curentă.':
-        `Dacă aprobi propunerea, textul devine public imediat. Modificarea va apărea în istoric sub numele tău, ${mcpOwner()}.`}</p>`;
+        `Dacă aprobi propunerea, toate modificările devin publice imediat. Acestea vor apărea în istoric sub numele tău, ${mcpOwner()}.`}</p>`;
   modal(revoke?'Revoci accesul aplicației?':'Verifică propunerea MCP',`<div class="mcp-review">
-    ${body}${errorBox}<footer>${revoke?button('close','Anulează',null,'outline'):button('mcp-reject','Respinge',null,'outline')}
+    ${body}${!revoke && !stale && item.verification?'<label><input type="checkbox" id="verify-content"> Am verificat sursa și aprobarea informațiilor tehnice sau juridice.</label>':''}
+    ${errorBox}<footer>${revoke?button('close','Anulează',null,'outline'):button('mcp-reject','Respinge',null,'outline')}
       ${stale?'':button('mcp-confirm',revoke?'Revocă accesul':'Aprobă și publică',revoke?null:'check')}</footer></div>`,true);
+  const verification=dialog.querySelector('#verify-content');
+  if(verification) {
+    const confirm=dialog.querySelector('[data-action="mcp-confirm"]');
+    confirm.disabled=true;
+    verification.onchange=()=>{confirm.disabled=!verification.checked;};
+  }
   for (const b of dialog.querySelectorAll('.mcp-review [data-action^="mcp-"]')) {
     b.addEventListener('click',async ()=>{
       const approve=b.dataset.action==='mcp-confirm';
@@ -244,8 +290,9 @@ function reviewMcp(index,revoke) {
       buttons.forEach(el=>el.disabled=true);
       try {
         if (revoke) await api('mcp-revoke',{id:item.id});
-        else await api('mcp-review',{id:item.id,approve,version:state.version});
-        showMessage(revoke?'Accesul a fost revocat.':approve?'Introducerea a fost publicată.':'Propunerea a fost respinsă.');
+        else await api('mcp-review',{id:item.id,approve,version:state.version,
+          ...(approve && verification?{verified:verification.checked}:{})});
+        showMessage(revoke?'Accesul a fost revocat.':approve?'Modificările au fost publicate.':'Propunerea a fost respinsă.');
         await render();
       } catch (error) {
         if (!b.isConnected) return;
@@ -273,7 +320,7 @@ async function mcpConsent(ids,ticket) {
   let destination,consent;
   try {
     consent=await api('mcp-consent',{request:requestId});
-    if (typeof consent.write!=='boolean') throw Error();
+    if (typeof consent.write!=='boolean' || ['browse','content'].some(k=>k in consent && typeof consent[k]!=='boolean')) throw Error();
     destination=mcpDestination(consent.redirect);
   } catch {
     if (ticket===request) fail();
@@ -288,10 +335,7 @@ async function mcpConsent(ids,ticket) {
     <div class="mcp-account"><span class="avatar">${initials(state.me.name)}</span><strong>${mcpOwner()}</strong></div>
     <small>Adresa de redirecționare a aplicației</small><code dir="ltr">${e(consent.redirect)}</code>
     <h2>Acces solicitat</h2>
-    <ul><li>Citirea numelui și a identificatorului contului tău.</li>
-      <li>Citirea introducerii publice de pe pagina principală.</li>
-      ${consent.write?'<li>Trimiterea de propuneri pentru acest text. Fiecare modificare necesită aprobarea ta separată în panoul de administrare.</li>':''}
-    </ul>
+    <ul>${mcpScopes(consent).map(text=>`<li>${text}</li>`).join('')}</ul>
     <small>Poți revoca accesul oricând din „Conexiuni MCP”.</small>
     <footer>${button('mcp-deny','Refuză',null,'outline')}${button('mcp-allow','Permite accesul','arrow')}</footer>
   </main>`;
@@ -483,7 +527,7 @@ function history() {
   if (can('settings')) tabs.settings='Google Analytics';
   if (canEditNotifications()) tabs.notifications=kinds.notifications;
   return `<section class="panel activity"><div class="filters">${Object.entries(tabs).map(([k,label])=>`<button data-action="filter/${k}" aria-pressed="${kind===k}">${label}</button>`).join('')}</div>
-    ${state.history.length?`<div class="search revisions">${icon('search',17)}<input type="search" aria-label="Caută în istoricul afișat după nume, acțiune, fișier sau versiune" placeholder="Caută în istoric"></div>`:''}
+    ${state.history.length?`<div class="search revisions">${icon('search',17)}<input type="search" aria-label="Caută în istoricul afișat după nume, câmp, text, pagină, fișier sau identificator" placeholder="Caută în istoric"></div>`:''}
     ${events(state.history)}
     <p class="empty" hidden>Nu am găsit rezultate pe această pagină.</p>
     ${offset || state.more ? `<div class="pager">${offset?button('newer','Mai noi','back','outline'):''}${state.more?button('older','Mai vechi','arrow','outline'):''}</div>`:''}</section>`;
@@ -493,6 +537,7 @@ function title(r) {
   if (r.source) return 'Versiune restaurată · #'+r.source;
   if (r.kind==='settings') return r.after.measurementId?'Google Analytics configurat':'Google Analytics dezactivat';
   if (r.kind==='notifications') return r.after.recipient?'Adresă de notificare configurată':'Trimitere de e-mailuri dezactivată';
+  if (r.kind==='site' && r.edits?.length) return 'Conținut actualizat · '+editCounts(r.edits);
   if (r.kind==='site') return r.actorId ? 'Introducerea de pe pagina principală a fost modificată' : 'Versiune a site-ului salvată';
   if (!r.before) return kinds[r.kind]+' creat';
   if (r.passwordChanged && JSON.stringify(r.before)===JSON.stringify(r.after)) return 'Parolă schimbată';
@@ -505,6 +550,7 @@ function events(list) {
   return list.map(r=>r.kind==='deployment'?deploymentRow(r):`<button class="event" data-action="diff/${r.id}">
     <span class="tile ${r.kind}">${icon(r.source?'history':r.kind==='notifications'?'mail':r.kind,18)}</span>
     <span class="identity">${title(r)}${r.after.name?' · '+e(r.after.name):''}
+      ${r.kind==='site' && r.edits?.length?editSummary(r.edits):''}
       <small>${e(r.actor)}${mcpActor(r)} &nbsp;·&nbsp; ${date(r.stamp)}</small></span>
     <span class="revision">#${r.id}</span>${icon('next',16)}</button>`).join('') || '<p class="empty">Nu există modificări de afișat.</p>';
 }
@@ -610,10 +656,14 @@ function details(id,confirm=false) {
   if (r.kind==='deployment') return deploymentDetails(r,confirm);
   const target = r.after;
   const current = r.kind==='user'?state.users?.find(u=>u.id===r.entity):r.kind==='role'?group(r.entity):state[r.kind];
-  const canRestore = can('restore') && r.id!==r.latest && current && comparison(current,target) &&
+  const contentChanged = r.kind==='site' && (current?.contentVersion || '')!==(target.contentVersion || '');
+  const canRestore = can('restore') && r.id!==r.latest && current && (contentChanged || comparison(current,target)) &&
+    (!contentChanged || can('content')) &&
     !(r.kind==='user' && target.id===state.me.id && (!target.active || target.role!==state.me.role)) &&
     (r.kind==='site'?can('site'):r.kind==='settings'?can('settings'):r.kind==='notifications'?canEditNotifications():
-      r.kind==='user'?can('users') && editable(current) && editable(target):can('roles') && roleEditable(current) && roleEditable(target));
+      r.kind==='user'?can('users') && editable(current) && editable(target) &&
+        (!ownerOnlyContent(group(target.role)) || (target.role===current.role && (current.active || !target.active))):
+        can('roles') && roleEditable(current) && roleEditable(target) && !ownerOnlyContent(target));
   const meta = `<p class="sub">${title(r)}${target.name?' · '+e(target.name):''}<br>${e(r.actor)}${mcpActor(r) || (r.actorId?' (#'+e(r.actorId)+')':'')} · ${date(r.stamp,true)}</p>`;
   if (confirm && canRestore) {
     const hint = r.kind==='site'?'Întregul site va reveni la această versiune. Solicitările și conturile se păstrează.':
@@ -621,12 +671,15 @@ function details(id,confirm=false) {
       r.kind==='notifications'?'Destinatarul se va schimba pentru toate cele patru formulare de contact.':
       r.kind==='user'?'Profilul și drepturile de acces se pot schimba. Parola actuală se păstrează.':'Modificarea se aplică tuturor utilizatorilor cu acest rol.';
     modal('Restaurare · #'+r.id,form('restore',`${meta}<p class="hint">${hint} Se va crea o versiune nouă.</p>
-      <h3>Valori actuale și valori de restaurat</h3>${comparison(current,target)}`,'Restaurează',id),true);
+      <h3>Valori actuale și valori de restaurat</h3>${comparison(current,target)}
+      ${contentChanged?`<div class="diff"><b>Conținutul paginilor și al catalogului</b>
+        <del>Versiunea actuală · #${e(current.id)}</del><ins>Versiunea de restaurat · #${e(r.id)}</ins></div>`:''}`,'Restaurează',id),true);
     return;
   }
   modal(kinds[r.kind]+' · #'+id,`${meta}
     <h3>${r.before?'Valori anterioare și valori salvate':'Valori salvate'}</h3>
     ${comparison(r.before,target)}
+    ${r.kind==='site' && r.edits?.length?editDiffs(r.edits):''}
     ${r.passwordChanged?'<p class="hint">Parola a fost schimbată. Parolele nu pot fi restaurate.</p>':''}
     ${r.changes?.length?`<details><summary>Pagini și fișiere afectate (${r.changes.length})</summary>${r.changes.map(p=>`<small>${e(p)}</small>`).join('')}</details>`:''}
     <footer>${r.latest===id?flag(true,'Versiunea curentă'):''}${canRestore?button('confirm/'+id,'Restaurează versiunea','history'):button('close','Închide',null,'outline')}</footer>`,true);
@@ -655,7 +708,7 @@ function reviewRegistration(id,reject=false) {
 function editUser(id) {
   const u = state.users.find(x=>x.id===id);
   const mine = id===state.me.id;
-  const available = state.roles.filter(g=>!g.archived && grant(g));
+  const available = state.roles.filter(g=>!g.archived && grant(g) && (g.id===u?.role || !ownerOnlyContent(g)));
   modal(u?'Editează utilizatorul':'Utilizator nou',form('user',
     nameInput(u?.name)+emailInput(u?.email)+
     `<label>Rol<select name="role" required ${mine?'disabled':''}>
@@ -667,13 +720,16 @@ function editUser(id) {
 }
 function editRole(id) {
   const g = group(id);
+  const restricted=g && ownerOnlyContent(g);
   modal(g?'Editează rolul':'Rol nou',form('role',
     `<label>Denumirea rolului<input name="name" maxlength="60" required value="${e(g?.name)}"></label>
     <fieldset><legend>Permisiuni</legend><small>Toate conturile active au acces la prezentarea generală.</small>
     ${Object.entries(state.permissions).map(([p,label])=>`<label class="choice">
-      <input type="checkbox" name="permissions" value="${p}" ${can(p)?'':'disabled'} ${g?.permissions.includes(p)?'checked':''}>${e(label)}</label>`).join('')}</fieldset>
+      <input type="checkbox" name="permissions" value="${p}" ${can(p) && (p!=='content' || state.me.role===1 || restricted)?'':'disabled'} ${g?.permissions.includes(p)?'checked':''}>${e(label)}</label>`).join('')}</fieldset>
+    ${state.permissions.content && state.me.role!==1?'<small>Doar administratorul poate acorda sau păstra permisiunea de a modifica paginile și catalogul prin MCP.</small>':''}
     ${g?`<label class="choice"><input type="checkbox" name="archived" ${g.archived?'checked':''}>Arhivează rolul</label>`:''}`,
     g?'Salvează':'Creează',id));
+  if (restricted) dialog.querySelector('.primary').disabled=true;
 }
 function showMessage(message) {
   clearTimeout(toastTimer);
@@ -887,6 +943,15 @@ document.addEventListener('click',async event=>{
       catch (err) { showMessage(err.message); }
   }
 });
+const searchableText = text => text.normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('ro-RO');
+function changeSearch(item) {
+  if (item.kind==='deployment') return deploymentSearch(item);
+  const values=[item.id,item.actorId,...(item.changes || [])];
+  if (item.kind==='site') values.push(item.before?.intro,item.after.intro);
+  if (!item.kind) values.push(item.before,item.after);
+  for (const edit of item.edits || []) values.push(edit.id,edit.group,edit.label,edit.before,edit.after,...editPaths(edit));
+  return values.join(' ');
+}
 document.addEventListener('input',event=>{
   if (event.target.matches('.entry input')) {
     const input=event.target;
@@ -916,15 +981,19 @@ document.addEventListener('input',event=>{
     const {value,checked,form} = event.target;
     if (value==='settings' && checked) form.querySelector('[value="analytics"]').checked=true;
     if (value==='analytics' && !checked && form.querySelector('[value="settings"]')) form.querySelector('[value="settings"]').checked=false;
+    const content=form.querySelector('[value="content"]');
+    if (value==='content' && checked) form.querySelector('[value="site"]').checked=true;
+    if (value==='site' && !checked && content) content.checked=false;
+    if (content && state.me.role!==1) form.querySelector('.primary').disabled=content.checked;
   }
   if (event.target.type!=='search') return;
-  const query = event.target.value.trim().toLocaleLowerCase('ro-RO');
+  const query = searchableText(event.target.value.trim());
   const panel=event.target.closest('.panel');
-  const selector=panel.classList.contains('activity')?'.event':'.person';
+  const items=panel.classList.contains('activity')?state.history:panel.classList.contains('proposals')?state.mcp.proposals:null;
+  const selector=items?'.event':'.person';
   panel.querySelectorAll(selector).forEach((row,index)=>{
-    const r = selector==='.event' && state.history[index];
-    const extra = r?.kind==='deployment' ? deploymentSearch(r) : '';
-    row.hidden=!(row.textContent+' '+extra).toLocaleLowerCase('ro-RO').includes(query);
+    const extra = items ? changeSearch(items[index]) : '';
+    row.hidden=!searchableText(row.textContent+' '+extra).includes(query);
   });
   panel.querySelector('.empty').hidden=!!panel.querySelector(selector+':not([hidden])');
 });

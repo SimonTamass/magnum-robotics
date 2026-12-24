@@ -9,8 +9,10 @@ const paths = ['admin/', 'server/', 'ops/hosted/run.mjs', 'ops/hosted/gateway.ph
   'ops/hosted/activate.mjs', 'ops/hosted/snapshot.mjs', 'ops/hosted/ledger.mjs',
   'ops/hosted/rollback.mjs', 'ops/hosted/release-info.mjs'];
 const index = execFileSync('git', ['ls-files', '--stage', '-z', '--', ...paths]);
-const mailer = JSON.parse(readFileSync('package-lock.json')).packages['node_modules/nodemailer'];
-const digest = createHash('sha256').update(index).update(mailer.integrity).digest('hex');
+const packages = JSON.parse(readFileSync('package-lock.json')).packages;
+const hash = createHash('sha256').update(index);
+for(const name of ['nodemailer','parse5','entities']) hash.update(packages['node_modules/'+name].integrity);
+const digest = hash.digest('hex');
 console.log('Hosted runtime fingerprint', digest);
 if (digest !== readFileSync('ops/hosted/runtime.sha256', 'utf8').trim()) {
   throw Error('Hosted runtime changed. Operator installation and verification required before updating runtime.sha256.');
