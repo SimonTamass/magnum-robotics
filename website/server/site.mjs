@@ -138,7 +138,7 @@ export async function makeServer({root,env,inquiries}) {
         if (req.headers.origin) req.headers.origin = base.origin;
       }
       if (admin && pathname === '/api/analytics') return admin.metrics.handle(req,res);
-      return inquiries.handle(req,res,catalog);
+      return inquiries.handle(req,res,catalog,admin ? admin.notificationRecipient() : '');
     }
     if(pathname==='/admin/api' || pathname.startsWith('/admin/api/')) {
       if (!admin) return fail(req,res,404);

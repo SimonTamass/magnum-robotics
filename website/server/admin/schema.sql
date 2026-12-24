@@ -29,6 +29,12 @@ CREATE TABLE IF NOT EXISTS sessions (
   user INTEGER NOT NULL REFERENCES users(id),
   expires INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS notification_settings (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  recipient TEXT NOT NULL DEFAULT ''
+);
+INSERT OR IGNORE INTO notification_settings (id) VALUES (1);
+
 CREATE TABLE IF NOT EXISTS revisions (
   id INTEGER PRIMARY KEY,
   kind TEXT NOT NULL,

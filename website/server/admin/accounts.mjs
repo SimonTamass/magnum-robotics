@@ -74,6 +74,19 @@ export function accounts(db) {
     return token;
   }
 
+  function credential(identifier) {
+    if (typeof identifier !== 'string' || identifier.length > 254 || /[\x00-\x1f]/.test(identifier)) return;
+    const value = identifier.trim();
+    if (value.includes('@')) {
+      return db.prepare('SELECT id,password,active FROM users WHERE email=?').get(value.toLowerCase());
+    }
+    // Display names are not unique. Only the original account can use its name while it owns the site.
+    if (/^[A-Za-z0-9._-]{3,64}$/.test(value)) {
+      return db.prepare('SELECT id,password,active FROM users WHERE id=1 AND role=? AND name=? COLLATE NOCASE')
+        .get(owner,value);
+    }
+  }
+
   // Password work runs outside the SQLite write lock. Re-check the credential
   // and the caller's live permissions inside the transaction before writing.
   let running = 0;
@@ -108,11 +121,11 @@ export function accounts(db) {
       if (action === 'login' || action === 'password') {
         const login = action === 'login';
         const password = login ? input.password : input.current;
-        const email = login ? field(input.email,254,'E-mail-cím').toLowerCase() : me.email;
-        const row = db.prepare('SELECT id,password,active FROM users WHERE email=?').get(email);
+        const identifier = login ? input.email : me.email;
+        const row = credential(identifier);
         check(typeof password === 'string' && password.length <= 256 && await matches(password,row?.password) && row.active,
-          login ? 'Hibás e-mail-cím vagy jelszó.' : 'Hibás jelenlegi jelszó.', 422);
-        verified = row;
+          login ? 'Hibás azonosító vagy jelszó.' : 'Hibás jelenlegi jelszó.', 422);
+        verified = {...row,identifier};
       }
       if (action === 'login') return {verified};
       check(typeof input.password === 'string' && input.password.trim().length >= 12 && input.password.length <= 256,
@@ -121,8 +134,8 @@ export function accounts(db) {
     } finally { running--; }
   }
   function recheck(verified) {
-    const row = db.prepare('SELECT password,active FROM users WHERE id=?').get(verified.id);
-    check(row?.active && row.password === verified.password, 'Jelentkezz be újra.', 401);
+    const row = credential(verified.identifier);
+    check(row?.active && row.id === verified.id && row.password === verified.password, 'Jelentkezz be újra.', 401);
   }
 
   function canGrant(me, group) {

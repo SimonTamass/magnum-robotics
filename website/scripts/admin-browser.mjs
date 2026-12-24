@@ -36,6 +36,7 @@ await testApp(async ({launch,release})=>{
     await form.waitFor();
     assert.equal(await page.getAttribute('html','lang'),'ro');
     assert.equal(await form.locator('.primary').textContent(),{register:'Trimite cererea',login:'Autentifică-te'}[mode]);
+    assert.equal(await form.locator('[name=email]').getAttribute('type'),mode==='login'?'text':'email');
     assert.equal(await page.locator('form[data-form="setup"], [name="setupToken"], a[href$="#configurare"]').count(),0);
     const fields = mode==='login' ? [['email','username'],['password','current-password']] :
       [['name','name'],['email','username'],['password','new-password']];
@@ -98,6 +99,44 @@ await testApp(async ({launch,release})=>{
   await page.waitForSelector('.stats');
   assert.equal(await page.getAttribute('html','lang'),'hu');
   await capture('overview');
+  // Only fictional recipients on this isolated server. No outbound delivery.
+  const firstRecipient = 'inbox@example.test';
+  const nextRecipient = 'notifications.for.all.four.contact.forms@example.test';
+  const setRecipient = async (before,after)=>{
+    await click('notifications');
+    assert.equal(await page.inputValue('[name=recipient]'),before);
+    if (!before) {
+      await fill('recipient','incomplete-address');
+      assert(await page.locator('[name=recipient]').evaluate(input=>!input.checkValidity()));
+      assert(await page.isVisible('form[data-form=notifications] .hint'));
+    }
+    await fill('recipient',after);
+    if (after===firstRecipient) await capture('notifications-settings');
+    await submit();
+    await page.waitForSelector('dialog',{state:'hidden'});
+    assert.equal(await page.textContent('.notifications .flag'),after?'Küldés szünetel':'Kikapcsolva');
+    if (after) assert.equal(await page.textContent('.notifications bdi'),after);
+    else assert.equal(await page.locator('.notifications bdi').count(),0);
+  };
+  assert.equal(await page.textContent('.notifications .flag'),'Kikapcsolva');
+  await setRecipient('',firstRecipient);
+  await setRecipient(firstRecipient,nextRecipient);
+  await page.reload();
+  assert.equal(await page.textContent('.notifications bdi'),nextRecipient);
+  await page.setViewportSize({width:320,height:844});
+  await capture('notifications-mobile');
+  await setRecipient(nextRecipient,'');
+  await page.setViewportSize({width:1440,height:940});
+  await page.click('[href="#history"]');
+  await click('filter/notifications');
+  await page.waitForSelector('[aria-pressed=true][data-action="filter/notifications"]');
+  await page.locator('.event').nth(1).click();
+  await page.click('dialog [data-action^="confirm/"]');
+  assert.equal(await page.textContent('dialog .diff ins'),nextRecipient);
+  await submit();
+  await page.waitForSelector('dialog',{state:'hidden'});
+  await page.click('[href="#overview"]');
+  assert.equal(await page.textContent('.notifications bdi'),nextRecipient);
   await click('site');
   await page.fill('textarea','O demonstrație locală & test.');
   await submit();
@@ -263,6 +302,8 @@ await testApp(async ({launch,release})=>{
   await applicant.waitForSelector('.stats');
   assert.equal(await applicant.locator('nav a').count(),1);
   assert.equal(await applicant.locator('[data-action=site]').count(),0);
+  assert.equal(await applicant.locator('.notifications, [data-action=notifications]').count(),0);
+  assert(!(await applicant.textContent('body')).includes(nextRecipient));
   await other.close();
   for(const width of [390,320]) {
     await page.setViewportSize({width,height:844});
@@ -299,7 +340,7 @@ await testApp(async ({launch,release})=>{
   await rejected.fill('[name=password]',randomUUID());
   await rejected.click('form .primary');
   await rejected.waitForSelector('form .error:not(:empty)');
-  assert.equal(await rejected.textContent('form .error'),'Adresa de e-mail sau parola este incorectă.');
+  assert.equal(await rejected.textContent('form .error'),'Datele de autentificare sunt incorecte.');
   await rejected.close();
   await fill('email','editor@example.test');
   await fill('password',secret);
@@ -307,6 +348,8 @@ await testApp(async ({launch,release})=>{
   await page.waitForSelector('.stats');
   assert.equal(await page.locator('nav a').count(),1);
   assert(await page.isVisible('[data-action="site"]'));
+  assert.equal(await page.locator('.notifications, [data-action=notifications]').count(),0);
+  assert(!(await page.textContent('body')).includes(nextRecipient));
   assert.deepEqual(problems,[]);
-  console.log('Admin login, site edit, restore, roles, users, statistics, CSV, GA4 settings, mobile, access and accessibility checks passed.');
+  console.log('Admin login, notifications, site edit, restore, roles, users, statistics, CSV, GA4 settings, mobile, access and accessibility checks passed.');
 });

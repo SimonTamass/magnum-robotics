@@ -236,6 +236,11 @@ header{margin-bottom:30px}
 .banner h2+p{color:#e1e8ff;font-size:12px;margin:6px 0 22px}
 .banner h2+p span{margin-inline:5px}
 .banner .white{width:fit-content;font-size:13px;min-height:40px}
+.notifications{display:flex;align-items:center;flex-wrap:wrap;gap:14px;padding:21px 24px;margin-bottom:22px}
+.notifications>div{flex:1 1 270px;min-width:0}
+.notifications bdi{display:block;font-weight:600;overflow-wrap:anywhere;margin-top:4px}
+.setting-title{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.setting-title svg{color:var(--blue)}
 .heading,.filters,.pager{padding:21px 24px}
 .heading a{font-size:13px;font-weight:580;color:var(--blue);gap:5px}
 .heading a:hover{text-decoration:underline}
@@ -288,7 +293,7 @@ form[data-form=reject] .primary:hover{background:#8c2019}
 .revisions{margin:0 24px 20px}
 
 /* Statistics */
-.period,.switch,.ga-title,.readout,.popular li>div,.ticks{display:flex;align-items:center;gap:10px}
+.period,.switch,.readout,.popular li>div,.ticks{display:flex;align-items:center;gap:10px}
 .period .outline{width:44px;padding:0}
 .switch{gap:3px;padding:3px;background:#e8ecf5;border-radius:11px;width:fit-content}
 .switch button{min-height:38px;justify-content:center;padding:8px 14px;line-height:1.35;color:#49516a;border-radius:8px;font-size:13px;font-weight:570}
@@ -342,7 +347,6 @@ form[data-form=reject] .primary:hover{background:#8c2019}
 .explanation,.tracking p{font-size:13px;line-height:1.6;color:var(--muted)}
 .explanation{margin:16px 2px 22px}
 .tracking{display:flex;flex-direction:column;gap:12px;padding:24px}
-.ga-title{flex-wrap:wrap}
 .tracking p b{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
 .tracking button{align-self:start;margin-top:6px}
 
@@ -378,7 +382,7 @@ details small{overflow-wrap:anywhere}
   .model,.event,.person,.group,.heading{padding-inline:16px;gap:10px}
   .banner img{left:60%}
   .grid{grid-template-columns:1.42fr 1fr}
-  #chart,.popular ol,.daily,.tracking{padding-inline:16px}
+  #chart,.popular ol,.daily,.tracking,.notifications{padding-inline:16px}
   .revisions{margin-inline:16px}
   .model>span{width:60px;height:75px}
   .model img{height:70px}
@@ -416,7 +420,7 @@ details small{overflow-wrap:anywhere}
   .model img{height:75px}
   .model>span{width:78px}
   .event .revision{display:none}
-  .tracking{padding-block:18px}
+  .tracking,.notifications{padding-block:18px}
   .insights{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:540px){

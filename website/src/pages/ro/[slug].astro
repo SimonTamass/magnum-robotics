@@ -24,7 +24,7 @@ const counts = (process.env.SITE_MODE || 'local') === 'local' || process.env.ADM
 const trial: Record<string, { heading: string; text: string }[]> = {
   confidentialitate: [
     { heading:'Cum testezi formularul', text:'Folosește un nume fictiv și o adresă de test, cum ar fi test@example.org. Lasă deoparte datele despre clienți, pacienți sau angajați și orice informații confidențiale.' },
-    { heading:'Ce conține o solicitare', text:'Formularul cere numele, e-mailul, mesajul și răspunsul la verificarea anti-spam. Poți adăuga compania, modelul, domeniul și detalii despre proiect. În versiunea locală, solicitările de test și copiile e-mailurilor se păstrează pe serverul local. În previzualizarea fără salvare, formularul simulează trimiterea.' },
+    { heading:'Ce conține o solicitare', text:'Formularul cere numele, e-mailul, mesajul și răspunsul la verificarea anti-spam. Poți adăuga compania, modelul, domeniul și detalii despre proiect. Când formularul indică trimiterea unui e-mail de test, echipa MAGNUM primește datele completate în căsuța de e-mail configurată. Site-ul de test păstrează doar numărul de solicitări. În versiunea locală, solicitările de test și copiile e-mailurilor se păstrează pe serverul local.' },
     { heading:'Ce conține un link', text:'Căutările, filtrele și modelele selectate pot apărea în adresa paginii. Verifică termenii de căutare înainte de a distribui un link. Calculatorul adaugă rezultatul în mesaj doar la cererea ta.' }
   ],
   cookie: [

@@ -34,6 +34,26 @@ function message(job, from, magnum) {
   };
 }
 
+// The hosting provider's local MTA accepts mail on the loopback interface.
+// Only the owner-configured team mailbox gets the test message.
+export function makeTestNotification(env, site) {
+  if (env.SITE_MODE !== 'preview' || env.ADMIN_HOSTED !== '1' || env.INQUIRY_RELAY !== 'loopback') return;
+  const from = env.MAIL_FROM || 'noreply@' + site.hostname;
+  if (!validEmail(from) || site.protocol !== 'https:') throw new Error('Invalid test mail configuration');
+  const transport = nodemailer.createTransport({
+    host:'127.0.0.1', port:25, secure:false, ignoreTLS:true, name:site.hostname,
+    connectionTimeout:3000, greetingTimeout:4000, socketTimeout:8000,
+    disableFileAccess:true, disableUrlAccess:true, logger:false, debug:false
+  });
+  return async (id, data, recipient) => {
+    if (!validEmail(recipient)) throw new Error('Invalid test recipient');
+    const mail = message({id,recipient:'magnum',data:()=>data},from,recipient);
+    mail.subject = '[TEST] ' + mail.subject;
+    const info = await transport.sendMail(mail);
+    if (info.accepted?.length !== 1) throw new Error('Test message rejected');
+  };
+}
+
 export async function makeDelivery(root, env) {
   if (env.SITE_MODE === 'local') {
     const dir = join(privateDir(root, env), 'mail');

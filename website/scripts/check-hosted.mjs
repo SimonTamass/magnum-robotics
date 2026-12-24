@@ -1,5 +1,5 @@
-// Read-only by default. A deliberate --test-form records one anonymous test
-// count, and only if the remote challenge explicitly identifies preview mode.
+// Read-only by default. --test-form submits one fictional request and may
+// email the configured team address when test notifications are enabled.
 import assert from 'node:assert/strict';
 import {mkdir,readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
@@ -44,7 +44,7 @@ try {
     const form=page.locator('form[data-form="login"]');
     await form.waitFor();
     assert.equal(await form.locator('input').count(),2);
-    assert(await form.locator('input[name="email"][type="email"][autocomplete="username"]').isVisible());
+    assert(await form.locator('input[name="email"][type="text"][autocomplete="username"]').isVisible());
     assert(await form.locator('input[name="password"][type="password"][autocomplete="current-password"]').isVisible());
     assert(await form.locator('button[type="submit"]').isVisible());
     assert.equal(await page.locator('form[data-form="setup"], [name="setupToken"], a[href$="#configurare"]').count(),0);
@@ -71,8 +71,12 @@ try {
   await page.screenshot({path:'reports/hosted/home-mobile.png',animations:'disabled'});
   const challenge=page.waitForResponse(r=>r.url()===origin+'/api/challenge');
   await page.goto(origin+'/ro/contact/?tip=oferta'+(model ? '&produs='+model.slug : ''));
-  assert.equal((await (await challenge).json()).mode,'preview');
+  const challengeData=await (await challenge).json();
+  assert.equal(challengeData.mode,'preview');
+  const notification=challengeData.notification===true;
   await page.waitForSelector('#inquiry [type=submit]:enabled');
+  assert.match(await page.innerText('#inquiry-mode'),notification ? /trimite un e-mail echipei MAGNUM/ : /nu trimite e-mailuri/);
+  assert.equal(await page.innerText('#inquiry [type=submit] .text'),notification ? 'Trimite mesajul de test' : 'Testează formularul');
   assert.equal(await page.inputValue('#inquiry-product'),model?.slug ?? '');
   assert.equal(await page.locator('#inquiry-product option').count(),release.local.products.length+1);
   if (process.argv.includes('--test-form')) {
@@ -83,8 +87,11 @@ try {
     await page.fill('#inquiry-answer',String(a+b));
     const sent=page.waitForResponse(r=>r.url()===origin+'/api/inquiries');
     await page.click('#inquiry [type=submit]');
-    assert.deepEqual(await (await sent).json(),{ok:true,mode:'preview'});
+    const response=await sent;
+    assert.equal(response.status(),200);
+    assert.deepEqual(await response.json(),{ok:true,mode:'preview',...(notification ? {notification:true} : {})});
     await page.waitForSelector('#inquiry-result');
+    assert.match(await page.innerText('#inquiry-result p'),notification ? /Serviciul de e-mail a preluat/ : /nu s-a trimis niciun e-mail/);
     await capture('form-test');
   }
   assert.deepEqual(problems,[]);

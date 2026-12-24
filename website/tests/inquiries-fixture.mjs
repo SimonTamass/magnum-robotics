@@ -25,9 +25,10 @@ export async function temporary() {
   };
 }
 
-export async function launch(env, siteRoot = root) {
-  const api = await createInquiries({ root: siteRoot, env });
-  const server = createServer(api.handle);
+export async function launch(env, siteRoot = root, { notificationFactory } = {}) {
+  const api = await createInquiries({ root: siteRoot, env, notificationFactory });
+  let recipient = '';
+  const server = createServer((req,res) => api.handle(req,res,undefined,recipient));
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const site = new URL(env.SITE_URL || 'http://127.0.0.1:4321');
@@ -60,6 +61,7 @@ export async function launch(env, siteRoot = root) {
   }
   return {
     api, send, form,
+    setRecipient(value) { recipient = value; },
     post: (form, headers) => send('/api/inquiries', 'POST', JSON.stringify(form), headers),
     async close() {
       server.close();

@@ -31,8 +31,8 @@ const paths = {
 const icon = (name,size=19) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
 const brand = `<a class="brand" href="/admin/"><svg aria-hidden="true" viewBox="0 0 40 40"><path fill="currentColor" d="M12 0h16a12 12 0 0 1 12 12v25a3 3 0 0 1-3 3h-5V15a4 4 0 0 0-8 0v25h-8V15a4 4 0 0 0-8 0v25H3a3 3 0 0 1-3-3V12A12 12 0 0 1 12 0z"/></svg><span><b>Magnum</b> Robotics</span></a>`;
 const names = {overview:'Áttekintés',analytics:'Statisztika',users:'Felhasználók',roles:'Szerepkörök',history:'Verzióelőzmények'};
-const kinds = {site:'Weboldal',user:'Felhasználó',role:'Szerepkör',settings:'Google Analytics'};
-const labels = {name:'Név', email:'E-mail-cím', role:'Szerepkör', active:'Állapot', permissions:'Jogosultságok', archived:'Hozzáférés',intro:'Bevezető',pages:'Oldalak',products:'Robotmodellek',build:'Weboldalverzió',measurementId:'GA4 mérési azonosító'};
+const kinds = {site:'Weboldal',user:'Felhasználó',role:'Szerepkör',settings:'Google Analytics',notifications:'E-mail'};
+const labels = {name:'Név', email:'E-mail-cím', role:'Szerepkör', active:'Állapot', permissions:'Jogosultságok', archived:'Hozzáférés',intro:'Bevezető',pages:'Oldalak',products:'Robotmodellek',build:'Weboldalverzió',measurementId:'GA4 mérési azonosító',recipient:'Értesítési e-mail-cím'};
 const date = (stamp, seconds=false) => new Date(stamp).toLocaleString('hu-HU',{dateStyle:'medium',timeStyle:seconds?'medium':'short'});
 const initials = name => e(name.trim().split(/\s+/).slice(0,2).map(p=>p[0]).join('').toUpperCase());
 const button = (action,text,ico,cls='primary') => `<button type="button" class="${cls}" data-action="${action}">${ico?icon(ico,17):''}${text}</button>`;
@@ -42,6 +42,7 @@ let period=7, metric='views';
 const hosted = () => state.environment === 'hosted';
 const loopback = ['127.0.0.1','localhost','[::1]'].includes(location.hostname);
 const can = key => state.me.permissions.includes(key);
+const canEditNotifications = () => state.me?.role===1 && !!state.notifications;
 const group = id => state.roles.find(g=>g.id === id);
 const grant = role => role && (role.id !== 1 || state.me.role === 1) && role.permissions.every(can);
 const editable = item => grant(group(item.role));
@@ -74,7 +75,7 @@ const awaitingSetup = 'Accesul nu este încă activ în acest mediu. Verifică a
 const registering = () => !state.setup && location.hash==='#inregistrare';
 function accessField(name,label,ico,placeholder,autocomplete,help='') {
   const secret = name==='password';
-  const type = secret ? 'password' : name==='email' ? 'email' : 'text';
+  const type = secret ? 'password' : name==='email' && registering() ? 'email' : 'text';
   const limit = secret ? 256 : name==='email' ? 254 : 80;
   const newPassword = autocomplete==='new-password';
   const id = 'access-'+name;
@@ -126,7 +127,8 @@ function login() {
       <h1>${heading}<span aria-hidden="true">.</span></h1>
       <p class="sub">${intro}</p>
       ${signup?accessField('name','Nume complet','user','Nume și prenume','name'):''}
-      ${accessField('email','Adresă de e-mail','mail','nume@example.com','username')}
+      ${signup ? accessField('email','Adresă de e-mail','mail','nume@example.com','username') :
+        accessField('email','Nume de utilizator sau e-mail','user','Utilizator sau e-mail','username')}
       ${accessField('password','Parolă','lock',signup?'Alege o parolă':'Introdu parola',signup?'new-password':'current-password',signup?'':'Ai uitat parola?')}
       ${errorBox}<button class="primary" type="submit">${signup?'Trimite cererea':'Autentifică-te'}${icon('arrow',21)}</button>
       ${state.setup?'':`<p class="account-switch">${signup?'Ai deja un cont?':'Nu ai cont?'}
@@ -179,6 +181,29 @@ function shell() {
 function cards(stats) {
   return `<div class="stats">${stats.map(([ico,label,n])=>`<div><span class="tile">${icon(ico,21)}</span><div><small>${label}</small><strong>${e(n)}</strong></div></div>`).join('')}</div>`;
 }
+function notificationCard() {
+  if (!canEditNotifications()) return '';
+  const {recipient,available} = state.notifications;
+  return `<section class="panel notifications" aria-labelledby="notifications-title">
+    <div>
+      <div class="setting-title">${icon('mail')}<h2 id="notifications-title">E-mail</h2>
+        ${flag(available && recipient,'Bekapcsolva',recipient?'Küldés szünetel':'Kikapcsolva')}</div>
+      <small>A négy kapcsolatfelvételi űrlap közös címzettje</small>
+      ${recipient?`<bdi>${e(recipient)}</bdi>`:''}
+      ${available?'':'<small>Ebben a környezetben a cím menthető, de a rendszer nem küld levelet.</small>'}
+    </div>
+    ${button('notifications',recipient?'Cím módosítása':'Címzett megadása',recipient?'edit':'settings','outline')}
+  </section>`;
+}
+function editNotifications() {
+  if (!canEditNotifications()) return;
+  const {recipient,available} = state.notifications;
+  modal('E-mail beállítása',form('notifications',`<label>Értesítési e-mail-cím
+    <input name="recipient" type="email" maxlength="254" value="${e(recipient)}" autocomplete="off"
+      spellcheck="false" autocapitalize="none" aria-describedby="recipient-help"></label>
+    <small id="recipient-help">Mind a négy kapcsolatfelvételi űrlap üzenete erre a címre érkezik. A kikapcsoláshoz töröld a címet, majd mentsd a beállítást.</small>
+    ${available?'':'<p class="hint">A címet elmentheted. Ebben a környezetben a levélküldés nem érhető el.</p>'}`));
+}
 function overview() {
   const s = state.site;
   const stats = [['site','Oldalak',s.pages],['cube','Robotmodellek',s.products],['mail','Megkeresések',s.total]];
@@ -191,6 +216,7 @@ function overview() {
           ${can('site') && s.intro!==null?button('site','Főoldal szerkesztése','edit','white'):'<a class="white" href="/ro/" target="_blank" rel="noopener">Főoldal megnyitása '+icon('external')+'</a>'}
         </div><img src="/img/orionstar-greetingbot-ad-fata-800.webp" alt="">
       </section>
+      ${notificationCard()}
       ${can('history')?`<section class="panel activity"><div class="heading"><h2>Legutóbbi változások</h2><a href="#history">Összes ${icon('arrow',16)}</a></div>${events(state.history.slice(0,4))}</section>`:`<section class="panel"><div class="heading"><h2>Főoldali bevezető</h2></div><p class="copy" lang="ro">${e(s.intro)}</p></section>`}
     </div>
     <section class="panel models"><div class="heading"><h2>Katalógus</h2><a href="/ro/roboti/" target="_blank" rel="noopener">Megnyitás ${icon('external',16)}</a></div>
@@ -261,11 +287,11 @@ function analytics() {
           '<p class="empty">Az első mért megtekintés után láthatod, mely oldalakat keresik fel a legtöbben.</p>'}
       </section>
     <section class="panel tracking">
-      <div class="ga-title"><h2>Google Analytics 4</h2>${flag(gaActive,'Engedélyezve',gaStatus)}</div>
+      <div class="setting-title"><h2>Google Analytics 4</h2>${flag(gaActive,'Engedélyezve',gaStatus)}</div>
       <p>${gaActive?'A mérés csak a HTTPS-en elérhető weboldalon, a látogató hozzájárulása után indul.':measurementId?'A mérés ebben a környezetben szünetel. Az azonosító csak a HTTPS-en működő szerveren használható.':'A Google felé nem küldünk mérési adatokat.'}${can('settings')&&measurementId?` <b>${e(measurementId)}</b>`:''}</p>
       ${can('settings')?button('ga',measurementId?'Beállítások':'Azonosító beállítása','settings','outline'):''}
     </section></div></div>
-    <p class="explanation">Az oldalmegtekintéseket a látogató hozzájárulásával, a Google Analyticstől függetlenül mérjük. A megkereséseknél a sikeres tesztbeküldéseket számoljuk. E-mailt nem küldünk.</p>`;
+    <p class="explanation">Az oldalmegtekintéseket a látogató hozzájárulásával, a Google Analyticstől függetlenül mérjük. A megkereséseknél a sikeres űrlapbeküldéseket számoljuk.</p>`;
 }
 function editAnalytics() {
   const id = state.analytics.measurementId || '';
@@ -320,6 +346,7 @@ function history() {
   if (can('users')) tabs.user='Felhasználók';
   if (can('roles')) tabs.role='Szerepkörök';
   if (can('settings')) tabs.settings='Google Analytics';
+  if (canEditNotifications()) tabs.notifications=kinds.notifications;
   return `<section class="panel activity"><div class="filters">${Object.entries(tabs).map(([k,label])=>`<button data-action="filter/${k}" aria-pressed="${kind===k}">${label}</button>`).join('')}</div>
     ${state.history.length?`<div class="search revisions">${icon('search',17)}<input type="search" aria-label="Keresés a megjelenített változások között" placeholder="Keresés ezen a lapon név, művelet vagy verziószám alapján"></div>`:''}
     ${events(state.history)}
@@ -329,6 +356,7 @@ function history() {
 function title(r) {
   if (r.source) return 'Visszaállítva · #'+r.source;
   if (r.kind==='settings') return r.after.measurementId?'Google Analytics beállítva':'Google Analytics kikapcsolva';
+  if (r.kind==='notifications') return r.after.recipient?'Értesítési cím beállítva':'E-mail-küldés kikapcsolva';
   if (r.kind==='site') return r.actorId ? 'Főoldali bevezető módosítva' : 'Weboldalverzió mentve';
   if (!r.before) return kinds[r.kind]+' létrehozva';
   if (r.passwordChanged && JSON.stringify(r.before)===JSON.stringify(r.after)) return 'Jelszó megváltoztatva';
@@ -338,13 +366,13 @@ function title(r) {
 }
 function events(list) {
   return list.map(r=>`<button class="event" data-action="diff/${r.id}">
-    <span class="tile ${r.kind}">${icon(r.source?'history':r.kind,18)}</span>
+    <span class="tile ${r.kind}">${icon(r.source?'history':r.kind==='notifications'?'mail':r.kind,18)}</span>
     <span class="identity">${title(r)}${r.after.name?' · '+e(r.after.name):''}
       <small>${e(r.actor)} &nbsp;·&nbsp; ${date(r.stamp)}</small></span>
     <span class="revision">#${r.id}</span>${icon('next',16)}</button>`).join('') || '<p class="empty">Nincs megjeleníthető változás.</p>';
 }
 function present(key,value) {
-  if (key==='measurementId' && !value) return 'Kikapcsolva';
+  if ((key==='measurementId' || key==='recipient') && !value) return 'Kikapcsolva';
   if (value==null) return '—';
   if (key==='role') return e(group(value)?.name || '#'+value);
   if (key==='active') return value?'Aktív':'Letiltva';
@@ -369,14 +397,16 @@ function form(action,body,submit='Mentés',id) {
 function details(id,confirm=false) {
   const r = state.history.find(x=>x.id===id);
   const target = r.after;
-  const current = r.kind==='site'?state.site : r.kind==='settings'?state.settings:r.kind==='user'?state.users?.find(u=>u.id===r.entity):group(r.entity);
+  const current = r.kind==='user'?state.users?.find(u=>u.id===r.entity):r.kind==='role'?group(r.entity):state[r.kind];
   const canRestore = can('restore') && r.id!==r.latest && current && comparison(current,target) &&
     !(r.kind==='user' && target.id===state.me.id && (!target.active || target.role!==state.me.role)) &&
-    (r.kind==='site'?can('site'):r.kind==='settings'?can('settings'):r.kind==='user'?can('users') && editable(current) && editable(target):can('roles') && roleEditable(current) && roleEditable(target));
+    (r.kind==='site'?can('site'):r.kind==='settings'?can('settings'):r.kind==='notifications'?canEditNotifications():
+      r.kind==='user'?can('users') && editable(current) && editable(target):can('roles') && roleEditable(current) && roleEditable(target));
   const meta = `<p class="sub">${title(r)}${target.name?' · '+e(target.name):''}<br>${e(r.actor)} ${r.actorId?'(#'+r.actorId+')':''} · ${date(r.stamp,true)}</p>`;
   if (confirm && canRestore) {
     const hint = r.kind==='site'?'A teljes weboldal erre a verzióra vált. A megkeresések és a fiókok megmaradnak.':
       r.kind==='settings'?'A Google Analytics beállítása megváltozik. A saját statisztika megmarad.':
+      r.kind==='notifications'?'A változás mind a négy kapcsolatfelvételi űrlap címzettjére vonatkozik.':
       r.kind==='user'?'A profil és a hozzáférés változhat. A jelenlegi jelszó megmarad.':'A változás a szerepkör összes felhasználójára érvényes.';
     modal('Visszaállítás · #'+r.id,form('restore',`${meta}<p class="hint">${hint} Új verzió készül.</p>
       <h3>Jelenlegi és visszaállított értékek</h3>${comparison(current,target)}`,'Visszaállítás',id),true);
@@ -481,13 +511,13 @@ function accessError(action,status) {
   if ((action==='register' && status===409) || (action==='login' && status===422 && state.setup)) return awaitingSetup;
   if (action==='register' && status===503) return 'Momentan nu putem primi cereri noi. Contactează administratorul site-ului.';
   if (status===403) return 'Acces refuzat. Verifică adresa site-ului sau contactează echipa tehnică.';
-  if (status===422) return action==='login'?'Adresa de e-mail sau parola este incorectă.':'Verifică datele introduse și încearcă din nou.';
+  if (status===422) return action==='login'?'Datele de autentificare sunt incorecte.':'Verifică datele introduse și încearcă din nou.';
   return 'Serverul nu este disponibil momentan. Încearcă din nou mai târziu.';
 }
 function checkAccessField(input) {
   const {name,value,validity,form} = input;
   const creating = form.dataset.form!=='login';
-  const empty = {name:'Introdu numele complet.',email:'Introdu adresa de e-mail.',password:'Introdu parola.'};
+  const empty = {name:'Introdu numele complet.',email:creating?'Introdu adresa de e-mail.':'Introdu numele de utilizator sau adresa de e-mail.',password:'Introdu parola.'};
   let message = '';
   if (!value || (name!=='password' && !value.trim())) message = empty[name];
   else if (name==='email' && (validity.typeMismatch || (creating && !/@.+\..+/.test(value)))) message = 'Introdu o adresă de e-mail validă.';
@@ -582,6 +612,7 @@ document.addEventListener('click',async event=>{
     case 'access-help': case 'access-tip': accessHelp(action==='access-tip'); break;
     case 'close': dialog.close(); dialog.innerHTML=''; break;
     case 'ga': editAnalytics(); break;
+    case 'notifications': editNotifications(); break;
     case 'period': case 'refresh':
       if (action==='period') period=id;
       b.disabled=true;

@@ -4,13 +4,21 @@
 
 A [szerveres adminfelületet](https://magnum-robotics.peweb.ro/admin/) HTTPS-en érheted el. Az üzemeltető az [SSH-indítóval](../MAGNUM-ADMIN.cmd) is csatlakozhat a projekt gyökerében lévő privát `ssh.env` beállításaival. Ilyenkor hagyd nyitva az ablakot, majd nyisd meg az [SSH-kapcsolaton futó oldalt](http://127.0.0.1:4322/admin/). Az „SSH-kapcsolat” felirat jelzi, hogy a szerveren dolgozol. A kapcsolatot a Ctrl+C billentyűkkel állíthatod le.
 
-Az `/admin/` kijelentkezve az e-mail-címet és a jelszót kéri. A helyi fejlesztői példány és a tesztoldal fiókjai különállóak. Ha a korábban használt belépés helyett inaktív hozzáférésről kapsz értesítést, az üzemeltetővel ellenőriztesd a címet és a csatlakoztatott adatbázist.
+Az `/admin/` címen az első rendszergazda a felhasználónevével vagy az e-mail-címével és a jelszavával léphet be. Az első fiók neve akkor használható belépésre, ha 3–64 karakteres, és csak ékezet nélküli latin betűt, számot, pontot, kötőjelet vagy aláhúzást tartalmaz. A név megváltoztatása ezt a belépési nevet is módosítja. A többi fiókhoz e-mail-cím és jelszó kell.
 
 A főoldal szerkesztése és a verziók visszaállítása azon a példányon lép érvénybe, amelybe bejelentkeztél. A tesztoldalon a látogatók is azonnal látják a változtatást. Új build indításakor az új változat lesz aktív. Az előző változat elérhető marad a verzióelőzményekben.
 
+## Az űrlapok értesítési címe
+
+A szuperadmin az **Áttekintés → E-mail** kártyán állítja be a címzettet. A **Címzett megadása** vagy **Cím módosítása** gombra kattintva egyetlen postafiókot adhat meg. A cím törlése és a mentés kikapcsolja a küldést. A címet és a módosítások előzményeit csak a védett rendszergazdai szerepkör láthatja és állíthatja vissza. A belépéshez használt e-mail-cím ettől független.
+
+Bekapcsolt küldésnél az ajánlatkérés, a bemutatókérés, a projekt és az általános kapcsolatfelvétel a beállított postafiókba küld valódi levelet. A tárgy elején a `[TEST]` jelzés látszik. A tesztoldalon használj fiktív beküldői adatokat. A kitöltő tesztcímére nem megy levél. Címzettváltás után töltsd újra a korábban nyitva hagyott űrlapot.
+
+Az űrlap jelzi, ha a levelező átvette az üzenetet. A beérkezést a címzett postafiókjában ellenőrizd. Kikapcsolt állapotban a gomb felirata „Testează formularul”, és a próba nem küld e-mailt.
+
 ## Statisztikák és Google Analytics
 
-A Statisztikák menü 7 vagy 30 napot összesít UTC szerint. A saját mérés az engedélyezett oldalmegtekintéseket, a leggyakrabban megnyitott oldalakat és a megkereséseket mutatja. A számlálók megtekintéseket mérnek, ugyanaz a látogató többször is szerepelhet. A tesztoldal csak a sikeres tesztbeküldések napi darabszámát tárolja. Az űrlap üzenetét és a kapcsolattartó adatait nem menti, e-mailt nem küld. A napi adatokat CSV-fájlként letöltheted.
+A Statisztikák menü 7 vagy 30 napot összesít UTC szerint. A saját mérés az engedélyezett oldalmegtekintéseket, a leggyakrabban megnyitott oldalakat és a megkereséseket mutatja. A számlálók megtekintéseket mérnek, ugyanaz a látogató többször is szerepelhet. A tesztoldal a sikeres tesztbeküldések napi darabszámát tárolja. Az űrlap tartalma bekapcsolt küldésnél a címzett postafiókjába kerül. A napi adatokat CSV-fájlként letöltheted.
 
 A mérési azonosítóhoz válaszd a Statisztikák menü Google Analytics kártyáját. A mező kizárólag GA4-mérési azonosítót fogad, például `G-ABC123DEF4`. Üresen hagyva a külső mérés kikapcsolt állapotban marad. Az azonosító mentéséhez statisztikai és beállítási jog szükséges. A változás naplózott és visszaállítható. A Google-kód csak HTTPS-en és a megfelelő látogatói hozzájárulás után indulhat. A korábbi hozzájárulás új mérési azonosítóra nem érvényes. Az adminfelületet a mérés kihagyja.
 

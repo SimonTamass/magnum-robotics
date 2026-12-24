@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { privateDir } from '../inquiries/storage.mjs';
 import { parseBody } from '../inquiries/index.mjs';
+import { validEmail } from '../inquiries/validation.mjs';
 import { accounts, check, field, owner, permissions, Problem } from './accounts.mjs';
 import { archive } from './archive.mjs';
 import { analytics } from './analytics.mjs';
@@ -13,7 +14,7 @@ const decode = row => row && ({
   ...row, before: JSON.parse(row.before), after: JSON.parse(row.after),
   changes: JSON.parse(row.changes), passwordChanged: !!row.passwordChanged
 });
-const actions = ['setup','login','register','logout','approve','reject','user','role','site','password','restore','analytics'];
+const actions = ['setup','login','register','logout','approve','reject','user','role','site','password','restore','analytics','notifications'];
 const same = (a,b) => JSON.stringify(a) === JSON.stringify(b);
 
 export function openAdmin({root,env,base,inquiries,initial,compressible}) {
@@ -29,6 +30,8 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
   const site = archive(db,compressible,initial.release);
   let auth, active;
   const metrics = analytics({db,base,inquiries,current:()=>active});
+  const notificationConfig = db.prepare('SELECT recipient FROM notification_settings WHERE id = 1');
+  const notificationRecipient = () => notificationConfig.get().recipient;
   function transaction(work) {
     db.exec('BEGIN IMMEDIATE');
     try {
@@ -62,6 +65,9 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
       if (!db.prepare("SELECT 1 FROM revisions WHERE kind='settings'").get()) {
         record(null,'settings',{before:null,after:metrics.setting()});
       }
+      if (!db.prepare("SELECT 1 FROM revisions WHERE kind='notifications'").get()) {
+        record(null,'notifications',{before:null,after:{recipient:notificationRecipient()}});
+      }
       const build = site.capture(initial);
       // A restart of the same build must preserve an editor's changes or rollback.
       const lastBuild = decode(db.prepare("SELECT * FROM revisions WHERE kind='site' AND actorId IS NULL ORDER BY id DESC LIMIT 1").get());
@@ -80,18 +86,20 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
       site: {...current.after, id:current.id, stamp:current.stamp, models:active.models, total}
     };
     if (can('settings')) result.settings = metrics.setting();
+    if (me.role===owner) result.notifications = {recipient:notificationRecipient(),available:Boolean(inquiries.notificationsAvailable)};
     if (can('users')) result.users = auth.users();
     if (me.role===owner && can('users')) result.registrations = auth.registrations();
     if (can('roles') || can('users')) result.roles = auth.roles();
     if (can('history')) {
       const kind = query.get('kind') || '';
       const offset = Number(query.get('offset') || 0);
-      check(['','role','user','site','settings'].includes(kind) && Number.isSafeInteger(offset) && offset >= 0,'Hibás szűrő.',400);
+      check(['','role','user','site','settings','notifications'].includes(kind) && Number.isSafeInteger(offset) && offset >= 0,'Hibás szűrő.',400);
       const rows = db.prepare(`SELECT r.*,
         (SELECT max(id) FROM revisions WHERE kind=r.kind AND entity=r.entity) AS latest
         FROM revisions r WHERE (?='' OR kind=?)
-        AND (kind='site' OR (kind='user' AND ?) OR (kind='role' AND ?) OR (kind='settings' AND ?))
-        ORDER BY id DESC LIMIT 21 OFFSET ?`).all(kind,kind,+can('users'),+can('roles'),+can('settings'),offset);
+        AND (kind='site' OR (kind='user' AND ?) OR (kind='role' AND ?) OR (kind='settings' AND ?)
+          OR (kind='notifications' AND ?))
+        ORDER BY id DESC LIMIT 21 OFFSET ?`).all(kind,kind,+can('users'),+can('roles'),+can('settings'),+(me.role===owner),offset);
       result.history = rows.slice(0,20).map(decode);
       result.more = rows.length > 20;
     }
@@ -157,6 +165,16 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
       } else if (kind === 'settings') {
         check(me.permissions.includes('settings'));
         record(me,kind,metrics.save(data.measurementId),source);
+      } else if (kind === 'notifications') {
+        // A custom role with every assignable permission still cannot redirect mail, even via restore.
+        check(me.role===owner);
+        const {recipient} = data;
+        check(Object.keys(data).every(key=>key==='recipient' || key==='version') &&
+          (recipient==='' || (validEmail(recipient) && !/[\r\n]/.test(recipient))),
+          'Egyetlen érvényes e-mail-címet adj meg. A kikapcsoláshoz hagyd üresen.',422);
+        const before = {recipient:notificationRecipient()};
+        db.prepare('UPDATE notification_settings SET recipient = ? WHERE id = 1').run(recipient);
+        record(me,kind,{before,after:{recipient}},source);
       }
     });
     if (next) active = next;
@@ -232,5 +250,5 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
       return reply(500,{error:'A művelet sikertelen. Ellenőrizd a szervert.'});
     }
   }
-  return {handle,metrics,current:()=>active,close:()=>db.close()};
+  return {handle,metrics,notificationRecipient,current:()=>active,close:()=>db.close()};
 }

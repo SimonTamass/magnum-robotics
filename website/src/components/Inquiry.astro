@@ -24,10 +24,12 @@ const words = {
   busy: t("Se procesează…"),
   submit: t("Trimite solicitarea"),
   test: t("Testează formularul"),
+  sendTest: t("Trimite mesajul de test"),
   loading: t("Se încarcă întrebarea…"),
   limitedStart: t("Prea multe încercări. Revino în câteva minute."),
   localNotice: t("Test local. Folosește doar date fictive, de exemplu test@example.com. Datele și e-mailurile se salvează doar pe acest dispozitiv."),
-  previewNotice: t("Previzualizare. Folosește doar date fictive, de exemplu test@example.com. Solicitarea nu se salvează și nu se trimit e-mailuri."),
+  previewNotice: t("Folosește doar date fictive, de exemplu test@example.com. În acest test, formularul nu salvează solicitarea și nu trimite e-mailuri."),
+  notificationNotice: t("Formularul trimite un e-mail echipei MAGNUM. Folosește doar date fictive, de exemplu test@example.com."),
   invalidEmail: t("Introdu o adresă de e-mail validă."),
   testEmail: t("Folosește o adresă de test, de exemplu test@example.com."),
   nextQuestion: t("Altă întrebare"),
@@ -42,6 +44,7 @@ const words = {
   testComplete: t("Test încheiat"),
   localResult: t("Solicitarea și e-mailurile sunt procesate local. Nu s-a trimis niciun e-mail."),
   previewResult: t("Simulare reușită. Solicitarea nu a fost salvată și nu s-a trimis niciun e-mail."),
+  notificationResult: t("Serviciul de e-mail a preluat mesajul de test pentru echipa MAGNUM."),
   failed: t("Nu am putut confirma solicitarea. Datele au rămas în formular. Încearcă din nou."),
   reference: t("Îți mulțumim pentru mesaj. Referința solicitării tale este {id}."),
   question: t("Cât fac {a} + {b}?"),
@@ -181,7 +184,7 @@ const words = {
     const types = Array.from(form.querySelectorAll('input[name="tip"]'));
     const checkedFields = Array.from(form.querySelectorAll('[aria-describedby]'));
     const faces = document.querySelectorAll('[data-face]');
-    let id, token, mode;
+    let id, token, mode, notification;
 
     // A robot arca a szöveges visszajelzést követi, a szerver válaszáig várakozik.
     function syncFace() {
@@ -230,7 +233,7 @@ const words = {
       fields.disabled = state;
       progress.hidden = !state;
       submit.classList.toggle('busy', state);
-      label.textContent = state ? words.busy : mode === 'production' ? words.submit : words.test;
+      label.textContent = state ? words.busy : mode === 'production' ? words.submit : notification ? words.sendTest : words.test;
       syncFace();
     }
 
@@ -248,6 +251,7 @@ const words = {
         const data = await response.json();
         if (!response.ok || !data.token || !['production', 'local', 'preview'].includes(data.mode)) throw Error();
         mode = data.mode;
+        notification = mode === 'preview' && data.notification === true;
         token = data.token;
         for (const [field, autocomplete] of [['name','name'], ['email','email'], ['company','organization']]) {
           const input = $('#inquiry-' + field);
@@ -258,7 +262,7 @@ const words = {
         notice.hidden = mode === 'production';
         notice.textContent = mode === 'production' ? '' : mode === 'local'
           ? words.localNotice
-          : words.previewNotice;
+          : notification ? words.notificationNotice : words.previewNotice;
         $('#email-error span').textContent = mode === 'production'
           ? words.invalidEmail : words.testEmail;
         refresh.textContent = words.nextQuestion;
@@ -375,7 +379,7 @@ const words = {
         result.querySelector('p').textContent = mode === 'production'
           ? words.reference.replace('{id}', () => data.id)
           : mode === 'local' ? words.localResult
-          : words.previewResult;
+          : data.notification === true ? words.notificationResult : words.previewResult;
         result.hidden = false;
         syncFace();
         result.focus();

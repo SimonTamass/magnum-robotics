@@ -11,7 +11,7 @@ import { makeServer } from '../server/site.mjs';
 const origin = 'http://127.0.0.1:4321';
 const owner = {name:'Anna',email:'anna@example.test',password:randomUUID()};
 
-async function fixture(t) {
+async function fixture(t,{notificationsAvailable}={}) {
   const temp = await temporary();
   const root = temp.dir;
   let server;
@@ -32,6 +32,7 @@ async function fixture(t) {
       '.release.json':JSON.stringify(release),'404.html':'missing','ro/index.html':'<p>'+label+'</p>','model.txt':label
     })) await writeFile(join(root,'dist',file),text);
     const inquiries = {
+      notificationsAvailable,
       total: async()=>7,
       dailyTotals: async()=>[],
       handle: (_req,res,catalog)=>res.end([...catalog.product.keys()].join(','))
@@ -80,7 +81,7 @@ async function fixture(t) {
 }
 
 test('hosted preview requires private transport and a one-time bootstrap, rotates settings and protects server sessions',async t=>{
-  const {send,start,root}=await fixture(t);
+  const {send,start,root}=await fixture(t,{notificationsAvailable:true});
   const setupToken=randomUUID();
   const host='magnum.example.test';
   const env = {ADMIN_HOSTED:'1',ADMIN_DATA_DIR:join(root,'state'),SITE_URL:'https://'+host,
@@ -112,6 +113,7 @@ test('hosted preview requires private transport and a one-time bootstrap, rotate
   await get('setup',{...owner,setupToken},web,409);
   const state=await get('state');
   assert.equal(state.environment,'hosted');
+  assert.deepEqual(state.notifications,{recipient:'',available:true});
   assert.equal(state.registrations[0].reference,receipt.reference);
   assert(!JSON.stringify(state).includes(setupToken));
   assert.equal((await get('analytics?days=30')).days.length,30);
@@ -123,11 +125,68 @@ test('hosted preview requires private transport and a one-time bootstrap, rotate
   await get('restore',{version:changes.version,id:changes.history.at(-1).id});
   assert.equal((await get('analytics')).measurementId,'');
   assert.doesNotMatch((await send('/ro/')).headers['content-security-policy'],/googletagmanager/);
+  await get('notifications',{version:(await get('state')).version,recipient:'inbox@example.test'});
   await get('site',{version:(await get('state')).version,intro:'Saved'});
   await start('remote','preview',env);
   assert.equal((await send('/ro/')).raw,'<p>Saved</p>');
   assert.equal((await get('state',null,tunnel)).setup,false);
+  assert.deepEqual((await get('state')).notifications,{recipient:'inbox@example.test',available:true});
   assert.equal((await get('state')).registrations[0].reference,receipt.reference);
+});
+
+test('only owners can view, change or restore the test form recipient, even with all assignable permissions',async t=>{
+  const {client,send,start}=await fixture(t);
+  const admin=client(), staff=client(), guest=client();
+  const recipient='forms+test@example.test';
+  await admin.api('setup',owner);
+  const initial=await admin.api('state?kind=notifications');
+  assert.deepEqual(initial.notifications,{recipient:'',available:false});
+  const disabled=initial.history[0];
+  assert.deepEqual(disabled.after,{recipient:''});
+  await admin.act('role',{name:'Manager',permissions:Object.keys(initial.permissions)});
+  const account={name:'Manager',email:'manager@example.test',password:randomUUID(),
+    role:(await admin.state()).history[0].entity,active:true};
+  await admin.act('user',account);
+  await staff.api('login',account);
+  await guest.api('notifications',{recipient},401);
+  await admin.api('notifications',{recipient,version:initial.version},409);
+  const before=await admin.state();
+  for (const invalid of [undefined,null,42,[recipient],'bad','a..b@example.test','one@example.test,two@example.test',
+    'Name <'+recipient+'>',recipient+'\r\nBcc: other@example.test',recipient+'\n','\r'+recipient]) {
+    await admin.api('notifications',{recipient:invalid,version:before.version},422);
+  }
+  await admin.api('notifications',{recipient,available:true,version:before.version},422);
+  await admin.api('notifications',{recipient,version:before.version});
+  const changed=await admin.api('state?kind=notifications');
+  assert.deepEqual(changed.notifications,{recipient,available:false});
+  const revision=changed.history[0];
+  assert.equal(revision.actorId,changed.me.id);
+  assert.deepEqual(revision.before,{recipient:''});
+  assert.deepEqual(revision.after,{recipient});
+  await admin.api('notifications',{recipient:'',version:before.version},409);
+  await admin.act('notifications',{recipient},422);
+  const limited=await staff.state();
+  assert(limited.settings && limited.me.permissions.includes('restore'));
+  assert.equal(limited.notifications,undefined);
+  assert(!limited.history.some(r=>r.kind==='notifications'));
+  assert.deepEqual((await staff.api('state?kind=notifications')).history,[]);
+  for (const data of [limited,await guest.state(),await staff.api('analytics'),(await send('/api/analytics')).raw]) {
+    assert(!JSON.stringify(data).includes(recipient));
+  }
+  await staff.act('notifications',{recipient:''},403);
+  await staff.act('restore',{id:disabled.id},403);
+  await start('original');
+  assert.equal((await admin.state()).version,changed.version);
+  assert.equal((await admin.state()).notifications.recipient,recipient);
+  await admin.act('notifications',{recipient:''});
+  assert.equal((await admin.state()).notifications.recipient,'');
+  await staff.act('restore',{id:revision.id},403);
+  await admin.act('restore',{id:revision.id});
+  const restored=await admin.state();
+  assert.equal(restored.notifications.recipient,recipient);
+  assert.equal(restored.history[0].source,revision.id);
+  await admin.act('restore',{id:disabled.id});
+  assert.equal((await admin.state()).notifications.recipient,'');
 });
 
 test('admin is local only, requires same-origin JSON, closes setup and revokes sessions',async t=>{
@@ -157,6 +216,48 @@ test('admin is local only, requires same-origin JSON, closes setup and revokes s
   assert.deepEqual(await a.state(),{setup:false});
   await start('preview','preview');
   assert.equal((await send('/admin/api/state')).status,404);
+});
+
+test('only the original owner may sign in by name, even when another owner shares it',async t=>{
+  const {client}=await fixture(t);
+  const first=client(), second=client(), guest=client();
+  const name='T._-'+randomUUID();
+  const other={name,email:randomUUID()+'@example.test',password:randomUUID(),role:1,active:true};
+  await first.api('setup',{...owner,name});
+  await first.act('user',other);
+  const denied=await guest.api('login',{email:name,password:other.password},422);
+  assert.deepEqual(await guest.api('login',{email:other.email,password:owner.password},422),denied);
+  assert.deepEqual(await guest.state(),{setup:false});
+  await guest.api('login',{email:name.toUpperCase(),password:owner.password});
+  assert.equal((await guest.state()).me.id,1);
+  await second.api('login',{email:other.email.toUpperCase(),password:other.password});
+  const users=(await second.state()).users;
+  assert.notEqual((await second.state()).me.id,1);
+  await second.act('user',{...users.find(user=>user.id===1),role:3});
+  assert.deepEqual(await guest.state(),{setup:false});
+  for (const password of [owner.password,other.password]) {
+    assert.deepEqual(await guest.api('login',{email:name,password},422),denied);
+  }
+  await guest.api('login',{email:owner.email,password:owner.password});
+  assert.equal((await guest.state()).me.role,3);
+});
+
+test('the first account alias follows its current name and accepts only 3–64 ASCII identifier characters',async t=>{
+  const {client}=await fixture(t);
+  const admin=client(), guest=client();
+  const alias=randomUUID().replaceAll('-','').repeat(2);
+  await admin.api('setup',{...owner,name:alias});
+  const profile=(await admin.state()).users[0];
+  const login=(email,status=200)=>guest.api('login',{email,password:owner.password},status);
+  await login(alias);
+  await admin.act('user',{...profile,name:alias.slice(0,3)});
+  const denied=await login(alias,422);
+  await login(alias.slice(0,3));
+  for (const name of [alias.slice(0,2),alias+'a',alias.slice(0,4)+' test',alias.slice(0,4)+'é']) {
+    await admin.act('user',{...profile,name});
+    assert.deepEqual(await login(name,422),denied);
+  }
+  await login(owner.email);
 });
 
 test('public registration requires completed setup and accepts only applicant fields',async t=>{
