@@ -46,8 +46,29 @@ jobs:
       - name: Package preview content without the server runtime
         run: |
           printf '%s\n' "$GITHUB_SHA" > REVISION
-          tar --format=ustar -czf ../hosted.tar.gz REVISION dist src/data/catalog.json
-          node --input-type=module -e "import {unpack} from './ops/hosted/receiver.mjs'; import {readFileSync} from 'node:fs'; unpack(readFileSync('../hosted.tar.gz'), process.env.GITHUB_SHA, process.env.PREVIEW_URL)"
+          # Keep drafts and hidden fields out of both the artifact and the host.
+          mkdir -p "$RUNNER_TEMP/preview/src/data"
+          node --input-type=module <<'NODE'
+          import {readFileSync, writeFileSync} from 'node:fs';
+          import {previewCatalog} from './ops/policy.mjs';
+          const catalog = previewCatalog(JSON.parse(readFileSync('src/data/catalog.json')));
+          writeFileSync(process.env.RUNNER_TEMP + '/preview/src/data/catalog.json', JSON.stringify(catalog), {flag: 'wx'});
+          NODE
+          tar --format=ustar -czf ../hosted.tar.gz REVISION dist -C "$RUNNER_TEMP/preview" src/data/catalog.json
+          node --input-type=module <<'NODE'
+          import {readFileSync} from 'node:fs';
+          import {isDeepStrictEqual} from 'node:util';
+          import {unpack} from './ops/hosted/receiver.mjs';
+          const files = unpack(readFileSync('../hosted.tar.gz'), process.env.GITHUB_SHA, process.env.PREVIEW_URL);
+          const {local} = JSON.parse(files.get('dist/.release.json'));
+          const expected = {
+            products: local.products.map(({slug, name}) => ({slug, name, published: true})),
+            applications: local.applications.map(({slug, name}) => ({slug, name}))
+          };
+          if (!isDeepStrictEqual(JSON.parse(files.get('src/data/catalog.json')), expected)) {
+            throw Error('Hosted inquiry catalog must match the public entries exactly');
+          }
+          NODE
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: hosted-preview

@@ -4,6 +4,12 @@ Pentru cereri în limbaj natural, corecții, PDF și aprobare, consultă [ghidul
 
 Modelele din [registrul de surse](CATALOG-SOURCES.md) sunt referințe tehnice pentru previzualizare. Pentru fiecare robot, MAGNUM verifică oferta, fișa tehnică, denumirea, fotografiile și drepturile de publicare. Păstrează documentele de lucru și fișierele confidențiale în afara directorului `public/`.
 
+## Pagini editoriale și produse în lucru
+
+În `src/data/content.json` lista `pages` generează pagini la `/ro/<slug>/`. Fiecare conține `slug`, `title`, `lead`, `sections` cu una până la 30 de perechi `heading` și `text`, plus `published`. Adresele rezervate și dublurile sunt respinse. Pagina activă apare în subsol și în sitemap. Poate primi un titlu și o descriere SEO proprii. Un produs cu `slug`, `name` și `published: false` este suficient pentru o schiță. Nu folosi înlocuitori neverificați pentru a face o fișă să pară completă.
+
+În `contact.hints` se află indicațiile de completare pentru `oferta`, `demonstratie`, `proiect` și `contact`. Păstrează toate cele patru chei. Câmpurile colectate, consimțământul, trimiterea și destinatarul rămân protejate.
+
 ## Cereri pentru editor
 
 Poți cere modificarea în română. Include sursa, ce anume se schimbă și ce trebuie să rămână ascuns.

@@ -3,6 +3,7 @@ import '../styles/form.css';
 import { languageFor } from '../i18n';
 import { applications, products, categoryOf, services } from '@data/site';
 import { scenarios } from '../data/advice';
+import content from '@data/content.json';
 import { imageUrl, productImage } from '../data/media';
 import Icon from './Icon.astro';
 /** Egy űrlap, négy mód. Az URL csak nyilvános azonosítót vihet (tip, produs, aplicatie), személyes adatot soha. */
@@ -11,12 +12,7 @@ const { application } = Astro.props;
 const { t, copy, href, locale } = languageFor(Astro.url.pathname);
 const assistance = locale === 'ro' ? {
   services: services.map(({slug, name}) => ({slug, name})),
-  hints: {
-    oferta: 'Menționează configurația, numărul de locații și accesoriile dorite.',
-    demonstratie: 'Descrie o sarcină de test, traseul și intervalul în care ai vrea să o încerci.',
-    proiect: 'Ce activitate se repetă, cât de des și ce ai vrea să schimbi?',
-    contact: 'Scrie întrebarea ta. Pentru o problemă tehnică, include modelul și mesajul de eroare.'
-  }
+  hints: content.contact.hints
 } : null;
 const types = [
   { id: 'oferta', label: 'Ofertă', icon: 'quote' },

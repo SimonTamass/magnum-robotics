@@ -1,6 +1,9 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { configuredTranslations, localizedSpecLabel, translationIndex } from '../src/i18n/index.ts';
+import catalog from '../src/data/catalog.json' with {type:'json'};
+import examples from '../src/i18n/examples.json' with {type:'json'};
+import pages from '../src/i18n/pages.json' with {type:'json'};
 
 const origin = new URL('https://magnum.example');
 const example = {locale:'hu', source:'/ro/', slug:'', published:true, title:'Kezdőlap', description:'Helyi próba'};
@@ -9,6 +12,18 @@ test('an empty translation list adds no routes and examples are local only', () 
   assert.deepEqual(translationIndex([]).routes, []);
   for (const mode of ['production', 'preview']) {
     assert.throws(() => configuredTranslations({SITE_MODE:mode, I18N_EXAMPLES:'1'}), /local mode/);
+  }
+});
+
+test('local product examples follow publication while real translations reject missing sources', () => {
+  const env = {SITE_MODE:'local', I18N_EXAMPLES:'1'};
+  if (pages.length) return assert.throws(() => configuredTranslations(env), /empty translation list/);
+  const local = configuredTranslations(env);
+  for (const page of examples.filter(item => /^\/ro\/roboti\/[a-z0-9-]+\/$/.test(item.source))) {
+    const product = catalog.products.find(item => '/ro/roboti/'+item.slug+'/' === page.source);
+    const href = '/'+page.locale+'/'+page.slug+'/';
+    assert.equal(local.pageAt(href)?.source, product?.published && page.published ? page.source : undefined);
+    if (!product) assert.throws(() => translationIndex([page]), /Unknown Romanian source/);
   }
 });
 

@@ -8,6 +8,7 @@ import {chrome} from './test-app.mjs';
 const release=JSON.parse(await readFile('dist/.release.json','utf8'));
 const origin=process.env.SITE_URL;
 assert(release.mode==='preview' && release.local && origin===release.origin && origin.startsWith('https://'));
+const [model]=release.local.products;
 const health=await (await fetch(origin+'/healthz')).json();
 assert(health.ok && health.revision===(await readFile('REVISION','utf8')).trim());
 const routes=Object.keys(release.hashes).filter(k=>k!=='/404.html').map(k=>k.replace(/index\.html$/,''));
@@ -45,17 +46,23 @@ try {
   await page.waitForSelector('[data-cookie]');
   await page.screenshot({path:'reports/hosted/preferences.png'});
   await page.locator('[data-cookie] [data-cookie-close]').nth(1).click();
-  await page.waitForSelector('.scene:not([data-arriving])');
-  await page.click('#search-button');
-  await page.fill('#header-search input','LuckiBot');
-  await page.waitForSelector('#suggestions [data-index]');
-  await page.keyboard.press('Escape');
+  if (model) {
+    assert.match(model.slug,/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+    await page.waitForSelector('.scene:not([data-arriving])');
+    await page.click('#search-button');
+    await page.fill('#header-search input',model.name.slice(0,160));
+    await page.waitForSelector('#suggestions [data-index][href="/ro/roboti/'+model.slug+'/"]');
+    await page.keyboard.press('Escape');
+  } else {
+    assert.equal(await page.locator('#search-button, .scene [data-model]').count(),0);
+  }
   await page.screenshot({path:'reports/hosted/home-mobile.png',animations:'disabled'});
   const challenge=page.waitForResponse(r=>r.url()===origin+'/api/challenge');
-  await page.goto(origin+'/ro/contact/?tip=oferta&produs=luckibot');
+  await page.goto(origin+'/ro/contact/?tip=oferta'+(model ? '&produs='+model.slug : ''));
   assert.equal((await (await challenge).json()).mode,'preview');
   await page.waitForSelector('#inquiry [type=submit]:enabled');
-  assert.equal(await page.inputValue('#inquiry-product'),'luckibot');
+  assert.equal(await page.inputValue('#inquiry-product'),model?.slug ?? '');
+  assert.equal(await page.locator('#inquiry-product option').count(),release.local.products.length+1);
   if (process.argv.includes('--test-form')) {
     await page.fill('#inquiry-name','Test MAGNUM');
     await page.fill('#inquiry-email','test@example.org');

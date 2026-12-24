@@ -5,6 +5,7 @@ import extendedFont from '@fontsource-variable/mona-sans/files/mona-sans-latin-e
 import '../styles/tokens.css';
 import { metadata, production } from '@data/meta';
 import { demo } from '@data/content.json';
+import { editorialPages } from '@data/pages';
 import '../styles/base.css';
 import type { Product } from '@data/site';
 import { links, legal, categories, categoryPath, products, catalogIndex, productPath } from '@data/site';
@@ -33,7 +34,15 @@ const versions = translations.variants(path);
 const alternates = translations.alternates(path, origin);
 const source = translated?.source ?? path;
 const nav = links.map(item => ({ ...translations.link(item.href, locale, item.label), source: item.href }));
-if (locale === 'ro') nav.splice(2, 0, { label:'Ghid de alegere', href:'/ro/ghid/', source:'/ro/ghid/', fallback:false });
+if (locale === 'ro' && !nav.some(item => item.source === '/ro/ghid/')) {
+  nav.splice(2, 0, { label:'Ghid de alegere', href:'/ro/ghid/', source:'/ro/ghid/', fallback:false });
+}
+const footerLinks = nav.slice(1);
+for (const page of editorialPages) {
+  if (!nav.some(item => item.source === page.href)) {
+    footerLinks.push({ ...translations.link(page.href, locale, page.title), source: page.href });
+  }
+}
 const policies = legal.map(item => translations.link('/ro/' + item.slug + '/', locale, item.name));
 const active = (href: string) => source === href || (href !== '/ro/' && source.startsWith(href));
 const meta = metadata(Astro.url, origin, title, product);
@@ -124,7 +133,7 @@ const studioBlue = '.20 .14 .66 0 0   .03 .54 .43 0 0   .63 .49 -.12 0 0';
     <footer class="on w-grafit pult">
       <div class="wrap grid foot">
         <div class="foot-brand"><Logo href={href('/ro/')} label="MAGNUM ROBOTICS" /><a class="btn" href={quoteHref('oferta', product)}>{labels.quote}</a></div>
-        <nav aria-label={labels.sitemap}><ul>{nav.slice(1).map(link => <li><a href={link.href} hreflang={link.fallback ? 'ro' : undefined}>{link.label}</a></li>)}
+        <nav aria-label={labels.sitemap}><ul>{footerLinks.map(link => <li><a href={link.href} hreflang={link.fallback ? 'ro' : undefined}>{link.label}</a></li>)}
           {locale === 'ro' && products.length > 1 && <li><a href="/ro/compara/">Compară modele</a></li>}
           {locale === 'ro' && <li><a href="/ro/#intrebari">Întrebări frecvente</a></li>}
         </ul></nav>
@@ -345,6 +354,12 @@ const studioBlue = '.20 .14 .66 0 0   .03 .54 .43 0 0   .63 .49 -.12 0 0';
   .mark { color:var(--semnal); position: absolute; left: 50%; bottom: 20px; display: flex; gap: 5px; margin-left: -5.5px; }
   .mark i { width: 3px; height: 9px; border-radius: 2px; background: currentColor; transform: scaleY(0); transition: transform var(--fast); }
   #navigation a:is(:hover, [aria-current]) .mark i { transform: none; }
+  #navigation a, .foot nav a { overflow-wrap: anywhere; }
+  @media (min-width: 1120px) {
+    #navigation { min-width: 0; overflow-x: auto; scrollbar-width: thin; }
+    #navigation ul { width: max-content; }
+    #navigation a:focus-visible { outline-offset: -2px; }
+  }
   .quote { min-height: 46px; gap: 12px; padding-inline: 22px; font-size: .9375rem; }
   #menu-button { display: none; }
   #search-button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; transition: background-color var(--fast); }

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { normalizeSearch, matchesSearch, searchTerms } from '../src/data/search.ts';
-import { catalogIndex, products } from '../src/data/site.ts';
+import { catalogIndex, categories, products, publishedProducts } from '../src/data/site.ts';
 
 test('Romanian search recognizes phrases, accents and complete quantities', () => {
   const index = normalizeSearch('Robot autonom pentru curățenie. 1 000 m²/h, 20,43 kg, 300 mm, 60 cm');
@@ -13,10 +13,14 @@ test('Romanian search recognizes phrases, accents and complete quantities', () =
   }
 });
 
-test('Editorial aliases find the corresponding public entries', () => {
+test('editorial aliases and a quantity match without requiring demo products to stay published', () => {
   for (const [slug,alias] of [['luckibot','ospatar'],['cleanibot-m1','mop'],['greetingbot-ad','reclama'],['carrybot-ad150','150 kg']]) {
-    const item = products.find(p => p.slug === slug);
-    assert(item, slug);
-    assert(matchesSearch(normalizeSearch(catalogIndex(item,'ro')),searchTerms(alias)));
+    const [sample] = publishedProducts([{
+      slug, name: 'Model', category: categories[0].slug, type: 'Robot', image: 'cap-robot',
+      summary: 'Exemplu', published: true, featured: false,
+      specs: slug === 'carrybot-ad150' ? [{label: 'Sarcină', value: '150 kg în total'}] : []
+    }], categories);
+    const item = products.find(p => p.slug === slug) ?? sample;
+    assert(matchesSearch(normalizeSearch(catalogIndex(item,'ro')),searchTerms(alias)),slug);
   }
 });

@@ -8,6 +8,7 @@ import localizedCopy from './content.json' with { type: 'json' };
 import exampleCopy from './example-copy.json' with { type: 'json' };
 import { isGatedLabel } from '../data/gated.ts';
 import catalog from '../data/catalog.json' with { type: 'json' };
+import seo from '../data/seo.json' with { type: 'json' };
 
 export const locales = ['ro', 'hu', 'en'] as const;
 export type Locale = typeof locales[number];
@@ -53,7 +54,10 @@ for (const locale of locales) {
     text(ui[locale][key], locale + '.' + key, 500);
   }
   if (locale !== 'ro') {
-    for (const href of [...links.map(item => item.href), ...legal.map(item => '/ro/' + item.slug + '/')]) {
+    // Optional menu entries use the Romanian label until a translation is added.
+    const required = ['/ro/', '/ro/roboti/', '/ro/aplicatii/', '/ro/servicii/', '/ro/despre-noi/', '/ro/contact/'];
+    const menu = links.filter(item => required.includes(item.href) || Object.hasOwn(ui[locale].links ?? {}, item.href));
+    for (const href of [...menu.map(item => item.href), ...legal.map(item => '/ro/' + item.slug + '/')]) {
       text(ui[locale].links?.[href], locale + '.links.' + href);
     }
   }
@@ -146,7 +150,12 @@ export function configuredTranslations(env: NodeJS.ProcessEnv) {
   if (env.I18N_EXAMPLES === '1') {
     assert(env.SITE_MODE === 'local', 'Example translations require explicit local mode');
     assert(pages.length === 0, 'Use examples only with an empty translation list');
-    return translationIndex(examples);
+    // Drop a local product demo only when its missing source was explicitly
+    // redirected to the catalog. Real translations always require a source.
+    const retired = new Set(Object.entries(seo.redirects)
+      .filter(([from, to]) => to === '/ro/roboti/' && /^\/ro\/roboti\/[a-z0-9-]+\/$/.test(from) && !knownSources.has(from))
+      .map(([from]) => from));
+    return translationIndex(examples.filter(page => !retired.has(page.source)));
   }
   return translationIndex(pages);
 }

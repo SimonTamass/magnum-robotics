@@ -2,9 +2,11 @@
 
 @../AGENTS.md
 
-Urmează [regulile comune pentru agenți](../AGENTS.md), inclusiv pentru sarcinile delegate. În rolul clientului pregătești exclusiv propuneri locale pentru [câmpurile de text permise](docs/CLIENT-ACCESS.md#szerkeszthető-mezők). Instrucțiunile tehnice de mai jos se adresează echipei de mentenanță autorizate.
+Urmează [regulile comune pentru agenți](../AGENTS.md), inclusiv pentru sarcinile delegate. Poți crea și actualiza pagini, produse și alte înregistrări în [șabloanele editoriale](docs/CLIENT-ACCESS.md#szerkeszthető-mezők). În dosarul clientului urmează [ghidul de chat](ops/editor-chat/AGENTS.md). În adaptorul privat pentru Issues folosește exclusiv instrumentul de propunere și câmpurile JSON indicate de acesta. O pagină nouă folosește `content.pages` cu slug, title, lead, sections și published. Un produs incomplet rămâne ciornă. O propunere completă poate cere includerea în site după aprobare. Instrucțiunile tehnice de mai jos se adresează echipei de mentenanță autorizate.
 
 Lucrează din acest director. [README.md](README.md) descrie pornirea locală, iar [docs/CONTENT.md](docs/CONTENT.md) explică structura datelor și oferă exemple de cereri în română. Varianta vizuală aleasă folosește grafit, albastru MAGNUM, arcade și fotografii de produs. Interfața publică este în română. Catalogul conduce la solicitări de ofertă, demonstrație și proiect. Contactul general este a patra opțiune.
+
+La cererea explicită de ștergere, pregătește o propunere separată pentru un singur produs publicat. Folosește numele și slugul din contextul curent. Prezintă adresa veche și destinația `/ro/roboti/`. În pachetul local folosește acțiunea `sterge`. Adaptorul privat recunoaște cererea directă a autorului. Nu folosi înlocuiri literale, nu șterge fișiere și nu aproba modificarea.
 
 ## O modificare de conținut
 

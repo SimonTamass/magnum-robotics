@@ -27,6 +27,16 @@ A [Deploy hosted preview](../../../.github/workflows/deploy.yml) a [GitHub-táro
 | `SSH_PRIVATE_KEY` | Az automatizáláshoz létrehozott, interaktív jelszókérés nélkül használható privát kulcs teljes többsoros tartalma |
 | `SSH_KNOWN_HOSTS` | Az üzemeltető által hitelesített kiszolgálókulcs teljes `known_hosts` sora. Egyedi portnál a sor eleje `[gépnév]:port`. A helyi `SSH_KNOWN_HOSTS` változó fájlútvonalat ad meg, onnan a megfelelő sort másold ki. |
 
+### Jóváhagyott terméktörlés
+
+A rögzített szerveres referencia az eltűnő oldalt vagy az új átirányítást elutasítja. A klienscsomag és a telepítőkulcs nem módosíthatja ezt a referenciát. Az új referencia előzetes vizsgálatához az üzemeltető az ellenőrzött, törlés előtti forrásból, a jóváhagyott javaslattal és a CI-vel megegyező Linux-környezetben futtathatja a következőt a `website` könyvtárban.
+
+```sh
+npm run editor -- reference reports/propunere.json https://magnum-robotics.peweb.ro
+```
+
+A parancs külön helyi `preview/dist` mappát állít elő a szerveres üzemmódhoz. Nem telepít és nem ér el SSH-kulcsot. A kijelölt üzemeltető hasonlítsa össze a visszaigazolt PR és a helyi patch összes eltérését, ellenőrizze a pontos kiadást és a korábbi hivatkozásokat. Tartsa meg a korábbi referenciát és a visszaállítási lehetőséget. A referenciacserére az alábbi rend vonatkozik. A korábbi termék visszaállításához is a megfelelő referencia kell.
+
 ### Első futtatás és hibakezelés
 
 A referenciafájlokat ugyanazzal a Linux-builddel készítsd, mint a GitHub Actions. A JavaScript és az SVG esetében a védelem minden bájtot összevet. Windowsról átvett referencia esetén már az eltérő sorvég is elutasítást okozhat. Egyeztesd a teljes csomag lenyomatát a GitHub által rögzített értékkel, nézd át az eltéréseket, és csak az igazolt referenciafájlt cseréld, a régi példány megőrzésével.
@@ -35,7 +45,7 @@ A [futtatókód ellenőrzője](check-runtime.mjs) a Gitben előkészített szerv
 
 Az ellenőrzött módosításokat a gyökérben lévő workflow-val együtt olvaszd be a GitHub `deploy` ágába. Az [Actions futások](https://github.com/SimonTamass/magnum-robotics/actions/workflows/deploy.yml) között keresd a megfelelő commitot. A sikeres futás összegzésében a `deployed` értéke egyezzen a [healthz](https://magnum-robotics.peweb.ro/healthz) válaszának `revision` értékével.
 
-- A build a `website` mappából, Node 24-gyel fut. Az `npm ci`, `npm run check`, `npm test` és az adminos előnézeti build után egy külön feladat kapja meg az SSH-titkokat. A csomag a `REVISION`, `dist` és `src/data/catalog.json` tartalmára korlátozódik.
+- A build a `website` mappából, Node 24-gyel fut. Az `npm ci`, `npm run check`, `npm test` és az adminos előnézeti build után egy külön feladat kapja meg az SSH-titkokat. A csomag a `REVISION`, `dist` és `src/data/catalog.json` tartalmára korlátozódik. A csomagolt katalógus kizárólag a nyilvános termékek és alkalmazások nevét, slugját és a termékek publikáltsági jelzőjét tartalmazza. Ezt a workflow összeveti a felépített webhely nyilvántartásával.
 - A futások egymást követik. A [telepítő](deploy.mjs) feltöltés előtt és váltás előtt is ellenőrzi az ág aktuális commitját. Ha időközben újabb frissítés érkezett, a régi futás összegzésében `skipped` jelenik meg.
 - A [fogadó](receiver.mjs) ellenőrzi a műveletet, a futás sorszámát és a fájlokat. A csomag legfeljebb 32 MiB, kicsomagolva 48 MiB, fájlonként 8 MiB és legfeljebb 2000 bejegyzés. Egy feltöltés öt percig, egyszer aktiválható. Ütközésnél ellenőrizd a futó folyamatokat. A `guard/receiver.lock` és a `.new` fájlok csak bizonyítottan megszakadt művelet után vizsgálhatók felül.
 - A [referencia-ellenőrzés](verify-site.mjs) elutasítja a rögzített oldalak eltűnését vagy nagyarányú csonkolását, a rögzített modellek és alkalmazások eltávolítását, az új átirányításokat és a jóvá nem hagyott JavaScript- és SVG-változásokat. A Node-program, az admin, a futtatócsomagok, az Apache és a PHP-kapu frissítése külön üzemeltetői feladat. Referenciacserénél állítsd le az automatikus kiadást, teszteld a pontos új verziót elkülönítve, őrizd meg a korábbi referenciát és a futtatókódot, majd az átnézett példányokat üzemeltetőként telepítsd. Az érkező csomag sosem válhat automatikusan referenciává.

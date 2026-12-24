@@ -5,6 +5,7 @@ import { languageFor, localizedSpecLabel } from '../i18n';
 import seo from './seo.json';
 import content from './content.json';
 import navigation from './navigation.json';
+import { editorialPages } from './pages';
 
 export const production = process.env.SITE_MODE === 'production';
 interface Seo { title?: string; description?: string; }
@@ -18,9 +19,10 @@ export function metadata(url: URL, origin: URL, title: string, product?: Product
   const service = services.find(item => '/ro/servicii/' + item.slug + '/' === path);
   const legal = navigation.legal.find(item => '/ro/' + item.slug + '/' === path);
   const doc = legal && content.legal[legal.slug as keyof typeof content.legal];
+  const editorial = editorialPages.find(page => page.href === path);
   const { page: translated, copy } = languageFor(path);
   const description = translated?.description || pages[path]?.description || product?.summary || category?.description ||
-    domain?.summary || service?.summary || doc?.intro || legal?.scope || 'MAGNUM ROBOTICS';
+    domain?.summary || service?.summary || editorial?.lead || doc?.intro || legal?.scope || 'MAGNUM ROBOTICS';
   const display = (pages[path]?.title || title) + ' — MAGNUM ROBOTICS';
   const image = new URL(imageUrl(product ? productImage(product).image : domain?.scene.wide ?? (path === '/ro/roboti/' ? 'lume-toate' : category?.image ?? 'hero')), origin).href;
   const brand = 'MAGNUM ROBOTICS';

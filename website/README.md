@@ -1,6 +1,8 @@
 # MAGNUM ROBOTICS · V4
 
-A működő román nyelvű weboldal forrása ebben a könyvtárban van. A projekt gyökerében lévő drótváz és a `design/v4` prototípus külön tervezési előzmény. A fejlesztéshez és a Claude-dal végzett tartalmi munkához ezt a könyvtárat nyisd meg.
+A működő román nyelvű weboldal forrása ebben a könyvtárban van. A projekt gyökerében lévő drótváz és a `design/v4` prototípus külön tervezési előzmény. A fejlesztéshez ezt a könyvtárat nyisd meg. Az ügyfélnek a [külön szerkesztőcsomagot](docs/CLIENT-ACCESS.md) add át. Claude-dal, Codexszel vagy más ügynökkel chatből is kérhet új oldalt, terméket és javítást. A [román útmutatóban](docs/EDITOR.md) mintakérések is vannak.
+
+A karbantartó az `npm run editor -- export ../magnum-chat` paranccsal hozhat létre új ügyfélcsomagot. Az `npm run test:editor` az offline előnézetet és az új oldal, termék, menü, SEO és űrlap együttműködését ellenőrzi helyi Chromiummal. A próba idejére a 4691-es port legyen szabad.
 
 ## Kipróbálás
 

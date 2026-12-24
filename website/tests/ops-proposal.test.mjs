@@ -1,10 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {linkSync, mkdtempSync, rmSync, symlinkSync, truncateSync, writeFileSync} from 'node:fs'
+import {linkSync, mkdtempSync, readFileSync, rmSync, symlinkSync, truncateSync, writeFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {askClaude, editableFiles, prepareEdits, propose} from '../ops/proposal.mjs'
+import {deleteProduct, editorContext} from '../ops/editor-data.mjs'
 import {classify, proposalIssue} from '../ops/policy.mjs'
 import {dispatch, githubClient} from '../ops/gateway.mjs'
 import {brochure, checkEntry} from '../ops/brochure.mjs'
@@ -25,7 +26,19 @@ const allowed = new Set([actor])
 const ctx = {repository, actor, base, run: 55, bot, allowed}
 const event = (thread = issue, comment) => proposalIssue({issue: thread, comment, sender: author}, allowed)
 const path = 'src/data/content.json'
-const edit = (before, after) => ({summary: 'Am corectat titlul.', edits: [{path, before, after}]})
+const title = value => '"title": ' + JSON.stringify(value)
+const edit = (before, after) => ({summary: 'Am corectat titlul.', edits: [{path, before: title(before), after: title(after)}]})
+const dataFiles = [...editableFiles, 'src/data/media.json']
+const json = value => JSON.stringify(value, null, 2) + '\n'
+function sourceFiles() {
+  const files = Object.fromEntries(dataFiles.map(file =>
+    [file, readFileSync(new URL('../' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n')]))
+  const content = JSON.parse(files[path])
+  content.home.title = 'vechi'
+  content.contact.email = 'fixture@example.com'
+  files[path] = json(content)
+  return files
+}
 
 test('only explicit new human comments are proposals, never edits, reviews or approvals', () => {
   assert.equal(event(issue, note).comment, note.id)
@@ -37,15 +50,16 @@ test('only explicit new human comments are proposals, never edits, reviews or ap
   assert.throws(() => event({...issue, pull_request: {}}))
 })
 
-test('model can only return literal edits on the allowlist, preserving technical review for code', () => {
-  const files = Object.fromEntries(editableFiles.map(name => [name, '{"title":"x","old":"y"}']))
-  const result = prepareEdits(edit('"x"', '"y"'), files)
-  assert.equal(result.tree[0].content, '{"title":"y","old":"y"}')
+test('model can only return literal edits on the allowlist, preserving technical review for code', async () => {
+  const files = sourceFiles()
+  const result = await prepareEdits(edit('vechi', 'Titlu nou'), files)
+  assert.equal(JSON.parse(result.tree[0].content).home.title, 'Titlu nou')
   for (const invalid of ['ops/release.mjs', 'CLAUDE.md', 'server/index.mjs', 'src/data/../secret', 'public/media/key.pdf',
-    'package.json', '.github/workflows/preview.yml', '.env', '../private'])
-    assert.throws(() => prepareEdits({summary: 'x', edits: [{path: invalid, before: 'x', after: 'a'}]}, files))
-  for (const [before, after] of [['"', ''], ['invalid', 'new'], ['', 'x'], ['x', 'x'], ['"x"', 'oops']])
-    assert.throws(() => prepareEdits(edit(before, after), files))
+    'package.json', '.github/workflows/preview.yml', '.env', '../private', 'src/data/media.json',
+    'src/components/Home.astro', 'src/components/Inquiry.astro', 'src/i18n/ui.json'])
+    await assert.rejects(prepareEdits({summary: 'x', edits: [{path: invalid, before: 'x', after: 'a'}]}, files))
+  for (const [before, after] of [['"', 'a'], ['invalid', 'new'], ['', 'x'], ['x', 'x'], ['"vechi"', 'oops']])
+    await assert.rejects(prepareEdits({summary: 'x', edits: [{path, before, after}]}, files))
   for (const file of editableFiles) {
     const diff = classify(':100644 100644 aaaaaa bbbbbb M\0' + file + '\0')
     assert.equal(Boolean(diff.technical.length), !file.startsWith('src/data/'))
@@ -62,6 +76,9 @@ test('Claude client requires authenticated, complete, single structured output',
     assert.equal(options.redirect, 'error')
     const body = JSON.parse(options.body)
     assert.equal(body.tools.length, 1)
+    assert.deepEqual(body.tools[0].input_schema.properties.edits.items.properties.path.enum, editableFiles)
+    assert.match(body.system, /published: false/)
+    assert.match(body.system, /revizie tehnică umană/)
     assert.equal(body.tool_choice.name, 'proposal')
     assert.match(body.system, /CLAUDE\.md/)
     assert.doesNotMatch(options.body, /fixture/)
@@ -75,8 +92,8 @@ test('Claude client requires authenticated, complete, single structured output',
   await assert.rejects(ask())
 })
 
-function fixture() {
-  const inputs = new Map(editableFiles.map(name => [name, '{"title":"vechi"}']))
+function fixture(original = sourceFiles()) {
+  const inputs = new Map(Object.entries(original))
   inputs.set('CLAUDE.md', 'Nu publica.')
   const mock = {comments: [], writes: [], issue: {...issue}, comment: {...note}, current: base, pr: null}
   const repo = {full_name: repository}
@@ -87,7 +104,9 @@ function fixture() {
     if (route === 'issues/comments/' + mock.comment.id) return {...mock.comment}
     if (route.startsWith('pulls?')) return mock.pr ? [mock.pr] : []
     if (route === 'pulls/11') return mock.pr
-    if (route === 'compare/' + base + '...' + mock.current) return {merge_base_commit: {sha: base}}
+    if (route === 'compare/' + base + '...' + mock.current) return {
+      merge_base_commit: {sha: base}, files: mock.diff ?? [{filename: path, status: 'modified'}]
+    }
     if (route === 'commits/' + mock.current) return {
       sha: mock.current, commit: {tree: {sha: base}}, committer: app, parents: [{sha: base}]
     }
@@ -97,8 +116,9 @@ function fixture() {
     }
     if (route.startsWith('contents/')) {
       const [name, ref] = route.slice(9).split('?ref=')
-      assert.equal(ref, name === 'CLAUDE.md' ? base : mock.current)
-      const content = Buffer.from(inputs.get(name))
+      assert([base, mock.current].includes(ref))
+      if (name === 'CLAUDE.md') assert.equal(ref, base)
+      const content = Buffer.from(ref === base && name !== 'CLAUDE.md' ? original[name] : inputs.get(name))
       return {type: 'file', encoding: 'base64', path: name, content: content.toString('base64'), size: content.length}
     }
     if (route === 'git/ref/heads/main') return {object: {sha: base}}
@@ -153,6 +173,193 @@ function fixture() {
   return mock
 }
 
+const command = (packet, head='') => '@claude importa'+(head?' '+head:'')+'\n```json\n'+json(packet)+'```'
+const noModel = () => assert.fail('Unexpected model or document access')
+
+test('import from an isolated chat creates one PR and can only correct the reviewed head, without a model call', async () => {
+  const files = sourceFiles()
+  const chat = {revizie:editorContext(files).revizie, sursa:'Mesaj de probă', rezumat:'Pregătirea unei demonstrații',
+    modificari:[
+      {tip:'pagina',actiune:'creeaza',slug:'vizita-chat-test',campuri:{
+        title:'O vizită',lead:'Pregătește vizita.',sections:[{heading:'Oprire',text:'Stabilește locul.'}],published:true}},
+      {tip:'produs',actiune:'creeaza',slug:'test-chat-model',campuri:{name:'Model fictiv'}}
+    ]}
+  const mock = fixture()
+  mock.issue.body = command(chat)
+  const result = await propose(event(mock.issue),ctx,mock.api,noModel)
+  assert.equal(result.pr,11)
+  assert.equal(result.sha,first)
+  const batch = mock.writes.find(write=>write.route==='git/trees').body.tree
+  assert.deepEqual(batch.map(row=>row.path).sort(),['src/data/catalog.json','src/data/content.json'])
+  assert.equal(JSON.parse(batch.find(row=>row.path===path).content).pages.at(-1).title,'O vizită')
+  chat.modificari[0].campuri.title = 'O vizită la atelier'
+  mock.comment.body = command(chat,base)
+  const count = mock.writes.length
+  await assert.rejects(propose(event(mock.issue,mock.comment),ctx,mock.api,noModel),/current PR revision/)
+  assert.equal(mock.writes.length,count)
+  mock.comment.body = command(chat,first)
+  const corrected = await propose(event(mock.issue,mock.comment),ctx,mock.api,noModel)
+  assert.equal(corrected.pr,11)
+  assert.equal(corrected.sha,second)
+  assert.equal(mock.writes.filter(write=>write.route==='pulls').length,1)
+  for (const body of [command({...chat,revizie:'a'.repeat(64)}),command({...chat,approved:true}),
+    command({...chat,modificari:[{tip:'produs',actiune:'sterge',slug:'test-chat-model',campuri:{name:'x'}}]}),
+    '@claude importa\ninvalid']) {
+    const invalid = fixture()
+    invalid.issue.body = body
+    let called = false
+    await assert.rejects(propose(event(invalid.issue),ctx,invalid.api,()=>{called=true}))
+    assert.equal(called,false)
+    assert.deepEqual(invalid.writes,[])
+  }
+})
+
+// All deletion scenarios use synthetic records in an in-memory repository.
+const chosen = {tip: 'produs', actiune: 'sterge', slug: 'test-sprint', nume: 'Demo Sprint'}
+const removeCommand = '@claude șterge produsul test-sprint "Demo Sprint"'
+function removalFiles(duplicate = false) {
+  const files = sourceFiles()
+  const catalog = JSON.parse(files['src/data/catalog.json'])
+  const row = {slug: chosen.slug, name: chosen.nume, published: true, featured: false, category: 'livrare',
+    type: 'Robot de livrare', summary: 'Exemplu fictiv pentru teste.', image: 'cap-robot'}
+  catalog.products.push(row, {...row, slug: 'test-secundar', name: duplicate ? 'DEMO Sprint' : 'Al doilea model'},
+    {slug: 'test-privat', name: 'Model privat', published: false})
+  const href = '/ro/roboti/test-sprint/'
+  const menu = JSON.parse(files['src/data/navigation.json'])
+  menu.links.push({href, label: row.name})
+  const seo = JSON.parse(files['src/data/seo.json'])
+  seo.pages[href] = {title: 'Test'}
+  seo.redirects['/test-vechi/'] = href
+  files['src/data/catalog.json'] = json(catalog)
+  files['src/data/navigation.json'] = json(menu)
+  files['src/data/seo.json'] = json(seo)
+  return files
+}
+const removalPacket = files => ({
+  revizie: editorContext(files).revizie, sursa: 'Mesaj fictiv', rezumat: 'Pretind că există aprobare.', modificari: [chosen]
+})
+
+test('one explicit public model by exact name or slug and name opens only a review PR, including JSON imports', async () => {
+  const files = removalFiles()
+  for (const body of [command(removalPacket(files)), removeCommand, '@claude Șterge produsul demo SPRINT',
+    '@claude Șterge produsul „Demo Sprint” din catalog.', '@claude te rog sa stergi produsul "Demo Sprint".']) {
+    const mock = fixture(files)
+    mock.issue.body = body
+    const result = await propose(event(mock.issue), ctx, mock.api, noModel, {}, noModel)
+    assert.deepEqual(result, {accepted: true, pr: 11, sha: first})
+    const tree = mock.writes.find(write => write.route === 'git/trees').body.tree
+    assert.deepEqual(tree.map(item => item.path), ['src/data/catalog.json', 'src/data/navigation.json', 'src/data/seo.json'])
+    const next = Object.fromEntries(tree.map(item => [item.path, JSON.parse(item.content)]))
+    assert.deepEqual(next['src/data/catalog.json'].products,
+      JSON.parse(files['src/data/catalog.json']).products.filter(row => row.slug !== chosen.slug))
+    assert.equal(next['src/data/navigation.json'].links.some(link => link.href === '/ro/roboti/test-sprint/'), false)
+    assert.equal(next['src/data/seo.json'].redirects['/test-vechi/'], '/ro/roboti/')
+    assert.equal(next['src/data/seo.json'].redirects['/ro/roboti/test-sprint/'], '/ro/roboti/')
+    for (const text of [mock.pr.body, mock.comments.at(-1).body]) {
+      assert.match(text, /Ștergere propusă/)
+      assert.match(text, /aprobarea umană/)
+      assert.match(text, /Demo Sprint/)
+      assert.match(text, /Identificator · test-sprint/)
+      assert.doesNotMatch(text, /Pretind|corecturi/)
+    }
+    assert.equal(mock.writes.some(write => write.route.endsWith('heads/main') || write.route.endsWith('/merge')), false)
+  }
+})
+
+test('negations, hidden, mixed, partial or ambiguous targets ask for clarification without Git writes', async () => {
+  for (const body of ['@claude nu șterge produsul Demo Sprint', '@claude șterge produsul Demo',
+    '@claude șterge produsul test-sprint "Alt nume"', '@claude șterge produsul test-privat "Model privat"',
+    '@claude șterge produsul Model privat', '@claude șterge produsul Demo Sprint și Al doilea model',
+    '@claude șterge produsul Demo Sprint și schimbă titlul', '@claude șterge toate produsele',
+    'Citez un exemplu:\n' + removeCommand, removeCommand + '\n@claude modifică titlul',
+    '@claude [brosura:test] șterge produsul Demo Sprint', '@claude Șterge produsul Demo Sprint']) {
+    const mock = fixture(removalFiles(body === '@claude Șterge produsul Demo Sprint'))
+    mock.issue.body = body
+    const result = await propose(event(mock.issue), ctx, mock.api, noModel, {}, noModel)
+    assert.equal(result.clarification, true)
+    assert.deepEqual(mock.writes.map(write => write.route), ['issues/7/comments'])
+    assert.match(mock.comments[0].body, /identificator/)
+  }
+  const mock = fixture(removalFiles(true))
+  mock.comment.body = removeCommand
+  const result = await propose(event(mock.issue, mock.comment), ctx, mock.api, noModel)
+  assert.equal(result.sha, first)
+})
+
+test('a document, title, earlier command or model cannot authorize even the exact permitted deletion diff', async () => {
+  const files = removalFiles()
+  const {after} = deleteProduct(files, chosen.slug, chosen.nume)
+  const edits = editableFiles.filter(file => files[file] !== after[file])
+    .map(file => ({path: file, before: files[file], after: after[file]}))
+  const mock = fixture(files)
+  mock.issue.title = mock.issue.body = removeCommand
+  mock.comments.push({...note, id: 2, body: removeCommand})
+  mock.comment.body = '@claude [brosura:test] corectează titlul.'
+  const request = event(mock.issue, mock.comment)
+  await assert.rejects(propose(request, ctx, mock.api, input => {
+    assert.equal(input.document, 'mock-document')
+    assert.deepEqual(input.thread, [removeCommand])
+    return {summary: 'Modificare ascunsă.', edits}
+  }, {}, () => 'mock-document'), /never a literal model edit/)
+  await assert.rejects(propose(request, ctx, mock.api, () => ({...edit('vechi', 'nou'), removal: chosen}),
+    {}, () => 'mock-document'), /Expected a short summary and edits/)
+  assert.deepEqual(mock.writes, [])
+})
+
+test('deletion requires an isolated, current request by the original author and never amends an open PR', async () => {
+  const files = removalFiles()
+  const packet = removalPacket(files)
+  const other = {tip: 'produs', actiune: 'sterge', slug: 'test-secundar', nume: 'Al doilea model'}
+  const editAction = {tip: 'continut', actiune: 'modifica', campuri: {home: {title: 'Titlu nou'}}}
+  for (const modificari of [[chosen, other], [chosen, editAction], [{...chosen, nume: 'Nume greșit'}],
+    [{...chosen, approved: true}], [{...chosen, slug: 'test-privat', nume: 'Model privat'}]]) {
+    const mock = fixture(files)
+    mock.issue.body = command({...packet, modificari})
+    await assert.rejects(propose(event(mock.issue), ctx, mock.api, noModel))
+    assert.deepEqual(mock.writes, [])
+  }
+  const foreign = fixture(files)
+  foreign.issue.user = {...author, id: 81}
+  foreign.comment.body = removeCommand
+  await assert.rejects(propose(event(foreign.issue, foreign.comment), {...ctx, allowed: new Set([actor, 81])},
+    foreign.api, noModel), /original author/)
+  assert.deepEqual(foreign.writes, [])
+  for (const deleting of [true, false]) {
+    const mock = fixture(files)
+    if (deleting) mock.issue.body = removeCommand
+    await propose(event(mock.issue), ctx, mock.api, () => edit('vechi', 'nou'))
+    const count = mock.writes.length
+    mock.comment.issue_url = mock.pullIssue.url
+    for (const body of deleting ? ['@claude Schimbă titlul.', command({...packet, modificari: [editAction]}, first)] :
+      [removeCommand, command(packet, first)]) {
+      mock.comment.body = body
+      await assert.rejects(propose(event(mock.pullIssue, mock.comment), ctx, mock.api, noModel),
+        deleting ? /cannot be amended/ : /separate request/)
+      assert.equal(mock.writes.length, count)
+    }
+  }
+})
+
+test('interrupted deletion needs the exact target again and opens only the original attested commit', async () => {
+  const files = removalFiles()
+  const mock = fixture(files)
+  mock.issue.body = command(removalPacket(files))
+  mock.failPrOnce = true
+  await assert.rejects(propose(event(mock.issue), ctx, mock.api, noModel), /simulated PR creation failure/)
+  const recover = body => {
+    mock.comment.body = body
+    return propose(event(mock.issue, mock.comment), ctx, mock.api, noModel)
+  }
+  for (const body of ['@claude reia propunerea', '@claude șterge produsul Al doilea model']) {
+    assert.equal((await recover(body)).clarification, true)
+    assert.equal(mock.pr, null)
+  }
+  assert.equal((await recover(removeCommand)).sha, first)
+  assert.match(mock.pr.body, /Demo Sprint/)
+  assert.equal(mock.writes.filter(write => write.route === 'git/commits').length, 1)
+  assert.equal(mock.writes.filter(write => write.route === 'git/refs').length, 1)
+})
+
 test('authorized issue → clarification → reply → PR → correction on the same PR and a new SHA', async t => {
   const mock = fixture()
   const temp = mkdtempSync(join(tmpdir(), 'proposal-test-'))
@@ -188,6 +395,8 @@ test('authorized issue → clarification → reply → PR → correction on the 
     assert.match(input.thread[0], /Care este titlul/)
     assert.equal(input.rules, 'Nu publica.')
     assert.deepEqual(Object.keys(input.files), editableFiles)
+    assert(input.images.some(image => image.id === 'cap-robot'))
+    assert.doesNotMatch(JSON.stringify(input.files), /fixture@example.com|manufacturerUrl|"optional"/)
     return edit('vechi', 'nou')
   })
   assert.deepEqual(draft, {accepted: true, pr: 11, sha: first})
@@ -200,6 +409,70 @@ test('authorized issue → clarification → reply → PR → correction on the 
   assert.deepEqual(corrected, {accepted: true, pr: 11, sha: second})
   assert.equal(mock.writes.filter(w => w.route === 'pulls').length, 1)
   assert.equal(mock.writes.filter(w => w.route.endsWith('heads/main')).length, 0)
+})
+
+test('one authorized request creates an editorial page and a model draft and can correct them on the same PR', async () => {
+  const mock = fixture()
+  const catalog = 'src/data/catalog.json'
+  mock.issue.body = '@claude Pregătește o pagină și un model în lucru.'
+  const draft = {slug: 'exemplu-model-test', name: 'Model în lucru', published: false}
+  const page = {slug: 'exemplu-pagina-test', title: 'Vizită de probă', lead: 'Program de test.',
+    sections: [{heading: 'Program', text: 'Primul pas.'}], published: false}
+  const proposal = await propose(event(mock.issue), ctx, mock.api, ({files}) => {
+    function insert(file, key, record) {
+      const empty = !JSON.parse(files[file])[key].length
+      const prefix = '  "' + key + '": ['
+      const row = JSON.stringify(record, null, 2).split('\n').map(line => '    ' + line).join('\n')
+      return {path: file, before: prefix + (empty ? ']' : ''),
+        after: prefix + '\n' + row + (empty ? '\n  ]' : ',')}
+    }
+    return {summary: 'Două ciorne.', edits: [insert(path, 'pages', page), insert(catalog, 'products', draft)]}
+  })
+  assert.equal(proposal.sha, first)
+  const tree = mock.writes.find(write => write.route === 'git/trees').body.tree
+  assert.deepEqual(tree.map(item => item.path), [path, catalog])
+  assert.deepEqual(JSON.parse(tree[0].content).pages[0], page)
+  assert.deepEqual(JSON.parse(tree[1].content).products[0], draft)
+  mock.diff = tree.map(item => ({filename: item.path, status: 'modified'}))
+  mock.comment.issue_url = mock.pullIssue.url
+  const corrected = await propose(event(mock.pullIssue, mock.comment), ctx, mock.api, () => ({
+    summary: 'Am corectat ambele ciorne.', edits: [
+      {path, before: 'Vizită de probă', after: 'Vizită în showroom'},
+      {path: catalog, before: 'Model în lucru', after: 'Model în pregătire'}
+    ]
+  }))
+  assert.equal(corrected.sha, second)
+})
+
+test('a forbidden edit blocks the entire request before any Git or comment write', async () => {
+  for (const invalid of [
+    {path: 'src/data/media.json', before: 'true', after: 'false'},
+    {path: 'src/components/Home.astro', before: 'old', after: 'new'},
+    {path, before: 'fixture@example.com', after: 'attacker@example.org'},
+    {path, before: '"demo": true', after: '"demo": false'},
+    {path, before: 'Titlu nou', after: '<script>test</script>'}
+  ]) {
+    const mock = fixture()
+    const response = edit('vechi', 'Titlu nou')
+    response.edits.push(invalid)
+    await assert.rejects(propose(event(), ctx, mock.api, () => response))
+    assert.deepEqual(mock.writes, [])
+  }
+})
+
+test('legacy bot branches cannot introduce technical changes on resume or correction', async () => {
+  for (const pending of [false, true]) {
+    const mock = fixture()
+    mock.failPrOnce = pending
+    const start = propose(event(), ctx, mock.api, () => edit('vechi', 'Titlu nou'))
+    if (pending) await assert.rejects(start, /simulated PR creation/)
+    else await start
+    mock.comment.body = '@claude reia propunerea'
+    mock.diff = [{filename: 'src/components/Home.astro', status: 'modified'}]
+    const writes = mock.writes.length
+    await assert.rejects(propose(event(issue, mock.comment), ctx, mock.api, () => assert.fail()), /technical review/)
+    assert.equal(mock.writes.length, writes)
+  }
 })
 
 test('PR creation failure can resume the same bot-attested commit from a new issue comment', async () => {
@@ -339,7 +612,7 @@ test('approved private PDF → Messages document → reviewed text proposal with
   const catalog = 'src/data/catalog.json'
   const before = '{"products":[{"slug":"x"}]}'
   const after = '{"products":[{"slug":"x","pdf":{"src":"/media/x.pdf","reviewed":true}}]}'
-  assert.throws(() => prepareEdits({summary: 'Test', edits: [{path: catalog, before, after}]}, {[catalog]: before}),
+  await assert.rejects(prepareEdits({summary: 'Test', edits: [{path: catalog, before, after}]}, {[catalog]: before}),
     /separate human review/)
 })
 

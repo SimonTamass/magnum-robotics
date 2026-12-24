@@ -1,8 +1,30 @@
 # Ghidul editorului MAGNUM
 
-Acest ghid descrie fluxul de lucru după conectarea organizației MAGNUM și a serviciului Claude. Site-ul public funcționează independent de acest serviciu. Instrucțiunile de implementare sunt în [PIPELINE.md](PIPELINE.md). Un editor nu are nevoie de acces la server sau la baza de date a solicitărilor.
+## Direct în conversație
 
-## De la cerere la publicare
+Deschide dosarul editorial separat în Claude Code, Codex sau alt asistent autorizat. [Instrucțiunile din pachet](../ops/editor-chat/README.md) explică și varianta prin atașamente. Nu ai nevoie de consolă, acces la site sau cont de administrare. Spune ce dorești în română.
+
+> Pregătește pagina „Prima demonstrație în depozit” pentru previzualizarea site-ului. Scrie două secțiuni despre traseu și opriri. Propune titlul pentru Google și adaugă „Demonstrații” în meniu.
+
+> Păstrează adresa paginii. Scurtează introducerea și folosește un exemplu de transport între recepție și rafturi. În formularul de demonstrație cere detalii despre obstacole.
+
+> Adaugă un produs nou ca schiță. Numele de probă este Demo Sprint. Voi trimite fișa și imaginea mai târziu. Spune-mi ce date mai sunt necesare.
+
+Asistentul pregătește `propunere.json`. Deschide `previzualizare.html` din pachetul original și alege fișierul. Vezi o machetă și diferențele. Corectează în același fir. Trimite doar JSON-ul pe canalul privat aprobat pentru verificarea și previzualizarea site-ului complet. O schiță nu apare pe site. Cere includerea în site după ce ai confirmat conținutul. Orice modificare rămâne o propunere până la decizia pe ultima versiune verificată.
+
+## Ștergerea unui produs
+
+Poți cere în chat ștergerea unui model din catalog. Folosește o propunere separată și verifică numele, pagina actuală și redirecționarea. Dacă ai mai multe modele cu același nume, precizează adresa. În integrarea privată, autorul poate scrie într-un Issue gol sau într-un comentariu nou pe propria cerere, înainte de crearea unui PR, un singur mesaj ca în exemplul fictiv de mai jos.
+
+> @claude Șterge produsul Demo Sprint
+
+Când denumirea apare de mai multe ori, scrie și identificatorul, de exemplu `@claude șterge produsul demo-sprint "Demo Sprint"`. În acest caz serviciul verifică direct cererea și catalogul. Nu combină ștergerea cu alte modificări. Dacă ai ales alt model, închide propunerea și deschide o cerere nouă.
+
+După aprobare și lansare, fișa dispare din catalog, căutare, comparații, selecția din formular și harta site-ului. Adresa veche duce la lista de roboți. Imaginile partajate și solicitările înregistrate anterior rămân intacte. Pentru retragerea materialelor atașate este necesară verificarea operatorului.
+
+## Prin GitHub Issues după conectarea serviciilor MAGNUM
+
+Site-ul public funcționează independent de Claude. [PIPELINE.md](PIPELINE.md) descrie configurarea privată și activarea la MAGNUM. Nu deschide cereri interne în proiectul demonstrativ public.
 
 1. Intră cu propriul cont autorizat în repository-ul privat de dezvoltare, deschide Issues și alege cererea pentru Claude. Scrie în română. Menționează @claude, pagina sau adresa exactă, textul dorit, ce rămâne neschimbat, sursa informației și criteriul de verificare. Nu pune în discuție date de clienți, baze de date, secrete sau parole.
 2. Pentru clarificare răspunde în același fir cu un comentariu nou care începe cu `@claude `. Dacă există deja o propunere, răspunde în acea propunere. Așteaptă noul rezumat și verificările. Nu edita un comentariu vechi pentru a lua o decizie nouă.

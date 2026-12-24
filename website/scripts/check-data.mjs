@@ -146,14 +146,20 @@ export function checkCatalog(data, media, mode = 'local') {
     const path = item.slug;
     assert(path !== 'categorie', 'Reserved product slug: categorie');
     boolean(item.published, path + '.published');
-    boolean(item.featured, path + '.featured');
-    assert(categories.has(item.category), 'Unknown category for ' + path);
+    // Keep an incomplete brochure in an explicitly unpublished draft. Any
+    // field already supplied must still meet the normal validation rules.
+    if (item.published || item.featured !== undefined) boolean(item.featured, path + '.featured');
+    if (item.published || item.category !== undefined || item.subcategory !== undefined) {
+      assert(categories.has(item.category), 'Unknown category for ' + path);
+    }
     if (item.subcategory !== undefined) {
       assert(categories.get(item.category).has(item.subcategory), 'Invalid subcategory for ' + path);
     }
-    text(item.summary, path + '.summary');
-    text(item.type, path + '.type', 160);
-    assert(!item.type.includes('|'), 'Invalid separator in ' + path + '.type');
+    if (item.published || item.summary !== undefined) text(item.summary, path + '.summary');
+    if (item.published || item.type !== undefined) {
+      text(item.type, path + '.type', 160);
+      assert(!item.type.includes('|'), 'Invalid separator in ' + path + '.type');
+    }
     if (item.description !== undefined) text(item.description, path + '.description', 20000);
     if (item.manufacturerUrl !== undefined) manufacturerPage(item.manufacturerUrl, path + '.manufacturerUrl');
     optionalFields(item);
@@ -168,10 +174,10 @@ export function checkCatalog(data, media, mode = 'local') {
     const { specs = [], gallery = [] } = item;
     // Do not copy a hidden identifier into a free-form field under an unrelated label.
     const group = data.categories.find(row => row.slug === item.category);
-    const child = group.subcategories?.find(row => row.slug === item.subcategory);
+    const child = group?.subcategories?.find(row => row.slug === item.subcategory);
     const hidden = new Set(identifiers.flatMap(key => {
       const field = item.optional?.[key];
-      if (!field?.value || (field.visible && group.visibility?.[key] !== false && child?.visibility?.[key] !== false)) return [];
+      if (!field?.value || (group && field.visible && group.visibility?.[key] !== false && child?.visibility?.[key] !== false)) return [];
       return [field.value.normalize('NFKC').toLowerCase()];
     }));
     for (const spec of list(specs, path + '.specs', row => row?.label)) {
@@ -182,8 +188,10 @@ export function checkCatalog(data, media, mode = 'local') {
       // These values have publication flags and must not bypass them via a free-form row.
       assert(!isGatedLabel(spec.label), 'Use optional fields for gated specifications in ' + path);
     }
-    photo(item.image, path + '.image', item.published);
-    assert(media[item.image].widths.includes(320), 'Expected a 320px thumbnail for ' + path);
+    if (item.published || item.image !== undefined) {
+      photo(item.image, path + '.image', item.published);
+      assert(media[item.image].widths.includes(320), 'Expected a 320px thumbnail for ' + path);
+    }
     const labels = new Set(['Ansamblu']);
     for (const slide of list(gallery, path + '.gallery', row => row?.image)) {
       object(slide, path + '.gallery', ['image', 'label']);
