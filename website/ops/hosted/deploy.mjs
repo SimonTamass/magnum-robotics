@@ -8,6 +8,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {origin, positiveId, revision} from '../policy.mjs';
 import {github, report, required} from '../service.mjs';
 import {activeRevision, assertForward, compareRevisions, inspectPreview} from './preview-status.mjs';
+import {buildReleaseInfo, releaseInfoLine} from './release-info.mjs';
 
 export async function verify(url, sha, fetcher = fetch, wait = delay) {
   // The old Node listener polls the symlink once per second. The first
@@ -68,7 +69,9 @@ async function deploy() {
   const latest = await head();
   if (latest !== sha) return report({skipped: sha, newer: latest});
   const live = await activeRevision(url);
-  await assertForward(live, sha, compareRevisions);
+  const comparison = live === sha ? null : await compareRevisions(live, sha);
+  await assertForward(live, sha, () => comparison);
+  const metadata = releaseInfoLine(buildReleaseInfo(comparison));
   const host = required('SSH_HOST');
   const user = required('SSH_USER');
   const port = positiveId(required('SSH_PORT'));
@@ -88,7 +91,7 @@ async function deploy() {
       '-o', 'ConnectTimeout=15', '-o', 'ServerAliveInterval=15', '-o', 'ServerAliveCountMax=3', user + '@' + host];
     const env = {PATH: process.env.PATH};
     // This host drops SSH_ORIGINAL_COMMAND. The key always invokes the
-    // operator's receiver, which reads a single bounded header from stdin.
+    // operator's receiver, which reads bounded header lines from stdin.
     const transport = [...args, 'magnum-preview-v1'];
     const archive = readFileSync(join(temp, 'hosted.tar.gz'));
     execFileSync('ssh', transport, {
@@ -100,7 +103,7 @@ async function deploy() {
     if (current !== sha) return report({skipped: sha, newer: current});
     assert.equal(await activeRevision(url), live, 'Preview changed during upload');
     const child = spawn('ssh', transport, {env, stdio: ['pipe', 'pipe', 'inherit'], timeout: 120000});
-    child.stdin.write('activate ' + release + '\n');
+    child.stdin.write('activate ' + release + '\n' + metadata);
     const previous = await confirm(child, url, sha, verify, live);
     report({deployed: sha, previous, url});
   } finally {

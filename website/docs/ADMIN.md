@@ -56,9 +56,25 @@ A **Roluri** menüben új szerepköröket állíthatsz össze. Külön adható a
 
 Csak saját jogaidon belül adhatsz hozzáférést. A saját szerepköröd jogosultságait nem módosíthatod. A fiókok letilthatók. Archiválás előtt a szerepkör minden fiókját másik szerepkörbe kell áthelyezni.
 
+## Telepítések és visszatérés az előző kiadásra
+
+Az **Istoricul versiunilor** menü **Publicări** szűrője a szerveren naplózott telepítéseket és visszaállításokat mutatja. A **Toate** listán is megtalálod őket, akkor is, ha csak az adminfelület vagy a szerver kódja változott. A **Site** szűrő a weboldal tartalmi verzióit mutatja.
+
+Nyiss meg egy bejegyzést. Az **Activă** jelöli a jelenlegi kiadást, a **Finalizată** a korábban sikeresen lezárult műveletet, az **Eșuată** a sikertelen próbálkozást. A művelet időpontja mellett külön láthatod a biztonsági mentés idejét és elérhetőségét a **Copie de siguranță** sorban. A **Fără dată înregistrată** azt jelzi, hogy nincs rögzített mentési időpont.
+
+A két verzió azonosítója és a **Fișiere modificate** lista segít áttekinteni a változást. A **listă parțială** jelzésnél csak a fájlok egy része látszik. Ha elérhető a **Compară pe GitHub** hivatkozás, a tárolóhoz hozzáférő felhasználók a kód eltéréseit is megnézhetik.
+
+A **Cont GitHub** a futtatáshoz tartozó fiók, a **Relansată de** az újraindító személy, az **Autori GitHub** pedig a módosítások ismert szerzőit mutatja. Az adminból indított visszaállításnál a **Cont administrator** sorban látod a kezdeményező nevét és azonosítóját. A **Cont MCP** csak akkor jelenik meg, ha a rendszer a művelethez hitelesített MCP-fiókot is kap.
+
+1. **Administrator** szerepkörrel nyisd meg az **Activă** jelzésű bejegyzést.
+2. Válaszd a **Revino la versiunea anterioară** gombot. Csak a szerveren közvetlenül előtte futó kiadásra térhetsz vissza. A gomb akkor jelenik meg, ha a szerver ezt a kiadást visszaállíthatónak jelzi.
+3. Ellenőrizd a két verzióazonosítót, írd be az aktuális jelszavad a **Parola actuală** mezőbe, majd kattints a **Confirmă revenirea** gombra.
+
+A váltás előtt új biztonsági mentés készül. A weboldal, az adminfelület és a szerver kódja együtt vált vissza. Az adatbázis aktuális állapota, a fiókok, a megkeresések, a feltöltések és a beállítások megmaradnak. A GitHubon tárolt kód változatlan marad. A sikeres ellenőrzés után az adminfelület újratöltődik. Régebbi kiadásban még hiányozhat a **Publicări** nézet.
+
 ## Verzió visszaállítása
 
-1. Nyisd meg a **Istoricul versiunilor** menüt, majd válassz szűrőt.
+1. Nyisd meg az **Istoricul versiunilor** menüt, majd válaszd ki a weboldal, a fiókok vagy a szerepkörök szűrőjét.
 2. Kattints a kívánt állapotot tartalmazó bejegyzésre. A részletekben ellenőrizd a szerzőt, az időpontot és a módosított mezőket.
 3. Válaszd a **Restaurează versiunea** gombot. Ellenőrizd az aktuális és a visszaállítandó értékeket, majd erősítsd meg. Csak eltérő, engedélyezett állapotnál jelenik meg ez a gomb.
 4. Frissítsd a megnyitott weboldalt. A művelet új bejegyzést hoz létre, így az előző állapot később ugyanígy újra kiválasztható.
@@ -67,10 +83,10 @@ A fiók és a szerepkör külön állítható vissza. A jelszó nem része a ver
 
 ## Mentés és hatókör
 
-A szerver indításkor menti az új helyi buildet. A külső fájlváltozások szerzője az adminfelületről nem ismert, ezért a mentésnél a **Sistem** név látszik. Az adminfelületen végzett módosításokhoz a felhasználó neve és azonosítója tartozik. A történet az első indítással kezdődik.
+A szerver indításkor menti az új helyi buildet. A **Site** listában az automatikusan rögzített tartalmi verzió szerzője **Sistem**. A telepítés kezdeményezőjét a **Publicări** bejegyzésben keresd. Az adminfelületen végzett módosításokhoz a felhasználó neve és azonosítója tartozik.
 
 A főoldal bevezetőjének mentése azonnal látszik a helyi változatban. Ugyanazon build újraindítása megőrzi a kiválasztott állapotot. Eltérő build indításakor az új változat lesz aktív, az előző továbbra is visszaállítható. A helyi szerkesztés és visszaállítás érintetlenül hagyja a forrásfájlokat és a Git-előzményeket. Az éles oldal publikálását és visszaállítását továbbra is a [jóváhagyási és kiadási folyamat](OPERATIONS.md) kezeli.
 
 Az alapértelmezett helyi adatbázis a `website/.local-private/admin.sqlite`. A Windows-indító ugyanezt használja. Egyedi futtatáskor az `ADMIN_DATA_DIR`, ennek hiányában az `INQUIRY_DATA_DIR` határozza meg a mappát. Egy adatbázist egyszerre egy szerverrel használj. A mentett verziók helyet foglalnak, automatikus törlés nincs. Biztonsági másolathoz állítsd le a szervert, majd a fájlt védd a fiókadatoknak megfelelően. A megkeresések adatbázisa külön mentendő.
 
-A tesztfiókok elkülönített, ideiglenes adatbázisban futnak. A szerveroldali ellenőrzés az `npm test` része, a felület próbája helyi build után az `npm run test:admin` paranccsal fut. A tesztoldalhoz a [telepítési útmutató](../ops/hosted/README.md) tartozik.
+A tesztfiókok elkülönített, ideiglenes adatbázisban futnak. A szerveroldali ellenőrzés az `npm test` része, a felület próbája helyi build után az `npm run test:admin` paranccsal fut. A `node scripts/deployment-browser.mjs` a telepítési előzményeket és a megerősítést tesztadatokkal, tényleges visszaállítás nélkül ellenőrzi. A tesztoldalhoz a [telepítési útmutató](../ops/hosted/README.md) tartozik.

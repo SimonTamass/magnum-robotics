@@ -1,7 +1,7 @@
 // Single-tenant preview on a shared Apache host. No public TCP listener.
 import {readFileSync, realpathSync} from 'node:fs';
 import {resolve} from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath,pathToFileURL} from 'node:url';
 import {createInquiries} from '../../server/inquiries/index.mjs';
 import {makeServer} from '../../server/site.mjs';
 
@@ -11,7 +11,9 @@ const release = JSON.parse(readFileSync(resolve(root,'dist/.release.json'),'utf8
 if (release.mode !== 'preview' || !release.local || !release.origin.startsWith('https://')) {
   throw Error('A hosted preview build is required');
 }
+const {releaseHistory} = await import(pathToFileURL(resolve('guard/rollback.mjs')));
 const env = {
+  RELEASE_HISTORY:releaseHistory,
   SITE_MODE:'preview', SITE_URL:release.origin, ADMIN_HOSTED:'1',
   INQUIRY_RELAY:'loopback', MAIL_FROM:process.env.MAIL_FROM,
   RELEASE_SHA:readFileSync(resolve(root,'REVISION'),'utf8').trim(),

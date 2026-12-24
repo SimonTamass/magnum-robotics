@@ -14,11 +14,14 @@ const decode = row => row && ({
   ...row, before: JSON.parse(row.before), after: JSON.parse(row.after),
   changes: JSON.parse(row.changes), passwordChanged: !!row.passwordChanged
 });
-const actions = ['setup','login','register','logout','approve','reject','user','role','site','password','restore','analytics','notifications'];
+const actions = ['setup','login','register','logout','approve','reject','user','role','site','password','restore','rollback','analytics','notifications'];
 const same = (a,b) => JSON.stringify(a) === JSON.stringify(b);
+const fullSha = value => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value);
+const canRollback = me => me.role===owner && me.permissions.includes('history') && me.permissions.includes('restore');
 
 export function openAdmin({root,env,base,inquiries,initial,compressible}) {
   const hosted = env.SITE_MODE === 'preview' && env.ADMIN_HOSTED === '1';
+  const releases = hosted && env.RELEASE_HISTORY;
   const loopback = ['127.0.0.1','localhost','[::1]'];
   check(hosted ? base.protocol === 'https:' && base.href === base.origin+'/' && base.origin === initial.release.origin &&
     !loopback.includes(base.hostname) && /^[a-f0-9]{64}$/.test(env.ADMIN_SETUP_SHA256 || '') && !!env.ADMIN_DATA_DIR :
@@ -76,8 +79,25 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
     });
   } catch (error) { db.close(); throw error; }
 
-  function displayRevision(row) {
+  const lastDeployment = db.prepare(`SELECT id FROM revisions WHERE kind='deployment'
+    AND json_extract(after,'$.status')='success' ORDER BY id DESC LIMIT 1`);
+  function deploymentInfo(entry,me) {
+    const info = releases?.describe?.(entry);
+    const active = info?.active===true && entry.after.status==='success' && lastDeployment.get()?.id===entry.id &&
+      fullSha(env.RELEASE_SHA) && entry.after.sha===env.RELEASE_SHA;
+    const restorable = active && canRollback(me) && typeof releases.rollback==='function' &&
+      fullSha(info.restoreTarget) && info.restoreTarget===entry.after.previous;
+    return {active,backupAvailable:info?.backupAvailable===true,restoreTarget:restorable ? info.restoreTarget : null};
+  }
+
+  function displayRevision(row,me) {
     const entry = decode(row);
+    if (entry.kind==='deployment') {
+      // Private paths, integrity digests and backup names stay on the server.
+      const info = deploymentInfo(entry,me);
+      const visible = data => data && Object.fromEntries(Object.entries(data).filter(([key])=>!key.startsWith('_')));
+      return {...entry,...info,before:visible(entry.before),after:visible(entry.after)};
+    }
     if (entry.actorId===null) entry.actor='Sistem';
     if (entry.kind==='role') {
       entry.before=auth.displayRole(entry.before);
@@ -103,17 +123,51 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
     if (can('history')) {
       const kind = query.get('kind') || '';
       const offset = Number(query.get('offset') || 0);
-      check(['','role','user','site','settings','notifications'].includes(kind) && Number.isSafeInteger(offset) && offset >= 0,'Filtru nevalid.',400);
+      check(['','role','user','site','settings','notifications','deployment'].includes(kind) && Number.isSafeInteger(offset) && offset >= 0,'Filtru nevalid.',400);
       const rows = db.prepare(`SELECT r.*,
         (SELECT max(id) FROM revisions WHERE kind=r.kind AND entity=r.entity) AS latest
         FROM revisions r WHERE (?='' OR kind=?)
-        AND (kind='site' OR (kind='user' AND ?) OR (kind='role' AND ?) OR (kind='settings' AND ?)
+        AND (kind IN ('site','deployment') OR (kind='user' AND ?) OR (kind='role' AND ?) OR (kind='settings' AND ?)
           OR (kind='notifications' AND ?))
-        ORDER BY id DESC LIMIT 21 OFFSET ?`).all(kind,kind,+can('users'),+can('roles'),+can('settings'),+(me.role===owner),offset);
-      result.history = rows.slice(0,20).map(displayRevision);
+        ORDER BY stamp DESC,id DESC LIMIT 21 OFFSET ?`).all(kind,kind,+can('users'),+can('roles'),+can('settings'),+(me.role===owner),offset);
+      result.history = rows.slice(0,20).map(row=>displayRevision(row,me));
       result.more = rows.length > 20;
     }
     return result;
+  }
+
+  let rollbackPending = false;
+  async function rollback(input,token) {
+    const caller = auth.session(token);
+    check(caller,'Autentifică-te din nou.',401);
+    check(releases && canRollback(caller));
+    check(Object.keys(input).every(key=>['id','version','current'].includes(key)) &&
+      Number.isSafeInteger(input.id) && input.id>0 && Number.isSafeInteger(input.version),
+      'Cerere de restaurare nevalidă.',422);
+    const {verified} = await auth.prepare('rollback',input,token);
+    const request = transaction(() => {
+      auth.recheck(verified);
+      const me = auth.session(token);
+      check(me && me.id===verified.id,'Autentifică-te din nou.',401);
+      check(canRollback(me));
+      check(!rollbackPending && input.version===head(),'Reîncarcă istoricul și verifică versiunea activă.',409);
+      const row = decode(db.prepare("SELECT * FROM revisions WHERE id=? AND kind='deployment'").get(input.id));
+      const target = row && deploymentInfo(row,me).restoreTarget;
+      check(target,'Versiunea anterioară nu mai este disponibilă.',409);
+      return {actor:{id:me.id,name:me.name},target};
+    });
+    // The operator owns the switch. Snapshotting the database requires the
+    // transaction above to finish before handing off to the protected process.
+    rollbackPending = true;
+    try {
+      const revision = await releases.rollback({id:input.id,version:input.version,actor:request.actor,currentSha:env.RELEASE_SHA});
+      if (revision!==request.target) throw Error('Unexpected release');
+      return revision;
+    } catch {
+      throw new Problem(503,'Restaurarea nu a fost confirmată. Reîncarcă istoricul și verifică versiunea activă.');
+    } finally {
+      rollbackPending = false;
+    }
   }
 
   async function mutate(action, input, token) {
@@ -155,6 +209,7 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
         check(input.id,'Alege o versiune.',422);
         const prior = decode(db.prepare('SELECT * FROM revisions WHERE id=?').get(input.id));
         check(prior,'Versiune necunoscută.',404);
+        check(prior.kind!=='deployment','Folosește acțiunea de restaurare din istoricul publicărilor.');
         kind = prior.kind;
         data = prior.after;
         source = prior.id;
@@ -249,6 +304,7 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
       check(origin === expected);
       const {input,status} = await parseBody(req);
       check(!status && input && typeof input === 'object' && !Array.isArray(input),'Date nevalide.',status || 400);
+      if (action==='rollback') return reply(200,{ok:true,revision:await rollback(input,token)});
       const updated = await mutate(action,input,token);
       if (action==='register') return reply(200,{ok:true,reference:updated.reference});
       if (updated !== undefined) res.setHeader('Set-Cookie',
