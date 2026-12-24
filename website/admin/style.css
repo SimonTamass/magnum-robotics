@@ -418,7 +418,7 @@ details small{overflow-wrap:anywhere}
   .filters{padding:14px}
   .filters button{padding:9px}
   .list .heading{align-items:flex-start;flex-direction:column}
-  .search{width:100%}
+  .list .search{width:100%}
   .model img{height:75px}
   .model>span{width:78px}
   .event .revision{display:none}

@@ -48,11 +48,11 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
   function record(actor, kind, {before,after}, source = null, passwordChanged = false) {
     // A changed build on disk can coincide with a version restored manually.
     // Still record that import so the next restart can identify the disk build.
-    check(!actor || !same(before,after) || passwordChanged,'Nincs menthető változás.',422);
+    check(!actor || !same(before,after) || passwordChanged,'Nu există modificări de salvat.',422);
     const changes = kind === 'site' ? site.changes(before,after) : null;
     db.prepare(`INSERT INTO revisions
       (kind,entity,actorId,actor,stamp,before,after,source,passwordChanged,changes)
-      VALUES (?,?,?,?,?,?,?,?,?,?)`).run(kind,after.id ?? 1,actor?.id ?? null,actor?.name ?? 'Rendszer',Date.now(),
+      VALUES (?,?,?,?,?,?,?,?,?,?)`).run(kind,after.id ?? 1,actor?.id ?? null,actor?.name ?? 'Sistem',Date.now(),
         JSON.stringify(before),JSON.stringify(after),source,+passwordChanged,JSON.stringify(changes));
   }
 
@@ -76,6 +76,16 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
     });
   } catch (error) { db.close(); throw error; }
 
+  function displayRevision(row) {
+    const entry = decode(row);
+    if (entry.actorId===null) entry.actor='Sistem';
+    if (entry.kind==='role') {
+      entry.before=auth.displayRole(entry.before);
+      entry.after=auth.displayRole(entry.after);
+    }
+    return entry;
+  }
+
   function state(token, query, total) {
     const me = auth.session(token);
     if (!me) return {setup:auth.empty(),...(hosted ? {setupRequiresToken:true, environment:'hosted'} : {})};
@@ -89,18 +99,18 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
     if (me.role===owner) result.notifications = {recipient:notificationRecipient(),available:Boolean(inquiries.notificationsAvailable)};
     if (can('users')) result.users = auth.users();
     if (me.role===owner && can('users')) result.registrations = auth.registrations();
-    if (can('roles') || can('users')) result.roles = auth.roles();
+    if (can('roles') || can('users')) result.roles = auth.roles().map(auth.displayRole);
     if (can('history')) {
       const kind = query.get('kind') || '';
       const offset = Number(query.get('offset') || 0);
-      check(['','role','user','site','settings','notifications'].includes(kind) && Number.isSafeInteger(offset) && offset >= 0,'Hibás szűrő.',400);
+      check(['','role','user','site','settings','notifications'].includes(kind) && Number.isSafeInteger(offset) && offset >= 0,'Filtru nevalid.',400);
       const rows = db.prepare(`SELECT r.*,
         (SELECT max(id) FROM revisions WHERE kind=r.kind AND entity=r.entity) AS latest
         FROM revisions r WHERE (?='' OR kind=?)
         AND (kind='site' OR (kind='user' AND ?) OR (kind='role' AND ?) OR (kind='settings' AND ?)
           OR (kind='notifications' AND ?))
         ORDER BY id DESC LIMIT 21 OFFSET ?`).all(kind,kind,+can('users'),+can('roles'),+can('settings'),+(me.role===owner),offset);
-      result.history = rows.slice(0,20).map(decode);
+      result.history = rows.slice(0,20).map(displayRevision);
       result.more = rows.length > 20;
     }
     return result;
@@ -111,9 +121,9 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
     if (hosted && action === 'setup') {
       check(typeof input.setupToken === 'string' && timingSafeEqual(
         createHash('sha256').update(input.setupToken.trim()).digest(), Buffer.from(env.ADMIN_SETUP_SHA256,'hex')
-      ),'Érvénytelen beállítási kód.',403);
+      ),'Cod de configurare nevalid.',403);
     }
-    check(!Object.hasOwn(input,'id') || (Number.isSafeInteger(input.id) && input.id > 0),'Érvénytelen azonosító.',422);
+    check(!Object.hasOwn(input,'id') || (Number.isSafeInteger(input.id) && input.id > 0),'Identificator nevalid.',422);
     const {verified,applicant,password} = await auth.prepare(action,input,token);
     let next;
     const updated = transaction(() => {
@@ -121,14 +131,14 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
       if (action === 'login') return auth.issue(verified.id,token);
       if (action === 'register') return auth.register(applicant,password);
       if (action === 'setup') {
-        check(auth.empty(),'A rendszergazdai fiók már létezik.',409);
+        check(auth.empty(),'Contul de administrator există deja.',409);
         const first = auth.saveUser(null,{name:input.name,email:input.email,role:owner,active:true},password,true);
         record(first.after,'user',first);
         return auth.issue(first.after.id,token);
       }
       const me = auth.session(token);
-      check(me,'Jelentkezz be újra.',401);
-      check(input.version === head(),'Közben más is módosított adatot. Frissítsd az oldalt, és ellenőrizd a változást.',409);
+      check(me,'Autentifică-te din nou.',401);
+      check(input.version === head(),'Datele au fost modificate între timp. Reîncarcă pagina și verifică modificările.',409);
       if (action==='approve' || action==='reject') {
         const profile = auth.review(me,input,action==='approve');
         if (profile) record(me,'user',profile);
@@ -142,9 +152,9 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
       let kind = action === 'analytics' ? 'settings' : action, data = input, source = null;
       if (action === 'restore') {
         check(me.permissions.includes('history') && me.permissions.includes('restore'));
-        check(input.id,'Válassz verziót.',422);
+        check(input.id,'Alege o versiune.',422);
         const prior = decode(db.prepare('SELECT * FROM revisions WHERE id=?').get(input.id));
-        check(prior,'Ismeretlen verzió.',404);
+        check(prior,'Versiune necunoscută.',404);
         kind = prior.kind;
         data = prior.after;
         source = prior.id;
@@ -152,8 +162,8 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
       if (kind === 'site') {
         check(me.permissions.includes('site'));
         const before = latestSite().after;
-        if (!source) check(before.intro !== null,'Ez a változat nem szerkeszthető.',409);
-        const after = source ? data : {...before,intro:field(data.intro,500,'Bevezető')};
+        if (!source) check(before.intro !== null,'Această versiune nu poate fi editată.',409);
+        const after = source ? data : {...before,intro:field(data.intro,500,'Introducere')};
         record(me,kind,{before,after},source);
         next = site.load(after,active);
       } else if (kind === 'user') {
@@ -171,7 +181,7 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
         const {recipient} = data;
         check(Object.keys(data).every(key=>key==='recipient' || key==='version') &&
           (recipient==='' || (validEmail(recipient) && !/[\r\n]/.test(recipient))),
-          'Egyetlen érvényes e-mail-címet adj meg. A kikapcsoláshoz hagyd üresen.',422);
+          'Introdu o singură adresă de e-mail validă. Pentru dezactivare, lasă câmpul gol.',422);
         const before = {recipient:notificationRecipient()};
         db.prepare('UPDATE notification_settings SET recipient = ? WHERE id = 1').run(recipient);
         record(me,kind,{before,after:{recipient}},source);
@@ -208,17 +218,17 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
       check(tunnel || (host === base.host && (hosted ?
         !req.socket.remoteAddress && req.headers['x-magnum-transport'] === 'https' :
         ['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress))),
-        'Használd a beállított biztonságos címet.');
+        'Folosește adresa securizată configurată.');
       if (path === '/admin') { res.writeHead(308,{Location:'/admin/'}); return res.end(); }
       const asset = assets.get(path);
       if (asset) {
-        check(['GET','HEAD'].includes(req.method),'Érvénytelen kérés.',405);
+        check(['GET','HEAD'].includes(req.method),'Cerere nevalidă.',405);
         const [file,type] = asset;
         const bytes = await readFile(type === 'font/woff2' ? file : join(root,'admin',file));
         res.writeHead(200,{'Content-Type':type});
         return res.end(bytes);
       }
-      check(path.startsWith('/admin/api/'),'Ismeretlen művelet.',404);
+      check(path.startsWith('/admin/api/'),'Acțiune necunoscută.',404);
       check(!from || from === 'same-origin' || from === 'none');
       check(!origin || origin === expected);
       const token = (req.headers.cookie || '').split(/;\s*/).find(s=>s.startsWith(cookie+'='))?.slice(cookie.length+1) || '';
@@ -228,17 +238,17 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
       }
       if (path === '/admin/api/analytics' && req.method === 'GET') {
         const me = auth.session(token);
-        check(me,'Jelentkezz be újra.',401);
+        check(me,'Autentifică-te din nou.',401);
         check(me.permissions.includes('analytics'));
         const days = new URL(req.url,base).searchParams.get('days') || '7';
         return reply(200,await metrics.report(Number(days)));
       }
       const action = path.slice('/admin/api/'.length);
-      check(actions.includes(action),'Ismeretlen művelet.',404);
-      check(req.method === 'POST','Érvénytelen kérés.',405);
+      check(actions.includes(action),'Acțiune necunoscută.',404);
+      check(req.method === 'POST','Cerere nevalidă.',405);
       check(origin === expected);
       const {input,status} = await parseBody(req);
-      check(!status && input && typeof input === 'object' && !Array.isArray(input),'Érvénytelen adatok.',status || 400);
+      check(!status && input && typeof input === 'object' && !Array.isArray(input),'Date nevalide.',status || 400);
       const updated = await mutate(action,input,token);
       if (action==='register') return reply(200,{ok:true,reference:updated.reference});
       if (updated !== undefined) res.setHeader('Set-Cookie',
@@ -247,7 +257,7 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
     } catch (error) {
       if (error instanceof Problem) return reply(error.status,{error:error.message});
       console.error('[admin] request failed',error.code || error.name);
-      return reply(500,{error:'A művelet sikertelen. Ellenőrizd a szervert.'});
+      return reply(500,{error:'Acțiunea a eșuat. Verifică serverul.'});
     }
   }
   return {handle,metrics,notificationRecipient,current:()=>active,close:()=>db.close()};

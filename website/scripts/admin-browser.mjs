@@ -93,12 +93,20 @@ await testApp(async ({launch,release})=>{
   assert.equal(await page.evaluate(async ({origin,password})=>{
     if (location.origin!==origin || location.hostname!=='127.0.0.1') throw Error('Expected local test server');
     const response=await fetch('/admin/api/setup',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({name:'Kovács Anna',email:'admin@example.test',password})});
+      body:JSON.stringify({name:'Ana Șerban',email:'admin@example.test',password})});
     return response.status;
   },{origin,password:secret}),200);
   await page.reload();
   await page.waitForSelector('.stats');
-  assert.equal(await page.getAttribute('html','lang'),'hu');
+  assert.equal(await page.getAttribute('html','lang'),'ro');
+  assert.deepEqual((await page.locator('nav a').allTextContents()).map(s=>s.trim()),
+    ['Prezentare generală','Statistici','Utilizatori','Roluri','Istoricul versiunilor']);
+  assert.equal(await page.textContent('.profile small'),'Administrator');
+  await click('profile');
+  assert.equal(await page.textContent('#modal-heading'),'Contul meu');
+  await click('show');
+  assert.equal(await page.getAttribute('dialog .reveal','aria-label'),'Ascunde parola');
+  await click('close');
   await capture('overview');
   // Only fictional recipients on this isolated server. No outbound delivery.
   const firstRecipient = 'inbox@example.test';
@@ -109,17 +117,19 @@ await testApp(async ({launch,release})=>{
     if (!before) {
       await fill('recipient','incomplete-address');
       assert(await page.locator('[name=recipient]').evaluate(input=>!input.checkValidity()));
+      assert.equal(await page.locator('[name=recipient]').evaluate(input=>input.validationMessage),
+        'Introdu o adresă de e-mail validă.');
       assert(await page.isVisible('form[data-form=notifications] .hint'));
     }
     await fill('recipient',after);
     if (after===firstRecipient) await capture('notifications-settings');
     await submit();
     await page.waitForSelector('dialog',{state:'hidden'});
-    assert.equal(await page.textContent('.notifications .flag'),after?'Küldés szünetel':'Kikapcsolva');
+    assert.equal(await page.textContent('.notifications .flag'),after?'Trimitere suspendată':'Dezactivat');
     if (after) assert.equal(await page.textContent('.notifications bdi'),after);
     else assert.equal(await page.locator('.notifications bdi').count(),0);
   };
-  assert.equal(await page.textContent('.notifications .flag'),'Kikapcsolva');
+  assert.equal(await page.textContent('.notifications .flag'),'Dezactivat');
   await setRecipient('',firstRecipient);
   await setRecipient(firstRecipient,nextRecipient);
   await page.reload();
@@ -185,6 +195,7 @@ await testApp(async ({launch,release})=>{
   assert.equal(await page.locator('.daily tbody tr').count(),30);
   const csv = decodeURIComponent((await page.locator('.daily a').getAttribute('href')).split(',')[1]);
   assert.equal(csv.split('\r\n').length,31);
+  assert.equal(csv.split('\r\n')[0],'\ufeffData (UTC);Vizualizări;Solicitări');
   assert(csv.endsWith(';3;0'));
   for (const width of [390,320]) {
     await page.setViewportSize({width,height:844});
@@ -206,20 +217,21 @@ await testApp(async ({launch,release})=>{
   await page.click('[href="#history"]');
   await click('filter/settings');
   await page.waitForSelector('[aria-pressed=true][data-action="filter/settings"]');
-  await page.fill('.revisions input','Kovács');
+  await page.fill('.revisions input','șerban');
   assert.equal(await page.locator('.event:visible').count(),1);
   await page.fill('.revisions input','');
   await page.locator('.event').last().click();
   await page.click('dialog [data-action^="confirm/"]');
-  assert.equal(await page.textContent('dialog .diff ins'),'Kikapcsolva');
+  assert.equal(await page.textContent('dialog .diff ins'),'Dezactivat');
   await submit();
   await page.waitForSelector('dialog',{state:'hidden'});
   await page.click('[href="#analytics"]');
   await page.waitForSelector('.tracking');
-  assert.equal(await page.textContent('.tracking .flag'),'Kikapcsolva');
+  assert.equal(await page.textContent('.tracking .flag'),'Dezactivat');
   await page.click('[href="#roles"]');
   await click('role');
-  await fill('name','Tartalomfelelős');
+  assert.equal(await page.textContent('dialog legend'),'Permisiuni');
+  await fill('name','Responsabil de conținut');
   await page.check('[value="site"]');
   await page.check('[value="settings"]');
   assert(await page.locator('[value="analytics"]').isChecked());
@@ -228,12 +240,23 @@ await testApp(async ({launch,release})=>{
   await submit();
   await page.waitForSelector('dialog',{state:'hidden'});
   await capture('roles');
+  for (const section of ['roles','history']) {
+    await page.click('[href="#'+section+'"]');
+    await page.waitForSelector('nav [aria-current][href="#'+section+'"]');
+    await page.setViewportSize({width:320,height:844});
+    if (section==='history') {
+      assert(await page.locator('.revisions').evaluate(field=>
+        field.getBoundingClientRect().right<=field.closest('.panel').getBoundingClientRect().right));
+    }
+    await capture(section+'-320',false);
+    await page.setViewportSize({width:1440,height:940});
+  }
   await page.click('[href="#users"]');
   await click('user');
-  await fill('name','Teszt Elek');
+  await fill('name','Radu Ionescu');
   await fill('email','editor@example.test');
   await fill('password',secret);
-  await page.selectOption('select',{label:'Tartalomfelelős'});
+  await page.selectOption('select',{label:'Responsabil de conținut'});
   await submit();
   await page.waitForSelector('.person:nth-of-type(3)');
   await capture('users');
@@ -289,7 +312,7 @@ await testApp(async ({launch,release})=>{
       await page.click('dialog [data-action^="reject/"]');
       await page.waitForSelector('dialog [data-form="reject"]');
     } else {
-      await page.selectOption('dialog select',{label:'Megtekintő'});
+      await page.selectOption('dialog select',{label:'Observator'});
       await capture('register-approval');
     }
     await submit();
@@ -302,6 +325,7 @@ await testApp(async ({launch,release})=>{
   await applicant.click('form .primary');
   await applicant.waitForSelector('.stats');
   assert.equal(await applicant.locator('nav a').count(),1);
+  assert.equal(await applicant.textContent('.profile small'),'Observator');
   assert.equal(await applicant.locator('[data-action=site]').count(),0);
   assert.equal(await applicant.locator('.notifications, [data-action=notifications]').count(),0);
   assert(!(await applicant.textContent('body')).includes(nextRecipient));

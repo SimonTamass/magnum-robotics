@@ -41,14 +41,14 @@ export function analytics({db, base, inquiries, current}) {
   // The caller records the revision inside the same write transaction.
   function save(value) {
     check(typeof value === 'string' && (value === '' || validId.test(value)),
-      'GA4 mérési azonosítót adj meg, például G-ABC123DEF4. A kikapcsoláshoz hagyd üresen.',422);
+      'Introdu un ID de măsurare GA4, de exemplu G-ABC123DEF4. Pentru dezactivare, lasă câmpul gol.',422);
     const before = setting();
     db.prepare('UPDATE analytics_settings SET measurementId = ? WHERE id = 1').run(value);
     return {before, after: setting()};
   }
 
   async function report(count = 7) {
-    check(count === 7 || count === 30, 'Az időszak 7 vagy 30 nap lehet.', 400);
+    check(count === 7 || count === 30, 'Alege o perioadă de 7 sau 30 de zile.', 400);
     const today = dayNumber(), start = today - count + 1;
     prune(today);
     const days = Array.from({length: count}, (_, index) => ({

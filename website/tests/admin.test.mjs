@@ -1,5 +1,6 @@
 import test, {describe} from 'node:test';
 import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
 import { once } from 'node:events';
 import { randomUUID, createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -199,13 +200,16 @@ describe('Admin', {concurrency: 3}, () => {
     assert.equal((await send('/admin/api/setup',owner,{Origin:'https://example.test'})).status,403);
     assert.equal((await send('/admin/api/setup',owner,{'Content-Type':'text/plain'})).status,415);
     assert.equal((await send('/admin/api/state',null,{Host:'bad.test'})).status,403);
-    await a.api('setup',{...owner,password:'short'},422);
+    assert.equal((await a.api('setup',{...owner,password:'short'},422)).error,
+      'Parola trebuie să conțină între 12 și 256 de caractere.');
     await a.api('setup',owner);
     await b.api('setup',owner,409);
     await b.api('site',{intro:'bad'},401);
     await b.api('login',owner);
     const snapshot = await a.state();
     assert.equal(snapshot.me.role,1);
+    assert.deepEqual(snapshot.roles.map(role=>role.name),['Administrator','Editor','Observator']);
+    assert.equal(snapshot.permissions.users,'Gestionarea utilizatorilor');
     assert.equal(snapshot.site.total,7);
     assert(!JSON.stringify(snapshot).includes(owner.password));
     assert(!Object.hasOwn(snapshot.users[0],'password'));
@@ -447,5 +451,33 @@ describe('Admin', {concurrency: 3}, () => {
     await start('original');
     assert.equal((await a.state()).version,imported.version);
     assert.equal((await send('/ro/')).raw,'<p>original</p>');
+  });
+
+  test('Romanian labels for existing roles and history preserve stored data and custom names',async t=>{
+    const {client,root,start} = await fixture(t);
+    const admin = client();
+    await admin.api('setup',owner);
+    const db = new DatabaseSync(join(root,'.local-private','admin.sqlite'));
+    try {
+      const legacy = ['Rendszergazda','Szerkesztő','Megtekintő'];
+      for (const [i,name] of legacy.entries()) {
+        db.prepare('UPDATE roles SET name=? WHERE id=?').run(name,i+1);
+        db.prepare("UPDATE revisions SET actor='Rendszer',after=json_set(after,'$.name',?) WHERE kind='role' AND entity=?")
+          .run(name,i+1);
+      }
+      db.prepare("UPDATE roles SET name='Redactor extern' WHERE id=2").run();
+      await start('original');
+      const snapshot = await admin.state();
+      assert.equal(snapshot.me.roleName,'Administrator');
+      assert.deepEqual(snapshot.roles.map(r=>r.name),['Administrator','Redactor extern','Observator']);
+      const history = snapshot.history.filter(r=>r.kind==='role');
+      assert(history.every(r=>r.actor==='Sistem'));
+      assert.deepEqual(history.map(r=>r.after.name),['Observator','Editor','Administrator']);
+      await admin.act('role',{...snapshot.roles[2],permissions:['history']});
+      assert.equal(db.prepare('SELECT name FROM roles WHERE id=3').get().name,legacy[2]);
+      assert.equal(db.prepare("SELECT actor FROM revisions WHERE kind='role' AND entity=1").get().actor,'Rendszer');
+      await admin.act('role',{name:'Observator',permissions:[]});
+      assert.deepEqual((await admin.state()).roles.slice(2).map(r=>r.name),['Observator (implicit)','Observator']);
+    } finally { db.close(); }
   });
 });
