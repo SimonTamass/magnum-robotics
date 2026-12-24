@@ -24,6 +24,14 @@ Az üres adatbázishoz az első helyi látogató hozza létre a rendszergazdai f
 
 A munkamenet nyolc óráig érvényes. Fiók letiltása, jelszócsere, e-mail-cím vagy szerepkör módosítása után az érintett régi munkamenetek megszűnnek. A saját fiókodat nem tudod letiltani vagy más szerepkörbe helyezni. Másik rendszergazda beállíthat új jelszót. Automatikus e-mailes jelszó-visszaállítás nincs.
 
+## Fiók kérése és jóváhagyása
+
+Az első beállítás után a román belépőoldalon a **Nu ai cont? Înregistrează-te** hivatkozás nyitja meg a regisztrációt (`/admin/#inregistrare`). A kérelmező megadja a teljes nevét, e-mail-címét és saját jelszavát, majd a **Trimite cererea** gombra kattint. Őrizze meg a megjelenő kérelemszámot. Ezzel önmagában nem lehet belépni. Automatikus e-mailt a rendszer nem küld.
+
+A **Rendszergazda** a **Felhasználók → Függő regisztrációk** listában nyithatja meg a kérelmet. Az e-mail-cím nincs automatikusan hitelesítve. Jóváhagyás előtt egy korábbról ismert csatornán azonosítsd a kérelmezőt, és kérd el tőle a kérelem számát. A jelszavát soha ne kérd el. Egyezés esetén válaszd ki a feladatához szükséges szerepkört, majd kattints a **Jóváhagyás** gombra. A kérelmező ezután a saját jelszavával léphet be. A regisztrációs folyamatban rendszergazdai szerepkör nem választható.
+
+A függő kérelem külön tárolja a nevet, e-mail-címet, jelszólenyomatot, kérelemszámot és időpontot. Az elutasítás külön megerősítést kér, eltávolítja a kérelmet, és nem hoz létre fiókot. Ugyanarra a címre beküldött újabb kérés nem módosít meglévő fiókot vagy függő kérelmet. Ilyenkor az első kérelem száma marad érvényes. Ha a szám elveszett vagy nem egyezik, ellenőrizd a személyazonosságot, utasítsd el a régi kérelmet, és kérj új regisztrációt. A várólista legfeljebb 100 kérelmet fogad.
+
 ## Ki mit láthat?
 
 Minden aktív fiók látja az oldalak, robotmodellek és helyi megkeresések számát, valamint a katalógust. A beküldött űrlapok tartalmát az adminfelület nem mutatja. Fiókonként egy szerepkör választható.

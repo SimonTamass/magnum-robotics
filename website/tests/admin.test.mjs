@@ -97,6 +97,8 @@ test('hosted preview requires private transport and a one-time bootstrap, rotate
   await get('state',null,{...web,'x-magnum-transport':'http'},403);
   await get('state',null,{...tunnel,'x-magnum-transport':'http'},403);
   assert.equal((await get('state',null,tunnel)).setupRequiresToken,true);
+  const applicant={name:'Alex Test',email:'hosted@example.test',password:randomUUID()};
+  await get('register',applicant,web,409);
   await get('setup',owner,web,403);
   await get('setup',{...owner,setupToken:randomUUID()},web,403);
   await get('setup',{...owner,setupToken},{...web,Origin:'https://elsewhere.test'},403);
@@ -104,10 +106,13 @@ test('hosted preview requires private transport and a one-time bootstrap, rotate
   const first=await send('/admin/api/setup',{...owner,setupToken},web);
   assert.equal(first.status,200);
   assert.match(first.headers['set-cookie'][0],/; Secure/);
+  await get('register',applicant,{...web,'x-magnum-transport':'http'},403);
+  const receipt=await get('register',applicant);
   web.Cookie=first.headers['set-cookie'][0].split(';')[0];
   await get('setup',{...owner,setupToken},web,409);
   const state=await get('state');
   assert.equal(state.environment,'hosted');
+  assert.equal(state.registrations[0].reference,receipt.reference);
   assert(!JSON.stringify(state).includes(setupToken));
   assert.equal((await get('analytics?days=30')).days.length,30);
   await get('analytics',{version:state.version,measurementId:'bad'},web,422);
@@ -122,6 +127,7 @@ test('hosted preview requires private transport and a one-time bootstrap, rotate
   await start('remote','preview',env);
   assert.equal((await send('/ro/')).raw,'<p>Saved</p>');
   assert.equal((await get('state',null,tunnel)).setup,false);
+  assert.equal((await get('state')).registrations[0].reference,receipt.reference);
 });
 
 test('admin is local only, requires same-origin JSON, closes setup and revokes sessions',async t=>{
@@ -151,6 +157,118 @@ test('admin is local only, requires same-origin JSON, closes setup and revokes s
   assert.deepEqual(await a.state(),{setup:false});
   await start('preview','preview');
   assert.equal((await send('/admin/api/state')).status,404);
+});
+
+test('public registration requires completed setup and accepts only applicant fields',async t=>{
+  const {client,send} = await fixture(t);
+  const admin=client(), guest=client();
+  const applicant={name:'Alex Test',email:'alex@example.test',password:randomUUID()};
+  await guest.api('register',applicant,409);
+  assert.deepEqual(await guest.state(),{setup:true});
+  await admin.api('setup',owner);
+  assert.equal((await send('/admin/api/register',applicant,{Origin:'https://elsewhere.test'})).status,403);
+  for (const extra of [{role:1},{active:true},{id:1},{permissions:['users']}]) {
+    await guest.api('register',{...applicant,...extra},422);
+  }
+  await guest.api('register',{...applicant,email:'bad'},422);
+  await guest.api('register',{...applicant,password:randomUUID().slice(0,11)},422);
+  for (let i=0;i<8;i++) await guest.api('register',{...applicant,name:'   '},422);
+  await guest.api('register',applicant,429);
+  await guest.api('login',owner);
+  assert.equal((await admin.state()).registrations.length,0);
+});
+
+test('registration stays private and pending until approved once with a non-owner role',async t=>{
+  const {client,send} = await fixture(t);
+  const admin=client(), guest=client();
+  const applicant={name:'Mara Test',email:'mara@example.test',password:randomUUID()};
+  const duplicate={name:'Other',email:applicant.email.toUpperCase(),password:randomUUID()};
+  await admin.api('setup',owner);
+  const references = [];
+  for (const body of [applicant,duplicate,{...duplicate,email:owner.email}]) {
+    const result=await send('/admin/api/register',body);
+    assert.equal(result.status,200);
+    assert(!result.headers['set-cookie']);
+    const response=JSON.parse(result.raw);
+    assert(response.ok===true && Object.keys(response).length===2);
+    assert.match(String(response.reference),/^\d{10}$/);
+    references.push(response.reference);
+  }
+  await guest.api('login',applicant,422);
+  assert.deepEqual(await guest.state(),{setup:false});
+  const pending=await admin.state();
+  assert.equal(pending.users.length,1);
+  assert.equal(pending.registrations.length,1);
+  const [entry]=pending.registrations;
+  assert.deepEqual(Object.keys(entry).sort(),['email','id','name','reference','stamp']);
+  assert.equal(entry.reference,references[0]);
+  assert.notEqual(entry.reference,references[1]);
+  assert.equal(entry.name,applicant.name);
+  assert.equal(entry.email,applicant.email);
+  assert(!JSON.stringify(pending).includes(applicant.password));
+  const decision={id:entry.id,role:3};
+  await admin.act('approve',{...decision,role:1},403);
+  await admin.api('approve',{...decision,version:pending.version-1},409);
+  await admin.act('approve',decision);
+  await admin.act('approve',decision,409);
+  const approved=await admin.state();
+  assert.equal(approved.registrations.length,0);
+  assert.equal(approved.users.length,2);
+  assert.equal(approved.history[0].actor,owner.name);
+  assert.equal(approved.history[0].after.email,applicant.email);
+  assert(!JSON.stringify(approved).includes(applicant.password));
+  await guest.api('login',duplicate,422);
+  await guest.api('login',applicant);
+  const account=await guest.state();
+  assert.equal(account.me.role,decision.role);
+  assert.equal(account.registrations,undefined);
+  await client().api('login',owner);
+});
+
+test('only an owner may review requests and a rejection creates no account',async t=>{
+  const {client} = await fixture(t);
+  const admin=client(), manager=client(), guest=client();
+  const applicant={name:'Dani Test',email:'dani@example.test',password:randomUUID()};
+  await admin.api('setup',owner);
+  await admin.act('role',{name:'User manager',permissions:['users']});
+  const staff={name:'Test Manager',email:'manager@example.test',password:randomUUID(),
+    role:(await admin.state()).history[0].entity,active:true};
+  await admin.act('user',staff);
+  await manager.api('login',staff);
+  await guest.api('register',applicant);
+  const [{id}]=(await admin.state()).registrations;
+  const limited=await manager.state();
+  assert(limited.users);
+  assert.equal(limited.registrations,undefined);
+  assert(!JSON.stringify(limited).includes(applicant.email));
+  for (const [actor,status] of [[guest,401],[manager,403]]) {
+    await actor.act('approve',{id,role:3},status);
+    await actor.act('reject',{id},status);
+  }
+  await admin.act('reject',{id});
+  await guest.api('register',applicant);
+  await admin.act('approve',{id,role:3},409);
+  const [newRequest]=(await admin.state()).registrations;
+  assert.notEqual(newRequest.id,id);
+  await admin.act('reject',{id:newRequest.id});
+  const after=await admin.state();
+  assert.equal(after.registrations.length,0);
+  assert(!after.users.some(user=>user.email===applicant.email));
+  await guest.api('login',applicant,422);
+});
+
+test('a manually created disabled account cannot be activated by a pending or duplicate registration',async t=>{
+  const {client}=await fixture(t);
+  const admin=client(), guest=client();
+  const applicant={name:'Alex Test',email:'alex@example.test',password:randomUUID()};
+  await admin.api('setup',owner);
+  await guest.api('register',applicant);
+  const [pending]=(await admin.state()).registrations;
+  await admin.act('user',{...applicant,password:randomUUID(),role:3,active:false});
+  await admin.act('approve',{id:pending.id,role:3},409);
+  await guest.api('register',applicant);
+  assert.equal((await admin.state()).registrations.length,0);
+  await guest.api('login',applicant,422);
 });
 
 test('roles, users and restore respect current permissions and never roll passwords back',async t=>{

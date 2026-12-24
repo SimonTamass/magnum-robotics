@@ -13,7 +13,7 @@ const decode = row => row && ({
   ...row, before: JSON.parse(row.before), after: JSON.parse(row.after),
   changes: JSON.parse(row.changes), passwordChanged: !!row.passwordChanged
 });
-const actions = ['setup','login','logout','user','role','site','password','restore','analytics'];
+const actions = ['setup','login','register','logout','approve','reject','user','role','site','password','restore','analytics'];
 const same = (a,b) => JSON.stringify(a) === JSON.stringify(b);
 
 export function openAdmin({root,env,base,inquiries,initial,compressible}) {
@@ -81,6 +81,7 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
     };
     if (can('settings')) result.settings = metrics.setting();
     if (can('users')) result.users = auth.users();
+    if (me.role===owner && can('users')) result.registrations = auth.registrations();
     if (can('roles') || can('users')) result.roles = auth.roles();
     if (can('history')) {
       const kind = query.get('kind') || '';
@@ -105,11 +106,12 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
       ),'Érvénytelen beállítási kód.',403);
     }
     check(!Object.hasOwn(input,'id') || (Number.isSafeInteger(input.id) && input.id > 0),'Érvénytelen azonosító.',422);
-    const {verified,password} = await auth.prepare(action,input,token);
+    const {verified,applicant,password} = await auth.prepare(action,input,token);
     let next;
     const updated = transaction(() => {
       if (verified) auth.recheck(verified);
       if (action === 'login') return auth.issue(verified.id,token);
+      if (action === 'register') return auth.register(applicant,password);
       if (action === 'setup') {
         check(auth.empty(),'A rendszergazdai fiók már létezik.',409);
         const first = auth.saveUser(null,{name:input.name,email:input.email,role:owner,active:true},password,true);
@@ -119,6 +121,11 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
       const me = auth.session(token);
       check(me,'Jelentkezz be újra.',401);
       check(input.version === head(),'Közben más is módosított adatot. Frissítsd az oldalt, és ellenőrizd a változást.',409);
+      if (action==='approve' || action==='reject') {
+        const profile = auth.review(me,input,action==='approve');
+        if (profile) record(me,'user',profile);
+        return;
+      }
       if (action === 'password') {
         check(me.id === verified.id);
         record(me,'user',auth.changePassword(me,password),null,true);
@@ -159,7 +166,8 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
   const assets = new Map([
     ['/admin/', ['index.html','text/html; charset=utf-8']],
     ['/admin/app.js', ['app.js','text/javascript; charset=utf-8']],
-    ['/admin/style.css', ['style.css','text/css; charset=utf-8']]
+    ['/admin/style.css', ['style.css','text/css; charset=utf-8']],
+    ['/admin/magnum.webp', ['magnum.webp','image/webp']]
   ]);
   for (const variant of ['latin','latin-ext']) {
     const file = [...initial.files.keys()].find(url => url.startsWith('/_astro/mona-sans-'+variant+'-standard-normal.') && url.endsWith('.woff2'));
@@ -212,6 +220,7 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
       const {input,status} = await parseBody(req);
       check(!status && input && typeof input === 'object' && !Array.isArray(input),'Érvénytelen adatok.',status || 400);
       const updated = await mutate(action,input,token);
+      if (action==='register') return reply(200,{ok:true,reference:updated.reference});
       if (updated !== undefined) res.setHeader('Set-Cookie',
         cookie+'='+updated+'; HttpOnly; SameSite=Strict; Path=/admin; Max-Age='+(updated?28800:0)+(base.protocol==='https:' && !tunnel?'; Secure':''));
       return reply(200,{ok:true});

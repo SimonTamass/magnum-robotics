@@ -1,4 +1,4 @@
-import { randomBytes, scrypt, timingSafeEqual, createHash } from 'node:crypto';
+import { randomBytes, randomInt, scrypt, timingSafeEqual, createHash } from 'node:crypto';
 import { promisify } from 'node:util';
 
 export const permissions = {
@@ -21,6 +21,12 @@ export function field(value, max, label) {
   check(typeof value === 'string' && value.trim().length && value.length <= max && !/[\x00-\x1f]/.test(value),
     'Ellenőrizd a következő mezőt – ' + label + '.', 422);
   return value.trim();
+}
+function identity(input) {
+  const name = field(input.name,80,'Név');
+  const email = field(input.email,254,'E-mail-cím').toLowerCase();
+  check(/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email), 'Érvénytelen e-mail-cím.', 422);
+  return {name,email};
 }
 const derive = promisify(scrypt);
 const random = () => randomBytes(32).toString('hex');
@@ -71,21 +77,31 @@ export function accounts(db) {
   // Password work runs outside the SQLite write lock. Re-check the credential
   // and the caller's live permissions inside the transaction before writing.
   let running = 0;
-  let attempts = [];
+  const attempts = [], registrationAttempts = [];
   async function prepare(action, input, token) {
-    const auth = action === 'login' || action === 'setup';
+    const registering = action === 'register';
+    const auth = action === 'login' || action === 'setup' || registering;
     const me = session(token);
     if (!auth) check(me, 'Jelentkezz be újra.', 401);
     if (action === 'setup') check(empty(), 'A rendszergazdai fiók már létezik.', 409);
+    if (registering) {
+      check(!me);
+      check(!empty(),'Az első beállítás még nem történt meg.',409);
+      check(Object.keys(input).every(key=>['name','email','password'].includes(key)),'Érvénytelen mező.',422);
+    }
     if (action === 'user') check(me.permissions.includes('users'));
     const changing = action === 'password' || (action === 'user' && input.password);
     if (!auth && !changing) return {};
     if (auth || action === 'password') {
-      attempts = attempts.filter(time => time > Date.now()-60000);
-      check(attempts.length < 10, 'Túl sok próbálkozás. Várj egy percet.', 429);
-      attempts.push(Date.now());
+      // Public requests must not exhaust the sign-in attempt budget.
+      const recent = registering ? registrationAttempts : attempts;
+      const now = Date.now();
+      while (recent.length && recent[0]<=now-60000) recent.shift();
+      check(recent.length < 10, 'Túl sok próbálkozás. Várj egy percet.', 429);
+      recent.push(now);
     }
     check(running < 2, 'A szerver foglalt. Próbáld újra később.', 429);
+    const applicant = registering ? identity(input) : undefined;
     running++;
     try {
       let verified;
@@ -101,7 +117,7 @@ export function accounts(db) {
       if (action === 'login') return {verified};
       check(typeof input.password === 'string' && input.password.trim().length >= 12 && input.password.length <= 256,
         'A jelszó hossza 12–256 karakter legyen.', 422);
-      return {verified, password: await hash(input.password)};
+      return {verified, applicant, password: await hash(input.password)};
     } finally { running--; }
   }
   function recheck(verified) {
@@ -113,11 +129,29 @@ export function accounts(db) {
     return group && (group.id !== owner || me.role === owner) &&
       group.permissions.every(key => me.permissions.includes(key));
   }
+  function register({name,email},passwordHash) {
+    check(db.prepare('SELECT count(*) AS n FROM registrations').get().n < 100,'A várólista megtelt.',503);
+    // This receipt is for out-of-band comparison only. A duplicate gets a fresh
+    // number, never the existing request's reference or any account details.
+    const reference = randomInt(1000000000,10000000000);
+    db.prepare(`INSERT INTO registrations (name,email,passwordHash,reference,stamp)
+      SELECT ?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM users WHERE email=?)
+      ON CONFLICT(email) DO NOTHING`).run(name,email,passwordHash,reference,Date.now(),email);
+    return {reference};
+  }
+  function review(me,input,approve) {
+    check(me.role===owner && me.permissions.includes('users'));
+    const request = db.prepare('SELECT name,email,passwordHash FROM registrations WHERE id=?').get(input.id ?? null);
+    check(request,'A kérelem már nem vár elbírálásra. Frissítsd az oldalt.',409);
+    if (approve) {
+      check(input.role!==owner,'Regisztrációval nem adható rendszergazdai jogosultság.');
+      return saveUser(me,{name:request.name,email:request.email,role:input.role,active:true},request.passwordHash);
+    }
+    db.prepare('DELETE FROM registrations WHERE id=?').run(input.id);
+  }
   function saveUser(me, input, password, setup = false) {
     const before = input.id ? user(input.id) : null;
-    const name = field(input.name,80,'Név');
-    const email = field(input.email,254,'E-mail-cím').toLowerCase();
-    check(/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email), 'Érvénytelen e-mail-cím.', 422);
+    const {name,email} = identity(input);
     check(typeof input.active === 'boolean' && Number.isSafeInteger(input.role), 'Hiányzó állapot vagy szerepkör.', 422);
     const group = role(input.role);
     check(group && !group.archived, 'Válassz elérhető szerepkört.', 422);
@@ -146,6 +180,8 @@ export function accounts(db) {
     }
     check(db.prepare('SELECT 1 FROM users WHERE active=1 AND role=?').get(owner),
       'Legalább egy aktív rendszergazda szükséges.',409);
+    // A manually assigned address also invalidates any pending claim to it.
+    db.prepare('DELETE FROM registrations WHERE email=?').run(email);
     return {before, after:user(id)};
   }
 
@@ -184,7 +220,8 @@ export function accounts(db) {
     return {before:profile,after:profile};
   }
 
-  return {empty,session,issue,logout,prepare,recheck,saveUser,saveRole,changePassword,
+  return {empty,session,issue,logout,prepare,recheck,register,review,saveUser,saveRole,changePassword,
+    registrations: () => db.prepare('SELECT id,name,email,reference,stamp FROM registrations ORDER BY id').all(),
     users: () => db.prepare(select + ' ORDER BY active DESC,name').all().map(userRow),
     roles: () => db.prepare('SELECT * FROM roles ORDER BY id').all().map(roleRow)};
 }

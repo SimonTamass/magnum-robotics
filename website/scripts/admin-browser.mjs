@@ -17,7 +17,8 @@ await testApp(async ({launch,release})=>{
   const click = action => page.click('[data-action="'+action+'"]');
   const fill = (name,value) => page.fill('input[name="'+name+'"]',value);
   const submit = () => page.click('form .primary');
-  const capture = async (label,scan=true) => {
+  const capture = async (label,scan=true,pageToCapture=page) => {
+    const page = pageToCapture;
     await page.evaluate(()=>document.fonts.ready);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),label+' overflows');
     assert(await page.evaluate(()=>[...document.querySelectorAll('.person button,.group button')].every(b=>
@@ -29,14 +30,71 @@ await testApp(async ({launch,release})=>{
     }
   };
   const secret = randomUUID();
+  const checkAccess = async (mode,fields,target=page) => {
+    const page = target;
+    const form = page.locator('form[data-form="'+mode+'"]');
+    await form.waitFor();
+    assert.equal(await page.getAttribute('html','lang'),'ro');
+    assert.equal(await form.locator('.primary').textContent(),{setup:'Creează contul',register:'Trimite cererea',login:'Autentifică-te'}[mode]);
+    if (mode==='setup') assert.equal(await form.locator('.account-switch').count(),0);
+    assert.deepEqual(await form.locator('input').evaluateAll(inputs=>inputs.map(i=>[i.name,i.autocomplete,i.required])),
+      fields.map(([name,autocomplete])=>[name,autocomplete,true]));
+    assert.equal(await page.locator('img[src*="orionstar"], [data-action="prev"], [data-action="next"]').count(),0);
+    for (const toggle of await form.locator('.reveal').all()) {
+      const input = page.locator('#'+await toggle.getAttribute('aria-controls'));
+      assert.equal(await input.getAttribute('type'),'password');
+      assert.match(await toggle.getAttribute('aria-label'),/^Afișează /);
+      await toggle.click();
+      assert.match(await toggle.getAttribute('aria-label'),/^Ascunde /);
+      assert.equal(await input.getAttribute('type'),'text');
+      await toggle.click();
+      assert.equal(await input.getAttribute('type'),'password');
+    }
+    const help = page.locator('[data-action="access-help"]');
+    await help.press('Enter');
+    assert(await page.isVisible('dialog[open]'));
+    assert.equal(await page.getAttribute('dialog [data-action="close"]','aria-label'),'Închide');
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('dialog',{state:'hidden'});
+    assert(await help.evaluate(el=>el===document.activeElement));
+    await page.mouse.click(1,1);
+  };
+  // Only the state response is simulated. Never send a setup request using this view.
+  const setupFields = [['name','name'],['email','username'],['password','new-password']];
+  await page.route('**/admin/api/state?*',route=>route.fulfill({
+    json:{setup:true,setupRequiresToken:true,environment:'hosted'}
+  }),{times:1});
+  const emblem = page.waitForResponse(response=>response.url()===origin+'/admin/magnum.webp');
   await page.goto(origin+'/admin/');
-  await page.waitForSelector('form[data-form="setup"]');
+  await checkAccess('setup',[['setupToken','one-time-code'],...setupFields]);
+  assert((await emblem).ok());
+  await capture('setup-hosted');
+  await page.setViewportSize({width:1366,height:768});
+  await capture('setup-laptop',false);
+  await page.setViewportSize({width:390,height:844});
+  await capture('setup-hosted-mobile');
+  await click('access-tip');
+  assert.match(await page.textContent('dialog'),/codul de unică folosință/i);
+  await click('close');
+  await page.setViewportSize({width:1440,height:940});
+  await page.goto(origin+'/admin/');
+  await checkAccess('setup',setupFields);
   await capture('setup');
+  await submit();
+  assert.equal(await page.locator('.entry [aria-invalid=true]').count(),3);
+  assert.equal(await page.textContent('#access-name-error'),'Introdu numele complet.');
+  assert(await page.locator('[name=name]').evaluate(el=>el===document.activeElement));
   await fill('name','Kovács Anna');
   await fill('email','admin@example.test');
+  await fill('password',' '.repeat(12));
+  await submit();
+  assert(await page.isVisible('#access-password-error'));
+  assert.match(await page.textContent('#access-password-error'),/cel puțin 12 caractere/);
   await fill('password',secret);
+  assert(await page.isVisible('#length-hint.met'));
   await submit();
   await page.waitForSelector('.stats');
+  assert.equal(await page.getAttribute('html','lang'),'hu');
   await capture('overview');
   await click('site');
   await page.fill('textarea','O demonstrație locală & test.');
@@ -137,6 +195,58 @@ await testApp(async ({launch,release})=>{
   await submit();
   await page.waitForSelector('.person:nth-of-type(3)');
   await capture('users');
+  // Keep the applicant completely separate from the administrator's session.
+  const other = await browser.newContext({viewport:{width:1366,height:800},reducedMotion:'reduce'});
+  const applicant = await other.newPage();
+  applicant.setDefaultTimeout(7500);
+  applicant.on('pageerror',err=>problems.push(err.message));
+  await applicant.goto(origin+'/admin/');
+  await applicant.click('a[href="#inregistrare"]');
+  await checkAccess('register',setupFields,applicant);
+  await capture('register',true,applicant);
+  await applicant.setViewportSize({width:390,height:844});
+  await capture('register-mobile',true,applicant);
+  await applicant.click('a[href="#autentificare"]');
+  await applicant.waitForSelector('form[data-form=login]');
+  const signupSecret = randomUUID();
+  for (const decision of ['reject','approve']) {
+    await applicant.click('a[href="#inregistrare"]');
+    await applicant.fill('[name=name]','Alex Test');
+    await applicant.fill('[name=email]','applicant@example.test');
+    await applicant.fill('[name=password]',signupSecret);
+    await applicant.click('form .primary');
+    await applicant.waitForSelector('.receipt-number');
+    const reference = await applicant.textContent('.receipt-number strong');
+    assert.match(reference,/^\d{10}$/);
+    if (decision==='approve') await capture('register-sent',true,applicant);
+    await applicant.click('a[href="#autentificare"]');
+    await applicant.waitForSelector('form[data-form=login]');
+    await page.reload();
+    await page.waitForSelector('.registrations .registration');
+    if (decision==='approve') await capture('register-pending');
+    await page.click('[data-action^="review/"]');
+    assert((await page.textContent('dialog .applicant')).includes(reference));
+    assert.equal(await page.locator('dialog option[value="1"]').count(),0);
+    assert.equal(await page.inputValue('dialog select'),'');
+    if (decision==='reject') {
+      await page.click('dialog [data-action^="reject/"]');
+      await page.waitForSelector('dialog [data-form="reject"]');
+    } else {
+      await page.selectOption('dialog select',{label:'Megtekintő'});
+      await capture('register-approval');
+    }
+    await submit();
+    await page.waitForSelector('dialog',{state:'hidden'});
+    assert.equal(await page.locator('.registrations').count(),0);
+    assert.equal(await page.locator('.person').count(),decision==='approve'?3:2);
+  }
+  await applicant.fill('[name=email]','applicant@example.test');
+  await applicant.fill('[name=password]',signupSecret);
+  await applicant.click('form .primary');
+  await applicant.waitForSelector('.stats');
+  assert.equal(await applicant.locator('nav a').count(),1);
+  assert.equal(await applicant.locator('[data-action=site]').count(),0);
+  await other.close();
   for(const width of [390,320]) {
     await page.setViewportSize({width,height:844});
     await capture('users-'+width,false);
@@ -153,9 +263,27 @@ await testApp(async ({launch,release})=>{
   await click('menu');
   await click('logout');
   await page.waitForSelector('[data-form="login"]');
+  await checkAccess('login',[['email','username'],['password','current-password']]);
+  await capture('login-320');
+  await page.setViewportSize({width:390,height:844});
   await capture('login-mobile');
   await page.setViewportSize({width:1366,height:800});
   await capture('login');
+  await page.setViewportSize({width:2511,height:1252});
+  await capture('login-wide',false);
+  await page.setViewportSize({width:1366,height:800});
+  await click('access-tip');
+  assert.match(await page.textContent('dialog'),/Cere unui alt administrator/);
+  await click('close');
+  // The rejected sign-in receives a 422 from the isolated server.
+  const rejected = await context.newPage();
+  await rejected.goto(origin+'/admin/');
+  await rejected.fill('[name=email]','unknown@example.test');
+  await rejected.fill('[name=password]',randomUUID());
+  await rejected.click('form .primary');
+  await rejected.waitForSelector('form .error:not(:empty)');
+  assert.equal(await rejected.textContent('form .error'),'Adresa de e-mail sau parola este incorectă.');
+  await rejected.close();
   await fill('email','editor@example.test');
   await fill('password',secret);
   await submit();
