@@ -1,5 +1,26 @@
 # MAGNUM managed preview. Keep hosting utilities and ACME challenges intact.
+# Local ErrorDocument redirects keep the original status in REDIRECT_STATUS.
+ErrorDocument 400 /magnum-gateway.php
+ErrorDocument 401 /magnum-gateway.php
+ErrorDocument 403 /magnum-gateway.php
+ErrorDocument 404 /magnum-gateway.php
+ErrorDocument 405 /magnum-gateway.php
+ErrorDocument 408 /magnum-gateway.php
+ErrorDocument 410 /magnum-gateway.php
+ErrorDocument 413 /magnum-gateway.php
+ErrorDocument 414 /magnum-gateway.php
+ErrorDocument 429 /magnum-gateway.php
+ErrorDocument 500 /magnum-gateway.php
+ErrorDocument 502 /magnum-gateway.php
+ErrorDocument 503 /magnum-gateway.php
+ErrorDocument 504 /magnum-gateway.php
+
 RewriteEngine On
 RewriteRule ^(?:\.well-known|stats|error)(?:/|$) - [END]
 RewriteRule ^magnum-gateway\.php$ - [END]
-RewriteRule ^(?:$|index\.html$|404\.html$|robots\.txt$|sitemap\.xml$|favicon\.svg$|healthz$|(?:ro|hu|en|_astro|img|fonts|admin|api)(?:/|$)) magnum-gateway.php [END]
+# Application routes take priority over any remnants of the old static site.
+RewriteRule ^(?:$|index\.html$|[45][0-9]{2}\.html$|robots\.txt$|sitemap\.xml$|favicon\.svg$|healthz$|(?:ro|hu|en|_astro|img|fonts|admin|api|login|register)(?:/|$)) magnum-gateway.php [END]
+# Keep actual hosting files and directories. Let Node handle every other URL.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ magnum-gateway.php [END]

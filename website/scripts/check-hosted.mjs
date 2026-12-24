@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import {mkdir,readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 import {chrome} from './test-app.mjs';
+import {errorStatus} from '../server/error-pages.mjs';
+import {checkErrorPages} from './check-error-pages.mjs';
 
 const release=JSON.parse(await readFile('dist/.release.json','utf8'));
 const origin=process.env.SITE_URL;
@@ -11,7 +13,7 @@ assert(release.mode==='preview' && release.local && origin===release.origin && o
 const [model]=release.local.products;
 const health=await (await fetch(origin+'/healthz')).json();
 assert(health.ok && health.revision===(await readFile('REVISION','utf8')).trim());
-const routes=Object.keys(release.hashes).filter(k=>k!=='/404.html').map(k=>k.replace(/index\.html$/,''));
+const routes=Object.keys(release.hashes).filter(k=>!errorStatus(k)).map(k=>k.replace(/index\.html$/,''));
 for (const path of routes) {
   const response=await fetch(origin+path,{method:'HEAD'});
   assert.equal(response.status,200,path);
@@ -21,6 +23,7 @@ console.log('Preview',health.revision,'reachable on HTTPS, pages:',routes.length
 const browser=await chromium.launch({executablePath:chrome,headless:true});
 try {
   await mkdir('reports/hosted',{recursive:true});
+  await checkErrorPages(browser,origin,'reports/hosted',true);
   const page=await browser.newPage({viewport:{width:1440,height:940}});
   const problems=[];
   page.setDefaultTimeout(12000);

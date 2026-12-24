@@ -58,7 +58,7 @@ export function buildPreview(prepared, referenceOrigin) {
   const folder = mkdtempSync(join(reports, 'editor-'));
   const stage = join(folder, 'preview');
   mkdirSync(stage);
-  for (const path of ['src','public','scripts','package.json','tsconfig.json','astro.config.mjs']) {
+  for (const path of ['src','public','scripts','server/error-pages.mjs','package.json','tsconfig.json','astro.config.mjs']) {
     cpSync(join(root,path), join(stage,path), {recursive:true, filter: path => {
       check(!lstatSync(path).isSymbolicLink(), 'Legătură simbolică în sursă.');
       return true;

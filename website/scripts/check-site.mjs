@@ -5,7 +5,9 @@ import { resolve } from 'node:path';
 
 export function checkEditorialPages(pages, navigation, seo) {
   assert(Array.isArray(pages) && pages.length <= 100, 'Expected an array of at most 100 editorial pages');
-  const taken = new Set(['index', '404', 'api', 'admin', 'healthz', 'ghid', 'compara', 'roboti',
+  // The trusted content validator runs in a sparse checkout without server code.
+  const taken = new Set(['login','register','autentificare','inregistrare','signin','signup','sign-in','sign-up',
+    'index', '404', 'api', 'admin', 'healthz', 'ghid', 'compara', 'roboti',
     'aplicatii', 'servicii', 'despre-noi', 'contact', ...navigation.legal.map(page => page.slug)]);
   const links = new Set(navigation.links.map(link => link.href));
   const destinations = new Set(Object.values(seo.redirects));

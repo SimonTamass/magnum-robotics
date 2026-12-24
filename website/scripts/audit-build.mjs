@@ -1,12 +1,13 @@
 import { parse } from 'parse5';
 import { strict as assert } from 'node:assert';
-import { readFile, readdir, writeFile } from 'node:fs/promises';
+import { readFile, readdir, rename, rmdir, writeFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { checkSite, loadSite } from './check-site.mjs';
 import { translations } from '../src/i18n/index.ts';
 import { products, productPath } from '../src/data/site.ts';
+import { errorStatus, errorStatuses } from '../server/error-pages.mjs';
 
 const root = fileURLToPath(new URL('../dist/',import.meta.url));
 const config = await loadSite();
@@ -22,6 +23,17 @@ const urls = [];
 const hashes = {};
 const links = [];
 const redirects = config.seo.redirects;
+// Astro uses directories for ordinary routes. Keep all HTTP error documents
+// beside 404.html so that a gateway can serve them even when Node is offline.
+const output = new Set(await readdir(root));
+for (const status of errorStatuses) {
+  const code = String(status);
+  if (output.has(code)) {
+    assert(!output.has(code+'.html'), 'Duplicate error document '+code);
+    await rename(join(root,code,'index.html'), join(root,code+'.html'));
+    await rmdir(join(root,code));
+  } else assert(output.has(code+'.html'), 'Missing error document '+code);
+}
 for (const entry of await readdir(root,{recursive:true,withFileTypes:true})) {
   assert(!entry.isSymbolicLink(),'Unexpected symlink in output');
   if (entry.isFile()) files.add('/'+relative(root,join(entry.parentPath,entry.name)).split(sep).join('/'));
@@ -38,6 +50,7 @@ const sources = new Map(products.filter(p => p.manufacturerUrl).map(p => [produc
 for (const file of [...files].sort()) {
   if(!file.endsWith('.html')) continue;
   const path = file.replace(/index\.html$/,'');
+  const status = errorStatus(file);
   const source = sources.get(translations.pageAt(path)?.source ?? path);
   let sourceLinks = 0;
   const homepage = editable && path === '/ro/';
@@ -47,6 +60,10 @@ for (const file of [...files].sort()) {
   const alternates = [];
   let title='', description='', canonical='', robots='', lang='', headings=0;
   walk(doc,(tag,a,node)=>{
+    if (status) {
+      if (tag==='script') assert(!a.src && a.type==='application/ld+json','Error pages must work without JavaScript');
+      if (tag==='link') assert(a.rel!=='stylesheet','Error page styles must be inline');
+    }
     if(a.id) {assert(!ids.has(a.id), 'Duplicate ID '+path+' '+a.id);ids.add(a.id);}
     if(tag==='h1') headings++;
     // Preserve the text slot, never the surrounding markup, for local admin edits.
@@ -91,7 +108,7 @@ for (const file of [...files].sort()) {
     assert(canonical===origin+path,'Incorrect canonical '+path+': '+canonical);
     urls.push(path);
   }
-  if(file==='/404.html') assert(!canonical, 'The error page must not have a canonical URL');
+  if(status) assert(!canonical, 'The error page must not have a canonical URL');
   assert(robots.includes('noindex') === !(live && indexable),'Unexpected indexing policy '+path);
   hashes[file]=Array.from(inline);
   documents.set(path,ids);

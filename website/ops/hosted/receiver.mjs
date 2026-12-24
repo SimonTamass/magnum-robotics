@@ -69,7 +69,8 @@ function pathAllowed(name, directory) {
     && !/^(?:con|prn|aux|nul|com\d|lpt\d)$/i.test(part.split('.')[0]))) return false;
   if (name === 'dist') return directory;
   if (!['ro', 'hu', 'en', '_astro', 'fonts', 'img'].includes(parts[1])) {
-    return !directory && /^dist\/(?:index\.html|404\.html|robots\.txt|sitemap\.xml|favicon\.svg)$/.test(name);
+    // This standalone guard is installed separately from the site's runtime.
+    return !directory && /^dist\/(?:(?:index|400|401|403|404|405|408|410|413|414|429|500|502|503|504)\.html|robots\.txt|sitemap\.xml|favicon\.svg)$/.test(name);
   }
   if (directory) return true;
   if (parts.length < 3) return false;

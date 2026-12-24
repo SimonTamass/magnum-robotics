@@ -1,5 +1,6 @@
 import {strict as assert} from 'node:assert';
 import {test} from 'node:test';
+import {accountAliases} from '../server/error-pages.mjs';
 import {checkEditorialPages, checkSite, loadSite} from '../scripts/check-site.mjs';
 import {publishedPages} from '../src/data/pages.ts';
 
@@ -24,7 +25,8 @@ test('only published pages supply Romanian routes, footer links and metadata', a
 });
 
 test('reserve existing routes, legal documents, redirects and platform-specific names', () => {
-  for (const slug of ['index', '404', 'api', 'admin', 'healthz', 'ghid', 'compara', 'roboti', 'aplicatii',
+  for (const slug of [...Object.keys(accountAliases),
+    'index', '404', 'api', 'admin', 'healthz', 'ghid', 'compara', 'roboti', 'aplicatii',
     'servicii', 'despre-noi', 'contact', 'cookie', 'confidentialitate', 'date-legale', 'nul', 'com1',
     'lpt9', 'con', 'prn', 'aux', 'a--b', '../ro', 'x/y', 'x%2fy', 'Nou', 'șablon', '', 'a'.repeat(81)]) {
     assert.throws(() => validate([{...draft, slug}]), /slug|reserved/);

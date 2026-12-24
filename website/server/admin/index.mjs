@@ -174,9 +174,10 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
     if (file) assets.set('/admin/'+variant+'.woff2',[initial.files.get(file).disk,'font/woff2']);
   }
   const cookie = 'magnumAdmin' + (base.port || 'default');
-  async function handle(req,res,path) {
+  async function handle(req,res,path,pageError) {
     const reply = (status,data) => {
       if (!req.complete) { res.setHeader('Connection','close'); req.resume(); }
+      if (pageError && status >= 400) return pageError(status);
       res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});
       res.end(JSON.stringify(data));
     };
@@ -199,6 +200,7 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
         res.writeHead(200,{'Content-Type':type});
         return res.end(bytes);
       }
+      check(path.startsWith('/admin/api/'),'Ismeretlen művelet.',404);
       check(!from || from === 'same-origin' || from === 'none');
       check(!origin || origin === expected);
       const token = (req.headers.cookie || '').split(/;\s*/).find(s=>s.startsWith(cookie+'='))?.slice(cookie.length+1) || '';
@@ -214,7 +216,7 @@ export function openAdmin({root,env,base,inquiries,initial,compressible}) {
         return reply(200,await metrics.report(Number(days)));
       }
       const action = path.slice('/admin/api/'.length);
-      check(path.startsWith('/admin/api/') && actions.includes(action),'Ismeretlen művelet.',404);
+      check(actions.includes(action),'Ismeretlen művelet.',404);
       check(req.method === 'POST','Érvénytelen kérés.',405);
       check(origin === expected);
       const {input,status} = await parseBody(req);

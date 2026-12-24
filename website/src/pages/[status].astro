@@ -1,0 +1,13 @@
+---
+import ErrorPage from '../components/ErrorPage.astro';
+import { errorStatuses } from '../../server/error-pages.mjs';
+
+// Astro has a dedicated 404 route. Other codes share this static page.
+export function getStaticPaths() {
+  return errorStatuses.filter(status => status !== 404)
+    .map(status => ({ params: { status: String(status) }, props: { status } }));
+}
+
+interface Props { status: number }
+---
+<ErrorPage status={Astro.props.status} />
