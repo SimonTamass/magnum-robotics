@@ -58,9 +58,7 @@ input:not([type=checkbox]):focus,select:focus,textarea:focus{border-color:var(--
 .back-link,.help-link{min-height:44px;font-weight:550;gap:10px}
 .back-link{border:1px solid #ffffff47;padding:10px 19px;border-radius:26px;background:#14151855}
 .back-link:hover{background:#ffffff12;border-color:#fff9}
-.entry-bottom{color:var(--muted);font-size:13px;letter-spacing:.01em}
-.entry-bottom span{display:flex;gap:11px;align-items:center;font-weight:490}
-.entry-bottom span:before{content:'';flex:none;width:7px;height:7px;background:var(--signal);box-shadow:0 0 0 4px #64e2cc15,0 0 16px #64e2cc60;border-radius:50%}
+.entry-bottom{justify-content:flex-end;color:var(--muted);font-size:13px;letter-spacing:.01em}
 .help-link{gap:8px;font-size:14px}
 .help-link:hover{color:white}
 .entry{

@@ -41,10 +41,6 @@ let state, page, kind='', offset=0, toastTimer, request=0;
 let period=7, metric='views';
 const hosted = () => state.environment === 'hosted';
 const loopback = ['127.0.0.1','localhost','[::1]'].includes(location.hostname);
-function environment() {
-  if (!state.me) return hosted() ? (loopback ? 'Site de test · SSH' : 'Site de test') : 'Mediu local';
-  return hosted() ? (loopback ? 'Tesztoldal · SSH-kapcsolat' : 'Tesztoldal') : 'Helyi környezet';
-}
 const can = key => state.me.permissions.includes(key);
 const group = id => state.roles.find(g=>g.id === id);
 const grant = role => role && (role.id !== 1 || state.me.role === 1) && role.permissions.every(can);
@@ -108,7 +104,7 @@ function accessHelp(tip) {
       (signup?section('Cum aleg parola?','Alege o parolă unică de 12–256 de caractere. Spațiile de la început și de la sfârșit nu se iau în calcul pentru lungimea minimă.'):
         state.setup?'':
         section('Nu ai încă un cont?','Alege „Înregistrează-te” și trimite cererea. Un administrator trebuie să o aprobe înainte de prima autentificare.'))+
-      section(environment(),'Conturile locale sunt separate de cele de pe server. Sesiunea durează 8 ore. Dacă folosești un dispozitiv comun, deconectează-te la final.')}
+      section('Sesiunea ta','Sesiunea durează 8 ore. Dacă folosești un dispozitiv comun, deconectează-te la final.')}
     </div>`);
 }
 
@@ -137,7 +133,7 @@ function login() {
         <a href="${signup?'#autentificare':'#inregistrare'}">${signup?'Autentifică-te':'Înregistrează-te'} ${icon('next',16)}</a></p>`}
     </form>
     ${emblem}
-    <div class="entry-bottom"><span>${environment()}</span>${button('access-help','Ajutor','help','help-link')}</div>
+    <div class="entry-bottom">${button('access-help','Ajutor','help','help-link')}</div>
   </main>`;
 }
 function registrationReceipt(form,reference) {
@@ -176,7 +172,7 @@ function shell() {
       </div>
     </aside>
     <main class="main">
-      <header><div><span class="local">${environment()}</span><h1>${names[page]}</h1></div>${actions}</header>
+      <header><div>${loopback?`<span class="local">${hosted()?'SSH-kapcsolat':'Helyi környezet'}</span>`:''}<h1>${names[page]}</h1></div>${actions}</header>
       ${{overview,users,roles,history,analytics}[page]()}
     </main></div>`;
 }
@@ -379,7 +375,7 @@ function details(id,confirm=false) {
     (r.kind==='site'?can('site'):r.kind==='settings'?can('settings'):r.kind==='user'?can('users') && editable(current) && editable(target):can('roles') && roleEditable(current) && roleEditable(target));
   const meta = `<p class="sub">${title(r)}${target.name?' · '+e(target.name):''}<br>${e(r.actor)} ${r.actorId?'(#'+r.actorId+')':''} · ${date(r.stamp,true)}</p>`;
   if (confirm && canRestore) {
-    const hint = r.kind==='site'?'A teljes '+(hosted()?'szerveres előnézet':'helyi weboldal')+' erre a verzióra vált. A megkeresések és a fiókok megmaradnak.':
+    const hint = r.kind==='site'?'A teljes weboldal erre a verzióra vált. A megkeresések és a fiókok megmaradnak.':
       r.kind==='settings'?'A Google Analytics beállítása megváltozik. A saját statisztika megmarad.':
       r.kind==='user'?'A profil és a hozzáférés változhat. A jelenlegi jelszó megmarad.':'A változás a szerepkör összes felhasználójára érvényes.';
     modal('Visszaállítás · #'+r.id,form('restore',`${meta}<p class="hint">${hint} Új verzió készül.</p>
@@ -606,7 +602,7 @@ document.addEventListener('click',async event=>{
       keyInput('current','Jelenlegi jelszó','current-password')+keyInput('password','Új jelszó')+
       '<small>Legalább 12 karaktert használj.</small>','Jelszócsere')); break;
     case 'site': modal('Főoldal szerkesztése',form('site',`<label>Román bevezető<textarea name="intro" lang="ro" required rows="6" maxlength="500">${e(state.site.intro)}</textarea></label>
-      <small>A mentés azonnal látható ${hosted()?'a szerveres előnézet főoldalán':'a helyi főoldalon'}. A forrásfájl változatlan marad.</small>`,'Verzió mentése'),true); break;
+      <small>A mentés azonnal látható a főoldalon. A forrásfájl változatlan marad.</small>`,'Verzió mentése'),true); break;
     case 'filter': kind=arg; offset=0; await render(); break;
     case 'older': case 'newer': offset+= action==='older'?20:-20; await render(); window.scrollTo(0,0); break;
     case 'logout':

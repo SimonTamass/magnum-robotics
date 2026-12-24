@@ -1,16 +1,16 @@
 # A MAGNUM adminfelület használata
 
-## Szerveres előnézet
+## Tesztoldal
 
 A [szerveres adminfelületet](https://magnum-robotics.peweb.ro/admin/) HTTPS-en érheted el. Az üzemeltető az [SSH-indítóval](../MAGNUM-ADMIN.cmd) is csatlakozhat a projekt gyökerében lévő privát `ssh.env` beállításaival. Ilyenkor hagyd nyitva az ablakot, majd nyisd meg az [SSH-kapcsolaton futó oldalt](http://127.0.0.1:4322/admin/). Az „SSH-kapcsolat” felirat jelzi, hogy a szerveren dolgozol. A kapcsolatot a Ctrl+C billentyűkkel állíthatod le.
 
-Az `/admin/` kijelentkezve az e-mail-címet és a jelszót kéri. A „Site de test” felirat a tesztoldalt jelöli. A helyi fejlesztői példány és a tesztoldal fiókjai különállóak. Ha a korábban használt belépés helyett inaktív hozzáférésről kapsz értesítést, az üzemeltetővel ellenőriztesd a címet és a csatlakoztatott adatbázist.
+Az `/admin/` kijelentkezve az e-mail-címet és a jelszót kéri. A helyi fejlesztői példány és a tesztoldal fiókjai különállóak. Ha a korábban használt belépés helyett inaktív hozzáférésről kapsz értesítést, az üzemeltetővel ellenőriztesd a címet és a csatlakoztatott adatbázist.
 
-A főoldal szerkesztése és a verziók visszaállítása azon a példányon lép érvénybe, amelybe bejelentkeztél. A szerveres előnézeten ezt a látogatók is látják. Új build indításakor az új változat lesz aktív. Az előző változat elérhető marad a verzióelőzményekben.
+A főoldal szerkesztése és a verziók visszaállítása azon a példányon lép érvénybe, amelybe bejelentkeztél. A tesztoldalon a látogatók is azonnal látják a változtatást. Új build indításakor az új változat lesz aktív. Az előző változat elérhető marad a verzióelőzményekben.
 
 ## Statisztikák és Google Analytics
 
-A Statisztikák menü 7 vagy 30 napot összesít UTC szerint. A saját mérés az engedélyezett oldalmegtekintéseket, a leggyakrabban megnyitott oldalakat és a megkereséseket mutatja. A számlálók megtekintéseket mérnek, ugyanaz a látogató többször is szerepelhet. A szerveres előnézet csak a sikeres tesztbeküldések napi darabszámát tárolja. Az űrlap üzenetét és a kapcsolattartó adatait nem menti, e-mailt nem küld. A napi adatokat CSV-fájlként letöltheted.
+A Statisztikák menü 7 vagy 30 napot összesít UTC szerint. A saját mérés az engedélyezett oldalmegtekintéseket, a leggyakrabban megnyitott oldalakat és a megkereséseket mutatja. A számlálók megtekintéseket mérnek, ugyanaz a látogató többször is szerepelhet. A tesztoldal csak a sikeres tesztbeküldések napi darabszámát tárolja. Az űrlap üzenetét és a kapcsolattartó adatait nem menti, e-mailt nem küld. A napi adatokat CSV-fájlként letöltheted.
 
 A mérési azonosítóhoz válaszd a Statisztikák menü Google Analytics kártyáját. A mező kizárólag GA4-mérési azonosítót fogad, például `G-ABC123DEF4`. Üresen hagyva a külső mérés kikapcsolt állapotban marad. Az azonosító mentéséhez statisztikai és beállítási jog szükséges. A változás naplózott és visszaállítható. A Google-kód csak HTTPS-en és a megfelelő látogatói hozzájárulás után indulhat. A korábbi hozzájárulás új mérési azonosítóra nem érvényes. Az adminfelületet a mérés kihagyja.
 
@@ -65,4 +65,4 @@ A főoldal bevezetőjének mentése azonnal látszik a helyi változatban. Ugyan
 
 Az alapértelmezett helyi adatbázis a `website/.local-private/admin.sqlite`. A Windows-indító ugyanezt használja. Egyedi futtatáskor az `ADMIN_DATA_DIR`, ennek hiányában az `INQUIRY_DATA_DIR` határozza meg a mappát. Egy adatbázist egyszerre egy szerverrel használj. A mentett verziók helyet foglalnak, automatikus törlés nincs. Biztonsági másolathoz állítsd le a szervert, majd a fájlt védd a fiókadatoknak megfelelően. A megkeresések adatbázisa külön mentendő.
 
-A tesztfiókok elkülönített, ideiglenes adatbázisban futnak. A szerveroldali ellenőrzés az `npm test` része, a felület próbája helyi build után az `npm run test:admin` paranccsal fut. A védett szerveres előnézethez a [telepítési útmutató](../ops/hosted/README.md) tartozik.
+A tesztfiókok elkülönített, ideiglenes adatbázisban futnak. A szerveroldali ellenőrzés az `npm test` része, a felület próbája helyi build után az `npm run test:admin` paranccsal fut. A tesztoldalhoz a [telepítési útmutató](../ops/hosted/README.md) tartozik.
