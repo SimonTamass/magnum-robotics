@@ -6,6 +6,14 @@ Ez az üzemmód egyetlen webhelyet és egyetlen Node 24 folyamatot szolgál ki. 
 
 A [Deploy hosted preview](../../../.github/workflows/deploy.yml) a [GitHub-tároló](../../../) `deploy` ágára érkező push vagy összeolvasztás után frissíti a szerveres előnézetet. A főoldal címe `$PREVIEW_URL/ro/`. A helyi tárolóban a `github/deploy` jelöli ezt a távoli ágat. A HexaLab `origin/deploy` és az [éles jóváhagyási folyamat](../../docs/OPERATIONS.md) külön marad.
 
+### Futási idő és ellenőrzések
+
+A cél egy előkészített módosításnál 1–2 perc a PR műszaki ellenőrzésének indulásától a sikeres szerveres visszaigazolásig. Az Actions felületén a **Technical preview review** indulását és a hozzá tartozó **Deploy hosted preview** befejezését hasonlítsd össze. Az egymást átfedő feladatok időtartamát ne add össze. A várakozás a futtatóra, a szükséges emberi jóváhagyás vagy a szerveres referencia külön frissítése meghosszabbíthatja ezt az időt.
+
+- A [közös build](../../../.github/workflows/preview-build.yml) a teszteket az adat- és típusellenőrzéssel párhuzamosan indítja. Az Astro ellenőrzés és a build egymás után fut. Bármelyik lépés hibája megállítja a kiadást.
+- A védett ágon a szerver ellenőrzése és a pontos commit buildje egyszerre indul. A telepítés mindkettő sikerére vár. A csomag letöltése után még az SSH-kapcsolat előtt ellenőrzi a commitot és a csomag SHA-256 lenyomatát.
+- A PR csomagja csak összehasonlításra szolgál. A kiadás saját futásából veszi át a csomagot, és megtartja a környezeti jóváhagyásokat, a mentést, a szerveroldali ellenőrzést és a visszaállítást.
+
 ### Kézi indítás a GitHubon
 
 Nyisd meg az **Actions → Deploy hosted preview → Run workflow** menüt. Válaszd ki az ágat, majd az `operation` mezőben a műveletet. A `revision` mezőt csak telepítéskor töltsd ki.
