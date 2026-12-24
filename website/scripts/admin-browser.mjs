@@ -81,9 +81,10 @@ await testApp(async ({launch,release})=>{
   await page.route('**/admin/api/state?*',route=>route.fulfill({
     json:{setup:true,setupRequiresToken:true,environment:'hosted'}
   }),{times:entryHashes.length});
-  const emblem = page.waitForResponse(response=>response.url()===origin+'/admin/magnum.webp');
+  const emblem = page.waitForResponse(response=>response.url().split('#')[0]===origin+'/favicon.svg');
   await checkEmptyLogin('login-hosted');
   assert((await emblem).ok());
+  assert(await page.locator('.brand img').evaluate(image=>image.complete && image.naturalWidth>0));
   await page.setViewportSize({width:1366,height:768});
   await capture('login-laptop',false);
   await page.setViewportSize({width:1440,height:940});

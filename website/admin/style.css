@@ -23,9 +23,8 @@ h3{font-size:15px;margin-top:22px}
 .outline{border:1px solid #d6dbe6;background:white;box-shadow:var(--shadow)}
 .outline:hover,.white:hover{border-color:#b0bbf9;background:var(--light);color:var(--blue)}
 .white{background:white;color:#1b2c70}
-.brand{font-size:19px;letter-spacing:-.7px;line-height:1;white-space:nowrap;font-weight:510;min-height:44px;gap:12px;width:fit-content}
-.brand b{font-weight:800}
-.brand svg{width:37px;color:#242a79}
+.brand{width:184px;min-height:44px;aspect-ratio:4;justify-content:center;overflow:hidden}
+.brand img{flex:none;width:119%;height:auto}
 .sub,small{color:var(--muted)}
 .sub{line-height:1.6;margin:11px 0 24px;overflow-wrap:anywhere}
 small{display:block;font-size:13px;font-weight:430;margin-top:5px}
@@ -53,8 +52,7 @@ input:not([type=checkbox]):focus,select:focus,textarea:focus{border-color:var(--
 }
 .entry-top,.entry-bottom,.field-title{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .entry-top,.entry-bottom{grid-column:1/-1}
-.entry-top .brand{gap:13px;font-size:20px;letter-spacing:-.03em}
-.entry-top .brand svg{color:#89a9ff;width:40px}
+.entry-top .brand{width:204px;filter:invert(1) hue-rotate(180deg) brightness(1.35) contrast(1.08);mix-blend-mode:screen}
 .back-link,.help-link{min-height:44px;font-weight:550;gap:10px}
 .back-link{border:1px solid #ffffff47;padding:10px 19px;border-radius:26px;background:#14151855}
 .back-link:hover{background:#ffffff12;border-color:#fff9}
@@ -126,7 +124,7 @@ body:has(.welcome) .modal-head button:hover{background:#ffffff14}
 .access-guide h3{margin-top:24px;color:#a8c1ff}
 .access-guide p{line-height:1.65;color:#d1d4de;margin-top:8px}
 
-/* A jel a favicon körvonalából készült. A fény és a vonalrajz az űrlap mögött marad. */
+/* A böngészőikon és a térbeli embléma ugyanazt a körvonalat használja. */
 .emblem{position:relative;z-index:-1;place-self:stretch center;width:min(58vw,97svh,1100px);pointer-events:none}
 .emblem:before,.emblem:after,.blueprint,.monogram,.orbits{position:absolute;left:50%;top:50%;translate:-50% -50%;width:100%;aspect-ratio:1}
 .emblem:before{content:'';width:155%;background:radial-gradient(closest-side,#425bde 0%,#233f9c 24%,#1b2b58 45%,#151c307d 73%,transparent)}
@@ -134,10 +132,16 @@ body:has(.welcome) .modal-head button:hover{background:#ffffff14}
 .orbits{stroke:#b4ceff;stroke-width:1;overflow:visible}
 .spark{stroke:none;fill:#d7eaff;filter:drop-shadow(0 0 4px #9dcaff) drop-shadow(0 0 9px #67aaff)}
 .spark.amber{fill:var(--amber);filter:drop-shadow(0 0 5px #ffb657c2)}
-.monogram{width:79%;background:url(magnum.webp) center/contain no-repeat;filter:drop-shadow(0 25px 22px #090e3566);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.monogram{
+  width:67%;background:url(/favicon.svg#emblem) center/contain no-repeat;
+  transform:perspective(850px) rotateY(-19deg) rotate(9deg);
+  filter:drop-shadow(1px 1px #fff) drop-shadow(2px 1px #456abd) drop-shadow(4px 2px #122962)
+    drop-shadow(8px 4px #071a49) drop-shadow(0 24px 22px #090e3599);
+  transition:transform .7s cubic-bezier(.2,.8,.2,1)
+}
 .emblem:after{content:'';width:72%;aspect-ratio:11;translate:-50% 435%;background:radial-gradient(closest-side,#71a0ff80,#284cd955 54%,transparent);filter:blur(10px)}
 @media(prefers-reduced-motion:no-preference){
-  .entry:focus-within+.emblem .monogram{transform:translateY(-1.5%) rotate(-2deg)}
+  .entry:focus-within+.emblem .monogram{transform:perspective(850px) translateY(-1.5%) rotateY(-14deg) rotate(7deg)}
 }
 @media(min-width:881px) and (max-height:1000px){
   .welcome:has(.new-account){padding-block:20px 12px}
@@ -175,8 +179,7 @@ body:has(.welcome) .modal-head button:hover{background:#ffffff14}
 }
 @media(max-width:540px){
   .welcome{padding-block:16px 10px}
-  .entry-top .brand{font-size:16px;gap:10px}
-  .entry-top .brand svg{width:32px}
+  .entry-top .brand{width:176px}
   .back-link{width:44px;justify-content:center;padding:0}
   .back-link span{display:none}
   .entry .eyebrow{font-size:11px;margin-bottom:14px}
@@ -193,8 +196,7 @@ body:has(.welcome) .modal-head button:hover{background:#ffffff14}
 
 .workspace{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100svh}
 .rail{display:flex;flex-direction:column;position:sticky;top:0;height:100svh;border-right:1px solid var(--line);background:#fff;padding:30px 18px 22px}
-.rail .brand{margin:0 8px;font-size:17px;gap:9px}
-.rail .brand svg{width:32px}
+.rail .brand{margin:0 8px}
 nav{margin-top:53px;display:grid;gap:6px}
 nav .eyebrow{font-size:10px;color:var(--muted);margin:0 14px 8px}
 nav a{min-height:46px;border-radius:9px;padding:10px 14px;gap:13px;color:#525c72;font-weight:550}
