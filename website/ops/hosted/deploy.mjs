@@ -6,7 +6,8 @@ import {join} from 'node:path';
 import {createInterface} from 'node:readline';
 import {setTimeout as delay} from 'node:timers/promises';
 import {origin, positiveId, revision} from '../policy.mjs';
-import {github, previewSmoke, report, required} from '../service.mjs';
+import {github, report, required} from '../service.mjs';
+import {activeRevision, assertForward, compareRevisions, inspectPreview} from './preview-status.mjs';
 
 export async function verify(url, sha, fetcher = fetch, wait = delay) {
   // The old Node listener polls the symlink once per second. The first
@@ -14,11 +15,9 @@ export async function verify(url, sha, fetcher = fetch, wait = delay) {
   for (let attempt = 1; attempt <= 4; attempt++) {
     await wait(2000);
     const signal = AbortSignal.timeout(15000);
-    const get = (address, options) => fetcher(address, {...options, redirect: 'error', signal});
+    const get = (address, options) => fetcher(address, {redirect: 'error', ...options, signal});
     try {
-      await previewSmoke(url, sha, get);
-      const admin = await get(url + '/admin/');
-      assert(admin.ok && (await admin.text()).includes('/admin/app.js'), 'Admin page missing');
+      await inspectPreview(url, sha, get);
       return;
     } catch (error) {
       if (attempt === 4) throw error;
@@ -27,7 +26,7 @@ export async function verify(url, sha, fetcher = fetch, wait = delay) {
   }
 }
 
-export async function confirm(child, url, sha, check = verify) {
+export async function confirm(child, url, sha, check = verify, expectedPrevious) {
   const closed = once(child, 'close');
   // A server-side timeout can close the SSH pipe before our reply.
   child.stdin.on('error', () => {});
@@ -37,6 +36,7 @@ export async function confirm(child, url, sha, check = verify) {
     const first = await lines[Symbol.asyncIterator]().next();
     assert(!first.done, 'Server did not activate the release');
     previous = revision(first.value);
+    if (expectedPrevious) assert.equal(previous, expectedPrevious, 'Preview changed during deployment');
     await check(url, sha);
   } catch (error) {
     failure = error;
@@ -67,6 +67,8 @@ async function deploy() {
   const head = async () => revision((await github(required('GITHUB_REPOSITORY'), 'git/ref/heads/deploy')).object.sha);
   const latest = await head();
   if (latest !== sha) return report({skipped: sha, newer: latest});
+  const live = await activeRevision(url);
+  await assertForward(live, sha, compareRevisions);
   const host = required('SSH_HOST');
   const user = required('SSH_USER');
   const port = positiveId(required('SSH_PORT'));
@@ -96,9 +98,10 @@ async function deploy() {
     // Queued or re-run jobs must never replace a newer branch head.
     const current = await head();
     if (current !== sha) return report({skipped: sha, newer: current});
+    assert.equal(await activeRevision(url), live, 'Preview changed during upload');
     const child = spawn('ssh', transport, {env, stdio: ['pipe', 'pipe', 'inherit'], timeout: 120000});
     child.stdin.write('activate ' + release + '\n');
-    const previous = await confirm(child, url, sha);
+    const previous = await confirm(child, url, sha, verify, live);
     report({deployed: sha, previous, url});
   } finally {
     rmSync(dir, {recursive: true, force: true});

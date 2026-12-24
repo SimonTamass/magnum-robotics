@@ -20,7 +20,7 @@ A `npm run dev` az Astro sablonok fejlesztését segíti. Az űrlap végigprób�
 
 ## Adminisztráció
 
-A [helyi kezelőfelületet](http://127.0.0.1:4321/admin/) a fenti indítás után éred el. A [szerveres admin](https://magnum-robotics.peweb.ro/admin/) HTTPS-en használható, az [SSH-indító](MAGNUM-ADMIN.cmd) az üzemeltető tartalék elérése. A [kezelési útmutató](docs/ADMIN.md) bemutatja a fiókokat, a jogosultságokat, az előzményeket, a visszaállítást és a statisztikákat. A külön engedélyezett [szerveres előnézet](ops/hosted/README.md) saját adatbázist használ. Az alapértelmezett előnézeti és éles buildben nincs admin.
+A [helyi kezelőfelületet](http://127.0.0.1:4321/admin/) a fenti indítás után éred el. A szerveres admin címe a GitHub-tároló `PREVIEW_URL` változójában megadott HTTPS-alapcím és az `/admin/` útvonal együtt. Az [SSH-indító](MAGNUM-ADMIN.cmd) az üzemeltető tartalék elérése. A [kezelési útmutató](docs/ADMIN.md) bemutatja a fiókokat, a jogosultságokat, az előzményeket, a visszaállítást és a statisztikákat. A külön engedélyezett [szerveres előnézet](ops/hosted/README.md) saját adatbázist használ. Az alapértelmezett előnézeti és éles buildben nincs admin.
 
 | Nézet | Helyi oldal |
 | --- | --- |

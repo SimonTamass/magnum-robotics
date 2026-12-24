@@ -83,6 +83,16 @@ test('failed probe restores and verifies the previous release, then fails the jo
   assert.deepEqual(attempts, [[sha, target], [old, previous]]);
 });
 
+test('a concurrent operator release is restored if the active revision changed just before activation', async t => {
+  const host = fixture(t);
+  const verified = [];
+  await assert.rejects(confirm(host.start(), url, sha, async (_, value) => {
+    verified.push(value);
+  }, '3'.repeat(40)), /Preview changed/);
+  assert.equal(host.current(), previous);
+  assert.deepEqual(verified, [old]);
+});
+
 test('dropping the SSH input without confirmation rolls back', async t => {
   const host = fixture(t);
   const child = host.start();
@@ -107,12 +117,18 @@ test('incorrect SHA or non-preview manifest never activates', async t => {
 test('HTTPS probes retry the old listener and reject an unavailable admin', async () => {
   let health = 0, admin = false;
   const fetcher = async (address, options) => {
-    assert.equal(options.redirect, 'error');
+    assert.equal(options.redirect, ['/login','/register'].includes(new URL(address).pathname) ? 'manual' : 'error');
     switch (address.slice(url.length)) {
       case '/healthz': return Response.json({ok: true, revision: ++health === 1 ? old : sha});
       case '/ro/': return new Response('<html lang="ro">', {headers: {'x-robots-tag': 'noindex'}});
       case '/api/challenge': return Response.json({mode: 'preview'}, {headers: {'cache-control': 'no-store'}});
       case '/admin/': return new Response(admin ? '<script src="/admin/app.js"></script>' : 'Missing');
+      case '/login': return Response.redirect(url + '/admin/#autentificare');
+      case '/register': return Response.redirect(url + '/admin/#inregistrare');
+      case '/admin/api/state': return Response.json({setup:false, setupRequiresToken:true, environment:'hosted'});
+      case '/admin/app.js': return new Response('ok', {headers:{'content-type':'text/javascript'}});
+      case '/admin/style.css': return new Response('body{}', {headers:{'content-type':'text/css'}});
+      case '/favicon.svg': return new Response('<svg/>', {headers:{'content-type':'image/svg+xml'}});
       default: assert.fail(address);
     }
   };

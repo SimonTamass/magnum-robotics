@@ -2,7 +2,7 @@
 
 ## Tesztoldal
 
-A [szerveres adminfelületet](https://magnum-robotics.peweb.ro/admin/) HTTPS-en érheted el. Az üzemeltető az [SSH-indítóval](../MAGNUM-ADMIN.cmd) is csatlakozhat a projekt gyökerében lévő privát `ssh.env` beállításaival. Ilyenkor hagyd nyitva az ablakot, majd nyisd meg az [SSH-kapcsolaton futó oldalt](http://127.0.0.1:4322/admin/). Az „SSH-kapcsolat” felirat jelzi, hogy a szerveren dolgozol. A kapcsolatot a Ctrl+C billentyűkkel állíthatod le.
+A szerveres adminfelület megnyitásához illeszd az `/admin/` útvonalat a GitHub-tároló [`PREVIEW_URL` változójában](../ops/hosted/README.md#egyszeri-beállítás) megadott HTTPS-alapcím végére. Az üzemeltető az [SSH-indítóval](../MAGNUM-ADMIN.cmd) is csatlakozhat a projekt gyökerében lévő privát `ssh.env` beállításaival. Ilyenkor hagyd nyitva az ablakot, majd nyisd meg az [SSH-kapcsolaton futó oldalt](http://127.0.0.1:4322/admin/). Az „SSH-kapcsolat” felirat jelzi, hogy a szerveren dolgozol. A kapcsolatot a Ctrl+C billentyűkkel állíthatod le.
 
 Az `/admin/` címen az első rendszergazda a felhasználónevével vagy az e-mail-címével és a jelszavával léphet be. Az első fiók neve akkor használható belépésre, ha 3–64 karakteres, és csak ékezet nélküli latin betűt, számot, pontot, kötőjelet vagy aláhúzást tartalmaz. A név megváltoztatása ezt a belépési nevet is módosítja. A többi fiókhoz e-mail-cím és jelszó kell.
 
